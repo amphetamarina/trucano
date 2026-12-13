@@ -96,6 +96,12 @@ export function TrajectoryPage(): ReactNode {
   const notesLoaded = useRef(new Set<string>()) // conversations whose comments are here
   const notesInFlight = useRef(new Map<string, Promise<void>>())
 
+  // Opened on a step from a comment ("see the step"), or plain: the tab is the view's, not a memory
+  // of the last one, so coming back to a node lands on the tree.
+  useEffect(() => {
+    setTab(view?.tab ?? 'tree')
+  }, [view?.tab, focus])
+
   const personName = useCallback(
     (id: string): string => people.find((p) => p.id === id)?.name ?? former.find((p) => p.id === id)?.name ?? L('ui.trajectory.someone'),
     [people, former]
