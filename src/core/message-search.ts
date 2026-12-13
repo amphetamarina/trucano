@@ -46,7 +46,7 @@ function authorName(db: Db, people: People, person: Person, m: Message): string 
   if (a.kind === 'agent') return people.agentHidden(person, a.id) ? '' : (db.agent(a.id)?.name ?? '')
   if (a.kind === 'person') return db.person(a.id)?.name ?? ''
   if (a.kind === 'routine') return m.routine?.name || db.routine(a.id)?.name || L('core.messageSearch.routine')
-  return 'Tucano'
+  return 'Trucano'
 }
 
 // The words around what was found, on one line: a little before and after, with "…".

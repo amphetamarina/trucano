@@ -43,7 +43,7 @@ export function ActivityLog(): ReactNode {
   useEffect(() => load(), [])
   useEffect(() => void removedPeople().then((r) => setRemoved(new Map(r.map((p) => [p.id, p.name]))), () => {}), [])
   const person = (id: string): string | undefined => people.find((p) => p.id === id)?.name ?? removed.get(id)
-  const name = (id?: string): string => (id ? (person(id) ?? L('ui.leve.team.activityLog.someone')) : 'Tucano')
+  const name = (id?: string): string => (id ? (person(id) ?? L('ui.leve.team.activityLog.someone')) : 'Trucano')
   const words = (e: ActivityEntry): string =>
     activityWords(e, { person, agent: (id) => agents.find((a) => a.id === id)?.name, date: (at) => new Date(at).toLocaleDateString(locale(), { day: 'numeric', month: 'numeric' }) }) ?? activityText(e, { people, agents }, removed)
   return (

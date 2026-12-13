@@ -273,7 +273,7 @@ export class WhatsAppLink {
       this.hooks.exit?.({ code: null, signal: null })
       return
     }
-    const args = [...(this.opts.binArgs ?? []), '-db', this.opts.dbPath, '-log-level', this.opts.logLevel ?? 'warn', '-device-name', this.opts.deviceName ?? 'Tucano']
+    const args = [...(this.opts.binArgs ?? []), '-db', this.opts.dbPath, '-log-level', this.opts.logLevel ?? 'warn', '-device-name', this.opts.deviceName ?? 'Trucano']
     let child: Child
     try {
       child = spawn(bin, args, { stdio: ['pipe', 'pipe', 'pipe'], windowsHide: true })

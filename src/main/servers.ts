@@ -219,7 +219,7 @@ export class Servers {
     if (!win || win.isDestroyed()) return
     for (const [id, v] of this.views) if (id !== this.active) win.contentView.removeChildView(v)
     const view = this.active ? this.views.get(this.active) : undefined
-    if (!view) return void win.setTitle('Tucano')
+    if (!view) return void win.setTitle('Trucano')
     const { width, height } = win.getContentBounds()
     const top = this.owned.has(this.active!) ? 0 : BAR
     view.setBounds({ x: 0, y: top, width, height: Math.max(0, height - top) })

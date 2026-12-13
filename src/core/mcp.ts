@@ -270,7 +270,7 @@ export class McpDoor {
         return ok({
           protocolVersion: PROTOCOLS.includes(asked) ? asked : PROTOCOLS[0],
           capabilities: { tools: { listChanged: false } },
-          serverInfo: { name: 'tucano', title: 'Tucano', version: this.deps.version },
+          serverInfo: { name: 'tucano', title: 'Trucano', version: this.deps.version },
           instructions: this.instructions(who)
         })
       }

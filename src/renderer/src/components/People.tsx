@@ -669,7 +669,7 @@ export function ActivityPane(): ReactNode {
     )
   useEffect(() => load(), [personId, kind])
   useEffect(() => void removedPeople().then((r) => setRemoved(new Map(r.map((p) => [p.id, p.name]))), () => {}), [])
-  const name = (id?: string): string => (id ? (personById(s, id)?.name ?? removed.get(id) ?? L('ui.people.someone2')) : 'Tucano')
+  const name = (id?: string): string => (id ? (personById(s, id)?.name ?? removed.get(id) ?? L('ui.people.someone2')) : 'Trucano')
   return (
     <Card title={L('ui.people.activity')} lead={L('ui.people.whoDidWhatInThisTucanoWhats')}>
       <div className="row activity-filters">

@@ -118,7 +118,7 @@ export const autostartFile = (home = homedir(), env: NodeJS.ProcessEnv = process
 
 export function autostartEntry(exec: string): string {
   const q = /[\s"'\\$`]/.test(exec) ? `"${exec.replace(/(["\\$`])/g, '\\$1')}"` : exec
-  return ['[Desktop Entry]', 'Type=Application', 'Name=Tucano', `Exec=${q}`, 'Icon=tucano', 'Terminal=false', 'X-GNOME-Autostart-enabled=true', ''].join('\n')
+  return ['[Desktop Entry]', 'Type=Application', 'Name=Trucano', `Exec=${q}`, 'Icon=trucano', 'Terminal=false', 'X-GNOME-Autostart-enabled=true', ''].join('\n')
 }
 
 // The executable names a command may have on this system: on Windows, its PATHEXT

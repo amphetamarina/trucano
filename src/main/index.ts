@@ -30,7 +30,7 @@ import { suggestWorkspaceCopyName, workspaceParts, type Workspace, type Workspac
 import { autostartEntry, autostartFile, electronPasswordStore, onPath } from '../core/platform'
 import { proxyFromPac } from '../core/network'
 
-const NAME = 'Tucano'
+const NAME = 'Trucano'
 app.setName(NAME)
 const launch = (() => {
   try {
@@ -50,7 +50,7 @@ if (passwordStore && !app.commandLine.hasSwitch('password-store')) app.commandLi
 // shell never came back.
 delete process.env['ARGV0']
 // Windows shows notifications only for an app with an id, the same as the installer's.
-if (process.platform === 'win32') app.setAppUserModelId('dev.tucano.app')
+if (process.platform === 'win32') app.setAppUserModelId('dev.trucano.app')
 
 // Until the core says which language the person picked, the Mac's.
 const systemLocale = ((): string | undefined => {
@@ -63,7 +63,7 @@ const systemLocale = ((): string | undefined => {
 })()
 setLang(langOf(systemLocale))
 
-// Run from the code (npm run dev), the app keeps its own data, apart from an installed Tucano.
+// Run from the code (npm run dev), the app keeps its own data, apart from an installed Trucano.
 if (!app.isPackaged && !process.env['TUCANO_DATA']) app.setPath('userData', join(app.getPath('appData'), `${NAME} Dev`))
 
 // The data from when the app was called agent-desk comes over first (see migrate.ts). If it

@@ -116,7 +116,7 @@ export function errorReason(r: Pick<CallToolResult, 'content' | 'structuredConte
 // Google's MCP servers are in Developer Preview: until the person's Cloud project is enrolled, every tool
 // answers "Access to this tool requires that your Google Cloud project (…) is enrolled in the Google
 // Workspace Developer Preview Program". Said plainly, so the agent sends the person to that step instead
-// of trying again or sending them to the Tuca, who can't do it either.
+// of trying again or sending them to the Truca, who can't do it either.
 export const GOOGLE_PREVIEW_URL = 'https://developers.google.com/workspace/preview'
 export function googlePreviewHint(url: string | undefined, text: string): string | undefined {
   let host = ''
@@ -1372,7 +1372,7 @@ export class ConnectorManager {
       },
       get clientMetadata(): OAuthClientMetadata {
         return {
-          client_name: 'Tucano',
+          client_name: 'Trucano',
           redirect_uris: [redirectUrl],
           grant_types: ['authorization_code', 'refresh_token'],
           response_types: ['code'],
