@@ -6,6 +6,10 @@
 
 Fork of [Tucano](https://github.com/eduwxyz/tucano) with experimental features. 
 
+</div>
+
+---
+
 ## Experimental Features
 
 The features of this fork that Tucano doesn't have (yet). They are tried here first and may change;
