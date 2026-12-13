@@ -20664,9 +20664,19 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
   color: var(--text-2);
 }
 .traj-node__meta { flex: none; display: flex; align-items: center; gap: 9px; font-size: 11.5px; }
-.traj-node__note-btn { position: relative; gap: 2px; }
+/* Its count sits beside the bubble: an icon button is a one-cell grid, which would put it below. */
+.traj-node__note-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 22px;
+  height: 22px;
+  gap: 3px;
+  padding: 0 5px;
+}
 .traj-node__note-btn.has-notes { color: var(--accent); }
-.traj-node__count { font-size: 10px; font-variant-numeric: tabular-nums; }
+.traj-node__count { font-size: 10px; font-variant-numeric: tabular-nums; line-height: 1; }
 .traj-node__body { margin: 0 0 6px 34px; padding-left: 12px; border-left: 2px solid var(--border); }
 .traj-node__full { margin: 2px 0 6px; font-size: 12.5px; color: var(--text-2); }
 .traj-node__kids { display: flex; flex-direction: column; gap: 1px; }
@@ -20705,7 +20715,8 @@ input.onb-card__name:focus, input.onb-card__role:focus { border-color: var(--acc
 .traj-note__compose { display: flex; flex-direction: column; gap: 6px; }
 .traj-note__compose textarea { width: 100%; resize: vertical; font-size: 13px; line-height: 1.5; }
 .traj-notes__filters { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 0 14px; }
-.traj-notes__filter { min-width: 150px; }
+/* The filters sit on one line, each as wide as its name (a Select is 100% wide by itself). */
+.traj-notes__filters .select { flex: 0 1 auto; width: auto; min-width: 160px; max-width: 220px; }
 .traj-notes__check { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; color: var(--text-2); }
 .traj-day { margin-top: 18px; }
 .traj-day__title {

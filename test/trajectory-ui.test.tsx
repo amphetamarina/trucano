@@ -181,7 +181,7 @@ describe('the tree', () => {
 
     expect(loadTrajectory).toHaveBeenCalledWith({ conversationId: 'c1', limit: 200 })
     // A step comes open (what kept a payload starts folded: it is read on the click).
-    for (const shown of ['Conserte o login', 'Lia', 'bash', 'npm test', '48s', 'What was sent', '1 step · 0 marked · 0 comments', 'in #geral']) expect(text()).toContain(shown)
+    for (const shown of ['Conserte o login', 'Lia', 'bash', 'npm test', '48s', 'What was sent', '1 step · marked: 0 · 0 comments', 'in #geral']) expect(text()).toContain(shown)
   })
 
   it('opens a node that kept a payload, asking for it only then, and shows it with its size', async () => {
@@ -202,7 +202,7 @@ describe('the tree', () => {
 
     expect(checkTrajectoryNode).toHaveBeenCalledWith('call', true)
     expect((document.querySelector('[data-trajectory-node="call"] input[type="checkbox"]') as unknown as { checked: boolean }).checked).toBe(true)
-    expect(text()).toContain('1 marked')
+    expect(text()).toContain('marked: 1')
   })
 
   it('filters by what was typed, and says when nothing matches', async () => {
@@ -297,6 +297,6 @@ describe('comments', () => {
     setLang('pt')
     await render(<TrajectoryPage />)
 
-    for (const shown of ['Trajetória', 'Passos', 'Comentários', 'em #geral', '1 passo · 0 marcados · 0 comentário']) expect(text()).toContain(shown)
+    for (const shown of ['Trajetória', 'Passos', 'Comentários', 'em #geral', '1 passo · marcados: 0 · 0 comentário']) expect(text()).toContain(shown)
   })
 })

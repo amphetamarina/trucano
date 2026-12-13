@@ -9,7 +9,7 @@
 // A comment is kept by the core (node id, who, when): everything here is a view of it, and a node's id
 // survives a "try again" — which is what makes a comment outlive the attempt it was written on.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { L } from '../../../shared/lang'
+import { L, locale } from '../../../shared/lang'
 import { agentById, getState, navigate, toast, updateSettings, useStore } from '../store'
 import { addTrajectoryNote, checkTrajectoryNode, editTrajectoryNote, loadTrajectory, loadTrajectoryNode, loadTrajectoryNotes, matches, NOTES_PAGE, removeTrajectoryNote, tally, TRAJECTORY_PAGE, treeOf, type TrajectoryNode, type TrajectoryNote } from '../trajectory'
 import { confirmDialog } from './Dialogs'
@@ -700,7 +700,7 @@ function Comments(p: {
       {!p.failed && !p.notes.length && <p className="read-empty">{L('ui.trajectory.noCommentsYet')}</p>}
       {days.map((day) => (
         <section key={day.at} className="traj-day">
-          <h3 className="traj-day__title">{new Date(day.at).toLocaleDateString(undefined, { day: '2-digit', month: 'long', year: 'numeric' })}</h3>
+          <h3 className="traj-day__title">{new Date(day.at).toLocaleDateString(locale(), { day: '2-digit', month: 'long', year: 'numeric' })}</h3>
           {day.notes.map((note) => (
             <article key={note.id} className="traj-note traj-note--list">
               <div className="traj-note__head">

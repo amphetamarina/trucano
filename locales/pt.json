@@ -8839,7 +8839,7 @@
   "ui.trajectory.updatedAt": "atualizado {ago}",
   "ui.trajectory.searchTheTrajectory": "Buscar na trajetória",
   "ui.trajectory.collapseAll": "Recolher tudo",
-  "ui.trajectory.stepsCheckedComments": "{steps, plural, one {# passo} other {# passos}} · {checked} marcados · {notes, plural, one {# comentário} other {# comentários}}",
+  "ui.trajectory.stepsCheckedComments": "{steps, plural, one {# passo} other {# passos}} · marcados: {checked} · {notes, plural, one {# comentário} other {# comentários}}",
   "ui.trajectory.nothingHereYet": "Nada aqui ainda.",
   "ui.trajectory.nothingMatchesThat": "Nada com “{query}”.",
   "ui.trajectory.couldntLoadTheTrajectory": "Não consegui carregar a trajetória.",

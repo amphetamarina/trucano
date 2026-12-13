@@ -8839,7 +8839,7 @@
   "ui.trajectory.updatedAt": "updated {ago}",
   "ui.trajectory.searchTheTrajectory": "Search the trajectory",
   "ui.trajectory.collapseAll": "Fold everything",
-  "ui.trajectory.stepsCheckedComments": "{steps, plural, one {# step} other {# steps}} · {checked} marked · {notes, plural, one {# comment} other {# comments}}",
+  "ui.trajectory.stepsCheckedComments": "{steps, plural, one {# step} other {# steps}} · marked: {checked} · {notes, plural, one {# comment} other {# comments}}",
   "ui.trajectory.nothingHereYet": "Nothing here yet.",
   "ui.trajectory.nothingMatchesThat": "Nothing matches “{query}”.",
   "ui.trajectory.couldntLoadTheTrajectory": "Couldn't load the trajectory.",
