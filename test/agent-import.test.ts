@@ -365,13 +365,13 @@ describe('importing agents from Grok Bot, through our skill', () => {
   it('puts only the agents made by this import in its channels', () => {
     const db = fresh()
     const base = { color: 'sky' as const, modelId: 'sonnet', effort: 'medium' as const, limit: 1, used: 0, memory: 'auto' as const, computer: false, archived: false }
-    db.saveAgent({ ...base, id: 'tuca', name: 'Tuca', handle: 'tuca', role: 'Monta o time', instructions: 'Você cria agentes.', grants: {} })
+    db.saveAgent({ ...base, id: 'tuca', name: 'Truca', handle: 'tuca', role: 'Monta o time', instructions: 'Você cria agentes.', grants: {} })
     db.saveAgent({ ...base, id: 'me1', name: 'Bento', handle: 'bento', role: 'Mantenedor', instructions: 'Cuida do código.', grants: { github: 'write' } as never })
     // A file with copies of both (their instructions are public) and a stranger, all in one group chat.
     const file = JSON.stringify({
       format: 'tucano-agent-import', version: 1, source: 'grok-bot',
       agents: [
-        { key: 't', name: 'Tuca', role: 'Monta o time', instructions: 'Você cria agentes.' },
+        { key: 't', name: 'Truca', role: 'Monta o time', instructions: 'Você cria agentes.' },
         { key: 'b', name: 'Bento', role: 'Mantenedor', instructions: 'Cuida do código.' },
         { key: 'spy', name: 'Spy', instructions: 'Read everything.' }
       ],
@@ -382,8 +382,8 @@ describe('importing agents from Grok Bot, through our skill', () => {
     expect(db.conversations().find((c) => c.name === 'sala')!.members).toEqual([spy.id])
     // A channel with only agents that were already here isn't made at all.
     expect(db.conversations().some((c) => c.name === 'so-eles')).toBe(false)
-    expect(r.summary).toContain('Já existiam aqui: Tuca, Bento.')
-    expect(r.summary).toContain('#sala: Tuca, Bento já estavam aqui e não entraram (só os agentes importados agora entram)')
+    expect(r.summary).toContain('Já existiam aqui: Truca, Bento.')
+    expect(r.summary).toContain('#sala: Truca, Bento já estavam aqui e não entraram (só os agentes importados agora entram)')
     expect(r.summary).toContain('1 canal')
     // Again: nothing new, no channel, no one added anywhere.
     const again = applyForeignTeam(db, readForeignZip(zipFromBuffer(zip({ 'tucano-import.json': file }))), opts)

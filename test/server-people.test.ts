@@ -138,7 +138,7 @@ describe('the invite page', () => {
     access: 'all',
     people: [{ name: 'Eduardo', role: 'owner' }],
     agents: [
-      { name: 'Tuca', role: 'Recebe seu pedido e chama quem faz', tuca: true },
+      { name: 'Truca', role: 'Recebe seu pedido e chama quem faz', tuca: true },
       { name: 'Lia', role: 'Engenharia' }
     ]
   }
@@ -205,7 +205,7 @@ describe('the invite page', () => {
     const leve = page('pt', { info: { ...info, leve: true } })
     expect(leve).toContain('Os colegas')
     expect(leve).toContain('Num grupo, todo mundo do grupo vê. Pra um colega fazer algo, marque com @.')
-    expect(leve).toContain('O que você conversa direto com um colega ou com o Tuca, só você lê.')
+    expect(leve).toContain('O que você conversa direto com um colega ou com o Truca, só você lê.')
     expect(leve).toContain('Você entra pra trabalhar aqui e vê todos os colegas e grupos.')
     expect(leve).not.toContain('agente')
     // No name on it: a plain hello, and what they do is optional.

@@ -11,7 +11,7 @@ const WIKI_TABS = ['pages', 'pending', 'sources', 'review'] as const
 const part = (s: string): string => encodeURIComponent(s)
 
 // The address of a screen, or undefined for one that can't come back from a reload (the
-// builder with the Tuca: its conversation lives only in this page).
+// builder with the Truca: its conversation lives only in this page).
 export function viewToHash(view: View): string | undefined {
   switch (view.kind) {
     case 'conversation':

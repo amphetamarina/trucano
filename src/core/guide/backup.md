@@ -5,7 +5,7 @@ Fica em **Configurações › Geral** (Settings › General).
 
 ## O time num arquivo
 No card **Time** (Team):
-- **Exportar time**: baixa um .md com os agentes, as skills, os canais e as rotinas, sem credenciais nem conversas. Serve pra guardar ou levar pra outro computador. O Tuca não vai junto: cada instalação tem o seu.
+- **Exportar time**: baixa um .md com os agentes, as skills, os canais e as rotinas, sem credenciais nem conversas. Serve pra guardar ou levar pra outro computador. O Truca não vai junto: cada instalação tem o seu.
 - **Importar time…**: lê um .md exportado. Entra só o que ainda não existe aqui; as rotinas entram desligadas. No fim aparece um resumo do que entrou e do que ficou de fora.
 
 ## De outro app

@@ -192,13 +192,13 @@ describe('callError and errorReason', () => {
 
 describe("Google's Developer Preview error", () => {
   const raw = 'Access to this tool requires that your Google Cloud project (123456789012) is enrolled in the Google Workspace Developer Preview Program.'
-  it('says it is a step in the person’s own Google Cloud project, not something to retry or ask the Tuca for', () => {
+  it('says it is a step in the person’s own Google Cloud project, not something to retry or ask the Truca for', () => {
     setLang('en')
     const hint = googlePreviewHint('https://gmailmcp.googleapis.com/mcp/v1', raw)!
     expect(hint).toContain(GOOGLE_PREVIEW_URL)
     expect(hint).toMatch(/only the person can do/)
     expect(hint).toMatch(/few days/)
-    expect(hint).toMatch(/Neither you nor the Tuca can fix this/)
+    expect(hint).toMatch(/Neither you nor the Truca can fix this/)
     setLang('pt')
     expect(googlePreviewHint('https://sheetsmcp.googleapis.com/mcp/v1', raw)).toMatch(/só a pessoa pode fazer/)
   })

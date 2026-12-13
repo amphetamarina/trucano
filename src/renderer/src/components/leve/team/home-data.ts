@@ -73,7 +73,7 @@ export function doneForMe(d: Pick<Done, 'by' | 'routineId'>, you: string, routin
 }
 
 // Who asked a colleague for something today, and how many times: each message of a person that a colleague
-// (or the Tuca) took up counts once, however many answered it. Whoever asked the most first.
+// (or the Truca) took up counts once, however many answered it. Whoever asked the most first.
 export function askedToday(messages: Record<string, Message[]>, now: number): { id: string; count: number }[] {
   const from = dayStart(now)
   const asks = new Map<string, Set<string>>()

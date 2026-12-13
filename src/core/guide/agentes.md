@@ -2,14 +2,14 @@
 > Criar um agente, instruções, modelo, limites, ferramentas e acesso, memória, aparência e arquivar.
 
 ## Criar
-- Com o Tuca: o **+** ao lado de **Agentes** na barra lateral abre o Tuca. Conte a tarefa e ele monta o agente.
+- Com o Truca: o **+** ao lado de **Agentes** na barra lateral abre o Truca. Conte a tarefa e ele monta o agente.
 - À mão: **Novo agente (formulário)** no ⌘K (Ctrl+K). Preencha e **Criar agente**.
 
-## O que o Tuca faz na hora
-O que o Tuca cria ou muda no app (agentes, times, canais, rotinas, skills, o @, arquivar) entra quando ele termina de responder. O card vira um recibo com **Desfazer** (por 24 horas): apaga o que foi criado e volta o que mudou. Se o agente já trabalhou, alguém mexeu depois ou o canal tem conversa, ele diz por que não desfaz.
+## O que o Truca faz na hora
+O que o Truca cria ou muda no app (agentes, times, canais, rotinas, skills, o @, arquivar) entra quando ele termina de responder. O card vira um recibo com **Desfazer** (por 24 horas): apaga o que foi criado e volta o que mudou. Se o agente já trabalhou, alguém mexeu depois ou o canal tem conversa, ele diz por que não desfaz.
 - Conectores e limite do mês ficam num card à parte: só valem quando você clica **Aplicar**.
 - Membro de um time: agentes esperam um admin.
-- Desligar: **Configurações › Agentes** › **Aplicar mudanças do Tuca na hora, com Desfazer**. Desligado, tudo espera **Aplicar** (ou **Criar**).
+- Desligar: **Configurações › Agentes** › **Aplicar mudanças do Truca na hora, com Desfazer**. Desligado, tudo espera **Aplicar** (ou **Criar**).
 
 ## A página do agente
 Clique no agente na barra lateral (ou **Ver perfil** na conversa). Ela tem quatro abas:

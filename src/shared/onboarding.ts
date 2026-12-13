@@ -1,4 +1,4 @@
-// The guided first run, as data and plain rules: the goals the Tuca offers and the agent each one
+// The guided first run, as data and plain rules: the goals the Truca offers and the agent each one
 // starts (no model call, so the person never waits on one), which AI is ready, the models picked for
 // the work behind the scenes, and the missions that make the sidebar grow on a new install.
 import { L } from './lang'
@@ -223,7 +223,7 @@ export interface MissionFacts {
   replied: boolean // an agent finished a reply
   decided: boolean // an approval decided, or an agent's question answered
   connectors: number
-  agents: number // the team's, not the Tuca
+  agents: number // the team's, not the Truca
   routines: number
   memories: number // kept (active)
 }
@@ -265,7 +265,7 @@ export const freshParts = (o: Settings['onboarding'], done: Set<MissionId>): Sid
 // ---------- the tour ----------
 
 // The marks over the real screens, in the order they can come: the first message, the first request
-// (whenever an agent makes one), the Tuca, and the missions.
+// (whenever an agent makes one), the Truca, and the missions.
 export type TourMark = 'first' | 'ask' | 'tuca' | 'missions'
 
 export const tourOn = (o: Settings['onboarding'], mark: TourMark): boolean => !!o?.tour && !o.tour.skipped && !(o.tour.done ?? []).includes(mark)

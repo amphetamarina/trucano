@@ -1,4 +1,4 @@
-// The Tuca on screen: his builder screen opens the person's conversation where it was ("Nova
+// The Truca on screen: his builder screen opens the person's conversation where it was ("Nova
 // conversa" starts another, asking first when cards there weren't applied); and a reply with several
 // proposals shows them as one group: "1 de 5", each card on its own, "Aplicar todos" with what it
 // will do, in order, and what didn't work. The core is a stand-in: what's sent to it is what's checked.
@@ -44,14 +44,14 @@ vi.mock('../src/renderer/src/store', async (original) => {
 })
 const store = await import('../src/renderer/src/store')
 const { createRoot } = await import('react-dom/client')
-const { Proposals } = await import('../src/renderer/src/components/Tuca')
+const { Proposals } = await import('../src/renderer/src/components/Truca')
 const { Onboarding } = await import('../src/renderer/src/components/Onboarding')
 
 const off = (): EngineStatus => ({ installed: false, loggedIn: false })
 const engines = (p: Partial<Record<EngineId, EngineStatus>> = {}): Settings['engines'] => ({ claude: off(), codex: off(), opencode: off(), pi: off(), antigravity: off(), cursor: off(), grok: off(), cline: off(), hermes: off(), endpoint: off(), copilot: off(), ...p })
 const base = (await vi.importActual<typeof import('../src/renderer/src/store')>('../src/renderer/src/store')).getState()
 const agent = (id: string, name: string, extra: Partial<Agent> = {}): Agent => ({ id, name, handle: name.toLowerCase(), role: '', color: 'sky', instructions: 'x', modelId: 'sonnet', effort: 'low', limit: 2_000_000, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, ...extra }) as Agent
-const tuca = agent('tuca', 'Tuca', { kind: 'tuca' })
+const tuca = agent('tuca', 'Truca', { kind: 'tuca' })
 const lia = agent('lia', 'Lia')
 const nina = agent('nina', 'Nina')
 const dm = { id: 't1', kind: 'dm', name: 'tuca', members: ['tuca'] } as Conversation
@@ -131,7 +131,7 @@ describe('several proposals in one reply, on screen', () => {
     fake = state({ messages: { t1: [m] } })
     await render(<Proposals message={m} />)
     await click(/^→$/)
-    expect(text()).toContain('Depende de Sustinho, que não está em nenhum card desta resposta: crie antes (peça ao Tuca) e aplique esta depois.')
+    expect(text()).toContain('Depende de Sustinho, que não está em nenhum card desta resposta: crie antes (peça ao Truca) e aplique esta depois.')
     // Once there's a Sustinho (made some other way), it's an ordinary card again.
     fake = state({ messages: { t1: [m] }, agents: [tuca, lia, nina, agent('s1', 'Sustinho')] })
     await render(<Proposals message={{ ...m }} />)
@@ -180,7 +180,7 @@ describe('several proposals in one reply, on screen', () => {
     fake = state({ messages: { t1: [m] }, agents: [tuca, lia, nina, agent('leo', 'Léo')] })
     await render(<Proposals message={m} />)
     expect(text()).toContain('Criei Léo.')
-    expect(text()).toContain('feito por Tuca')
+    expect(text()).toContain('feito por Truca')
     await click(/^Desfazer$/)
     expect(store.undoProposal).toHaveBeenCalledWith('m1', undefined, true)
     await click(/^→$/)
@@ -205,7 +205,7 @@ describe('several proposals in one reply, on screen', () => {
   })
 })
 
-describe("the Tuca's builder screen", () => {
+describe("the Truca's builder screen", () => {
   it('opens the conversation where it was, with no new session', async () => {
     const said = { id: 'p1', conversationId: 't1', author: { kind: 'person', id: 'ana' }, text: 'quero planejar a migração', at: 5 } as Message
     fake = state({ messages: { t1: [said, reply(migration())] } })
@@ -235,7 +235,7 @@ describe("the Tuca's builder screen", () => {
 
   it('lists the other conversations with him, the one last talked in first, and goes back to one', async () => {
     const said = { id: 'p1', conversationId: 't1', author: { kind: 'person', id: 'ana' }, text: 'quero planejar a migração', at: 5 } as Message
-    const other = { id: 'p2', conversationId: 't0', author: { kind: 'person', id: 'ana' }, text: 'Oi Tuca, preciso de um resumo das vendas', at: 2 } as Message
+    const other = { id: 'p2', conversationId: 't0', author: { kind: 'person', id: 'ana' }, text: 'Oi Truca, preciso de um resumo das vendas', at: 2 } as Message
     const base = state({ messages: { t1: [said], t0: [other] } })
     fake = { ...base, conversations: [...base.conversations, { id: 't0', kind: 'dm', name: 'tuca', members: ['tuca'], title: 'Resumo das vendas', createdAt: 1 }] } as State
     await render(<Onboarding build />)
@@ -248,7 +248,7 @@ describe("the Tuca's builder screen", () => {
   })
 })
 
-describe('what the Tuca was let to do himself, on his screen', () => {
+describe('what the Truca was let to do himself, on his screen', () => {
   const said = { id: 'p1', conversationId: 't1', author: { kind: 'person', id: 'ana' }, text: 'quero o preço dos concorrentes', at: 5 } as Message
   const linear = { id: 'c-lin', name: 'Linear', kind: 'remote', status: 'connected', tools: [] } as unknown as State['connectors'][number]
 
@@ -282,7 +282,7 @@ describe('what the Tuca was let to do himself, on his screen', () => {
 })
 
 describe('the team beside his conversation', () => {
-  const hello = { id: 'h1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Oi, eu sou o Tuca.', at: 1 } as Message
+  const hello = { id: 'h1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Oi, eu sou o Truca.', at: 1 } as Message
   const said = { id: 'p1', conversationId: 't1', author: { kind: 'person', id: 'ana' }, text: 'um aviso e a mediana', at: 5 } as Message
   const duda = agent('duda', 'Duda', { role: 'Atendimento' })
   const theo = agent('theo', 'Theo', { role: 'Dados' })
@@ -300,7 +300,7 @@ describe('the team beside his conversation', () => {
     expect(text()).toContain('Quem faz o que você pede')
     expect(mates()).toEqual(['Duda||Atendimento', 'Theo||Dados', 'Cora||Conteúdo'])
     expect([...document.querySelectorAll('.onb-tc__idea')].map((i) => i.textContent)).toEqual(['Um aviso pros meus clientes', 'Pesquisar um assunto pra mim', 'Um agente novo no time', 'Por que uma rotina falhou?'])
-    expect(text()).toContain('O Tuca passa pra quem do time faz. O que ele cria entra na hora, e dá pra desfazer.')
+    expect(text()).toContain('O Truca passa pra quem do time faz. O que ele cria entra na hora, e dá pra desfazer.')
     expect(text()).not.toContain('Prefiro montar eu mesmo')
     expect(document.querySelector('.onb-tc__rows')).toBeNull() // no proposal card
     await click(/Um aviso pros meus clientes/)
@@ -356,7 +356,7 @@ describe('the team beside his conversation', () => {
     fake = state({ agents: [tuca, duda, theo, cora], messages: { t1: [hello, said, proposed()] } })
     await render(<Onboarding build />)
     expect(steps()).toBe(3)
-    expect(text()).toContain('Proposta do Tuca, pronta pra criar')
+    expect(text()).toContain('Proposta do Truca, pronta pra criar')
     expect(text()).not.toContain('Ver o time') // it waits on a decision
     await act(async () => root.unmount())
     root = createRoot(document.getElementById('root')!)
@@ -369,7 +369,7 @@ describe('the team beside his conversation', () => {
 })
 
 describe('the builder screen, after the debloat: steps, ideas and the proposal beside the chat', () => {
-  const hello = { id: 'h1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Oi, eu sou o Tuca.', at: 1 } as Message
+  const hello = { id: 'h1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Oi, eu sou o Truca.', at: 1 } as Message
   const said = { id: 'p1', conversationId: 't1', author: { kind: 'person', id: 'ana' }, text: 'tickets de suporte', at: 5 } as Message
   const proposed = (extra: Partial<NonNullable<Message['run']>['agentDraft']> = {}, proposals: Proposal[] = []): Message =>
     ({ id: 'm1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Montei o Léo.', at: 10, run: { status: 'done', steps: [], proposals, agentDraft: { ...draft, task: 'Resuma os gastos de hoje.', ...extra } } }) as Message
@@ -381,7 +381,7 @@ describe('the builder screen, after the debloat: steps, ideas and the proposal b
     await render(<Onboarding build making />)
     expect(steps()[0]).toBe('is-now:1Conversa')
     expect(text()).toContain('Recebe seus pedidos, passa pra quem do time faz e cuida do Tucano.')
-    expect(text()).toContain('Oi, eu sou o Tuca.')
+    expect(text()).toContain('Oi, eu sou o Truca.')
     expect(document.querySelectorAll('.onb-tc__idea')).toHaveLength(4)
     expect(rows().slice(0, 4)).toEqual(['Nome=—', 'O que faz=—', 'Quando=—', 'Acesso=—'])
     expect(button(/Prefiro montar eu mesmo/)).toBeTruthy()

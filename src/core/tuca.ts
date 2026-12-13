@@ -1,4 +1,4 @@
-// The Tuca: the one the person talks to. He takes a request and passes it to whoever on the team does it
+// The Truca: the one the person talks to. He takes a request and passes it to whoever on the team does it
 // (delegate, src/core/delegations.ts), follows it and brings back the result; and he looks after the app
 // itself: he builds the agents (propose_agent, a card in the chat: made when his reply ends, with
 // Desfazer, src/core/tuca-apply.ts, or waiting for a click when that's turned off), changes them and
@@ -14,16 +14,16 @@ import { SCREENS } from '../shared/screens'
 const COLORS: AgentColor[] = ['sky', 'indigo', 'violet', 'rose', 'amber', 'green', 'teal', 'graphite']
 const EFFORTS: Effort[] = ['low', 'medium', 'high']
 
-// In the app's language when the Tuca is made (saved with him, like any agent's; brought up to date on start).
+// In the app's language when the Truca is made (saved with him, like any agent's; brought up to date on start).
 export const tucaInstructions = (): string =>
   L('core.tuca.youAreTucaTheOneWhoTakes')
 
-// What the Tuca's role and instructions used to be, so a Tuca made before can be brought up to date
+// What the Truca's role and instructions used to be, so a Truca made before can be brought up to date
 // on start (one whose instructions someone changed by hand keeps them).
 export const OLD_TUCA_ROLES = ['Monta agentes', 'Builds agents', 'Te ajuda com o Tucano', 'Helps you with Tucano']
 const OLD_TUCA_OPENINGS = ['Você é o Tuca, quem monta os agentes deste time.', "You are Tuca, the one who builds this team's agents."]
 
-// Instructions a Tuca was made with, word for word (sha256, base64url), that came out since: one
+// Instructions a Truca was made with, word for word (sha256, base64url), that came out since: one
 // still on them gets the ones of now. The first four: the screen links, which taught a Portuguese id
 // (#abrir/conectores) in an English workspace. The next two: before the rule on several new agents in
 // one reply (one propose_team, never two propose_agent). The next two: when every card waited for a
@@ -32,6 +32,7 @@ const OLD_TUCA_OPENINGS = ['Você é o Tuca, quem monta os agentes deste time.',
 // helped with the app, before the person's requests came to him to pass on to the team. The two after
 // those: before he read what exists (read_routines, read_agent) and changed a routine in place (replaces).
 // The last two: when the tools and their arguments still had Portuguese names (pedir, substitui, instrucoes).
+// The two after those: the copy before this fork gave him his name (Truca, and his own logo).
 const OLD_TUCA_INSTRUCTIONS = [
   'GUQOHWTJPFOww7DdkjL8e5ZByImAPztOP77_ReCXisY',
   't-gSl2uWpzYHaqrQ9nAglK29SdKWf27_j-P_0JXDr8c',
@@ -50,19 +51,25 @@ const OLD_TUCA_INSTRUCTIONS = [
   'sEZq13UN0bfOBFcY8Jh7DfgnSIpHC8yAulM8wekmN7s',
   'McBd1tCmX-eSDz3mXDsGLsqNjZZ2vKAxLNA6YJ4wiWw',
   'Qv2qIcP6qGgdDtPjJhmO8NfKwEhgjySzroPq1Ml2YEI',
-  'np_GwoOxUEgectw95GnXi-WXN5Y_Vy2_S4My2-HZqmo'
+  'np_GwoOxUEgectw95GnXi-WXN5Y_Vy2_S4My2-HZqmo',
+  '4B1ewhHg20Sq0p_9MDiHJMk7qksaNYxbJMMbLuhc-TI',
+  '6eIXJHEWyCRTS0zYw05C6vKxgTeghuN4nnRvGvlv6iE'
 ]
 
-// A Tuca made before he helped with the app (or since): its role and instructions, as they come now.
-export function tucaUpToDate(tuca: Agent): Agent | undefined {
+// A Truca made before he helped with the app, or made before this fork gave him his name (or since):
+// his name, role and instructions, as they come now. `taken`: the handles already in use, so 'truca'
+// isn't taken from someone else.
+export function tucaUpToDate(tuca: Agent, taken: string[] = []): Agent | undefined {
   const role = OLD_TUCA_ROLES.includes(tuca.role)
   const instructions = OLD_TUCA_OPENINGS.some((o) => tuca.instructions.startsWith(o)) || OLD_TUCA_INSTRUCTIONS.includes(createHash('sha256').update(tuca.instructions).digest('base64url'))
-  if (!role && !instructions) return undefined
-  return { ...tuca, ...(role ? { role: tucaRole() } : {}), ...(instructions ? { instructions: tucaInstructions() } : {}) }
+  const name = tuca.name === 'Tuca' ? 'Truca' : tuca.name
+  const handle = tuca.handle === 'tuca' && !taken.includes('truca') ? 'truca' : tuca.handle
+  if (!role && !instructions && name === tuca.name && handle === tuca.handle) return undefined
+  return { ...tuca, name, handle, ...(role ? { role: tucaRole() } : {}), ...(instructions ? { instructions: tucaInstructions() } : {}) }
 }
 export const tucaRole = (): string => L('core.tuca.takesYourRequestsAndLooks')
 
-// What the Tuca sees besides the team: the guide's pages and the screens he can link to. Someone on
+// What the Truca sees besides the team: the guide's pages and the screens he can link to. Someone on
 // Leve (settings.viewMode) has fewer screens and none of the technical words: he's told which ones,
 // and that Google and Microsoft connect from one button there.
 export function helperSection(leve = false): string {
@@ -173,7 +180,7 @@ export function availableModels(s: Pick<Settings, 'engines'>, listed: Partial<Re
   return [...plan, ...own]
 }
 
-// What the Tuca sees of the workspace in his prompt.
+// What the Truca sees of the workspace in his prompt.
 // `tuca`: him, whose instructions already say how; any other agent gets the short version, and when to propose.
 // How to propose: the same in every reply, so it goes in the system prompt. What there is to propose
 // with (models, connectors, the team) changes, and goes in the live context: builderSection.
@@ -281,14 +288,14 @@ export function agentFromDraft(d: AgentDraft, taken: string[], limit: number): A
   }
 }
 
-// No monthly limit of his own: with every request going through him, a Tuca out of tokens is a Tucano
+// No monthly limit of his own: with every request going through him, a Truca out of tokens is a Tucano
 // nobody can ask anything of, and he has no page to raise it on. (The per-reply brake still holds.)
 // `_limit`: what the callers used to give him, the workspace's default.
 export function tucaAgent(modelId: string, taken: string[], _limit?: number): Agent {
   return {
     id: randomUUID(),
-    name: 'Tuca',
-    handle: freeHandle('tuca', taken),
+    name: 'Truca',
+    handle: freeHandle('truca', taken),
     role: tucaRole(),
     color: 'amber',
     instructions: tucaInstructions(),
@@ -312,7 +319,7 @@ export function tucaAgent(modelId: string, taken: string[], _limit?: number): Ag
 export const tucaHello = (): string =>
   L('core.tuca.hiImTucaTellMeWhatYouNeed')
 
-// The first message someone invited finds from the Tuca, in their own DM with him: who invited them and what
+// The first message someone invited finds from the Truca, in their own DM with him: who invited them and what
 // they do, what he does, then where to begin (here; the channels, or the groups in the Leve, with the @ rule;
 // who is here). Written once, when they come in, in their language; the lists come already cut short.
 export function tucaWelcome(o: { name: string; team?: string; by?: string; about?: string; channels: string[]; people: string[]; leve?: boolean }): string {

@@ -6,6 +6,7 @@ import { useEffect, useRef, useState, type CSSProperties, type InputHTMLAttribut
 import type { Agent, AgentColor } from '../store'
 import type { AvatarFinish } from '../../../shared/types'
 import gallery from '../assets/bot-avatars.json'
+import trucanoLogo from '../assets/trucano.png'
 
 const PATHS: Record<string, ReactNode> = {
   hash: <path d="M5 9h14M5 15h14M10 4 8 20M16 4l-2 16" />,
@@ -203,39 +204,23 @@ export function Icon({ name, size = 16 }: { name: IconName; size?: number }): Re
   )
 }
 
-// Christmas (Holiday.tsx): a click on the toucan's hat lets it snow. The click goes on to whatever
-// the toucan sits in (the sidebar's Tuca opens as always).
+// The Truca wears the app's own logo: he belongs to the app, not to the team.
+// busy: the logo breathes while he works; happy: one small hop when he's done.
+// A click on it lets it snow (Holiday.tsx), as the toucan's hat used to.
 export const SNOW_EVENT = 'tucano:snow'
 const letItSnow = (): void => void window.dispatchEvent(new Event(SNOW_EVENT))
 
-// The Tuca wears the app's own toucan: he belongs to the app, not to the team.
-// busy: his lower beak goes while he works; happy: one squint when he's done.
-// The hat shows only at Christmas (styles.css, :root[data-holiday]).
 export function TucaMark({ size = 32, busy, happy }: { size?: number; busy?: boolean; happy?: boolean }): ReactNode {
   return (
-    <svg className={`avatar avatar--tuca ${busy ? 'is-busy' : ''} ${happy ? 'is-happy' : ''}`} width={size} height={size} viewBox="0 0 100 100" aria-label="Tuca">
-      <defs>
-        <clipPath id="tuca-clip">
-          <rect width="100" height="100" rx="28" />
-        </clipPath>
-      </defs>
-      <g clipPath="url(#tuca-clip)">
-        <rect width="100" height="100" fill="#F1ECE2" />
-        <circle cx="27" cy="73" r="48" fill="#121212" />
-        <g className="tuca__eye">
-          <circle cx="38" cy="47" r="14" fill="#fff" />
-          <circle cx="43" cy="47" r="5.5" fill="#121212" />
-        </g>
-        <path className="tuca__jaw" d="M53 57 L95 57 Q86 70 53 71 Z" fill="#E5531F" />
-        <path d="M53 24 Q84 25 93 44 L96 57 L53 57 Z" fill="#FF8C24" />
-        <path d="M83 57 A9 12 0 0 1 97 47 L97 57 Z" fill="#121212" />
-        <g className="tuca__hat" onClick={letItSnow}>
-          <path d="M3 29 C 6 11, 28 1, 45 5 C 56 8, 63 14, 66 19 C 59 17, 53 21, 52 28 Q 27 17 3 29 Z" fill="#C8302B" />
-          <path d="M1 31 Q 27 17 55 30" stroke="#fff" strokeWidth="8" strokeLinecap="round" fill="none" />
-          <circle cx="66" cy="19" r="5.5" fill="#fff" />
-        </g>
-      </g>
-    </svg>
+    <img
+      className={`avatar avatar--tuca ${busy ? 'is-busy' : ''} ${happy ? 'is-happy' : ''}`}
+      width={size}
+      height={size}
+      src={trucanoLogo}
+      alt="Truca"
+      draggable={false}
+      onClick={letItSnow}
+    />
   )
 }
 

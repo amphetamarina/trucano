@@ -1,5 +1,5 @@
 // One routine at several times a day ("weekdays at 9am, 1pm and 5pm"), instead of one routine per time:
-// when it runs, how it's kept and said, what's refused, and how agents and Tuca ask for it.
+// when it runs, how it's kept and said, what's refused, and how agents and Truca ask for it.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
@@ -142,7 +142,7 @@ describe('routines at several times', () => {
     expect(routines.schedule(lia, dm, { name: 'Dia 17', request: 'x', times: ['09:00', '15:00'], date: '2026-11-17' }).routine?.schedule).toMatchObject({ time: '09:00', once: true, date: '2026-11-17' })
   })
 
-  it('Tuca proposes one routine at several times with horas', () => {
+  it('Truca proposes one routine at several times with horas', () => {
     const ctx = { agents: [db.agent('a1')!], conversations: [db.conversation('d1')!] } as unknown as Parameters<typeof proposalFrom>[2]
     const p = proposalFrom('propose_routine', { agent: 'lia', name: 'R', request: 'p', times: ['17:00', '09:00'], days: [1, 2, 3, 4, 5] }, ctx)
     expect(p.proposal).toMatchObject({ routine: { schedule: { days: WEEKDAYS, time: '09:00', times: ['09:00', '17:00'] } } })
@@ -194,7 +194,7 @@ describe('routines at several times', () => {
     expect(db.routine(r.id)!.enabled).toBe(false)
   })
 
-  it('Tuca reads every time of a routine', () => {
+  it('Truca reads every time of a routine', () => {
     create({ days: WEEKDAYS, time: '09:00', times: ['09:00', '15:00'] })
     const out = workspaceState('routines', { settings, connectors: [], agents: db.agents(), conversations: db.conversations(), routines: db.routines(), approvals: [], failures: [], lastRun: () => undefined, now: clock })
     expect(out).toContain('1,2,3,4,5 09:00, 15:00')

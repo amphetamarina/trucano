@@ -168,12 +168,12 @@ export function firstLine(text: string, max = 140): string {
 
 const ENDED_OK: readonly RunStatus[] = ['done']
 
-// The Tuca passes work on, and his replies about it aren't work. What he did himself is: a result he handed
+// The Truca passes work on, and his replies about it aren't work. What he did himself is: a result he handed
 // over as a card, a reminder he set, something he went to do himself (do_it_myself).
 const HIMSELF = new Set(['Foi fazer ele mesmo', 'Went to do it himself'])
 export const tucaDidIt = (run: Message['run']): boolean => !!run && !run.delegations?.length && (!!run.result || !!run.routineIds?.length || run.steps.some((s) => HIMSELF.has(s.label)))
 
-// What the team finished, newest first, from the messages the app has, the Tuca's own work among it.
+// What the team finished, newest first, from the messages the app has, the Truca's own work among it.
 export function doneOf(messages: Record<string, Message[]>, agents: Pick<Agent, 'id' | 'kind'>[], since: number): Done[] {
   const tuca = new Set(agents.filter((a) => a.kind === 'tuca').map((a) => a.id))
   const out: Done[] = []

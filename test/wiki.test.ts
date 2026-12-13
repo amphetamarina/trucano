@@ -135,7 +135,7 @@ describe('the agents and the wiki', () => {
     expect(wikiCall(w, 'wiki_search', { query: 'pizza' }).text).toContain('não invente')
   })
 
-  it('every agent reads the wiki unless told otherwise, the Tuca too', () => {
+  it('every agent reads the wiki unless told otherwise, the Truca too', () => {
     expect(wikiAccess({})).toBe('read')
     expect(wikiAccess({ wiki: 'none' })).toBe('none')
     expect(wikiAccess({ kind: 'tuca' })).toBe('read') // he takes the requests now: what the team knows helps him pass them on

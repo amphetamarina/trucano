@@ -35,7 +35,7 @@ const SLACK = 0.02
 const PARTS = ['system', 'live', 'tools'] as const
 type Part = (typeof PARTS)[number]
 type Sizes = Record<Part, number>
-const PROFILES = ['agent in a DM', 'agent in a channel', 'Tuca'] as const
+const PROFILES = ['agent in a DM', 'agent in a channel', 'Truca'] as const
 type Profile = (typeof PROFILES)[number]
 // Measured in the two languages the app has had from the start.
 type Lang = 'pt' | 'en'
@@ -95,7 +95,7 @@ async function measure(lang: Lang): Promise<Record<Profile, Sizes>> {
     const runner = new Runner({ db, gateway, engines, settings: async () => settings, emit: () => {}, workDir: join(root, 'work'), dataDir: root, memory, routines, skills, docs, wiki })
 
     const sizes = {} as Record<Profile, Sizes>
-    for (const [profile, conversation, text] of [['agent in a DM', 'dm', 'oi'], ['agent in a channel', 'eng', '@lia oi'], ['Tuca', 'dm-tuca', 'oi']] as const) {
+    for (const [profile, conversation, text] of [['agent in a DM', 'dm', 'oi'], ['agent in a channel', 'eng', '@lia oi'], ['Truca', 'dm-tuca', 'oi']] as const) {
       const before = seen.length
       await runner.send(conversation, text, [], undefined, db.owner().id)
       await runner.idle()

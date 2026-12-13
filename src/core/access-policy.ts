@@ -84,7 +84,7 @@ export function routineCut(db: Db, r: Pick<Routine, 'agentId' | 'owner' | 'conve
 export const restrictedIds = (db: Db): string[] => db.people().filter((p) => restricted(p)).map((p) => p.id)
 
 // The agents either person of a conversation between two people may call in there: the ones both see (never the
-// Tuca, who is each person's own).
+// Truca, who is each person's own).
 export function pairAgents(db: Db, c: Pick<Conversation, 'people'>): Agent[] {
   const all = db.agents().filter((a) => !a.archived && a.kind !== 'tuca')
   const two = (c.people ?? []).map((p) => db.person(p.id)).filter((p): p is Person => !!p)

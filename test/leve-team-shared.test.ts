@@ -12,14 +12,14 @@ const ran = (id: string, routine: string, at: number): Message => ({ id, convers
 const reply = (id: string, agent: string, at: number, extra: Partial<Run> = {}, more: Partial<Message> = {}): Message => ({ id, conversationId: 'c1', author: { kind: 'agent', id: agent }, text: 'Feito.', at, run: run(extra), ...more })
 
 const agent = (id: string, name: string, extra: Partial<Agent> = {}): Agent => ({ id, name, handle: id, role: '', color: 'sky', instructions: '', modelId: 'sonnet', effort: 'low', limit: 0, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, ...extra }) as Agent
-// Two areas (Financeiro: Beto leads Nico; Comercial: Duda leads Clara), one colleague in none, and the Tuca.
+// Two areas (Financeiro: Beto leads Nico; Comercial: Duda leads Clara), one colleague in none, and the Truca.
 const team: Agent[] = [
   agent('beto', 'Beto', { sectorName: 'Financeiro' }),
   agent('nico', 'Nico', { reportsTo: 'beto' }),
   agent('duda', 'Duda'),
   agent('clara', 'Clara', { reportsTo: 'duda' }),
   agent('ana', 'Ana'),
-  agent('tuca', 'Tuca', { kind: 'tuca' })
+  agent('tuca', 'Truca', { kind: 'tuca' })
 ]
 const people: Person[] = [
   { id: 'renata', name: 'Renata Costa', role: 'owner', about: '' },

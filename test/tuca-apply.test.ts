@@ -1,4 +1,4 @@
-// The rules for what the Tuca's proposals apply by themselves and what waits for a click
+// The rules for what the Truca's proposals apply by themselves and what waits for a click
 // (src/core/tuca-apply.ts), and what his prompt says about it.
 import { describe, expect, it } from 'vitest'
 import { setLang } from '../src/shared/lang'
@@ -72,7 +72,7 @@ describe('a card settled while its reply still works stays settled', () => {
   })
 })
 
-describe("the Tuca's prompt says how his proposals go in", () => {
+describe("the Truca's prompt says how his proposals go in", () => {
   it('at once with Desfazer, without asking first; as cards when turned off; for a member, agents wait for an admin', () => {
     for (const lang of ['pt', 'en'] as const) {
       setLang(lang)

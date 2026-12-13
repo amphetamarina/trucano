@@ -1,6 +1,6 @@
 // An invite from start to end over the real core (fake engines), as a server meets it: whom it's for, what its
 // page shows before anyone comes in, another link for it, the person coming in with what they do and their
-// language, the Tuca's welcome waiting in their DM, and the one who invited them told. The describes build on
+// language, the Truca's welcome waiting in their DM, and the one who invited them told. The describes build on
 // each other; the time-bound parts (a week, two weeks) run on a database of their own at the end.
 import { rmSync } from 'node:fs'
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest'
@@ -42,7 +42,7 @@ beforeAll(async () => {
   await ana.call('setMyName', { name: 'Ana' })
   ids.ana = (await snap(ana)).you
   await ana.call('updateSettings', { patch: { workspaceLabel: 'Costa & Lima', onboarding: { done: true } } })
-  // The owner's introduction is over: the Tuca is there to welcome whoever comes in.
+  // The owner's introduction is over: the Truca is there to welcome whoever comes in.
   await until(async () => (await snap(ana)).agents.some((a) => a.kind === 'tuca'))
   for (const [who, role] of [
     ['bruno', 'member'],
@@ -88,11 +88,11 @@ describe('an invite for someone by name', () => {
 })
 
 describe("the invite's page, before anyone comes in", () => {
-  it('shows the team, who invited and whom for, who is here and the agents, the Tuca first', async () => {
+  it('shows the team, who invited and whom for, who is here and the agents, the Truca first', async () => {
     const i = await info(code)
     expect(i).toMatchObject({ team: 'Costa & Lima', by: 'Ana', name: 'Júlia', about: 'cuida do comercial', role: 'member', access: 'all' })
     expect(i.people!.map((p) => p.name)).toEqual(expect.arrayContaining(['Ana', 'Bruno', 'Carla']))
-    expect(i.agents![0]).toMatchObject({ name: 'Tuca', tuca: true })
+    expect(i.agents![0]).toMatchObject({ name: 'Truca', tuca: true })
     expect(i.agents!.length).toBeGreaterThan(1)
     expect(i.agents!.length).toBeLessThanOrEqual(6)
     expect(i.leve).toBeUndefined()
@@ -103,7 +103,7 @@ describe("the invite's page, before anyone comes in", () => {
     const { code: picked } = await ana.call<{ code: string }>('createInvite', { role: 'member', access: { mode: 'picked', sectors: [], agents: [lia.id], channels: [] } })
     const i = await info(picked)
     expect(i.access).toBe('picked')
-    expect(i.agents!.map((a) => a.name)).toEqual(['Tuca', lia.name])
+    expect(i.agents!.map((a) => a.name)).toEqual(['Truca', lia.name])
   })
 
   it('shows nothing for a code that lets no one in', async () => {
@@ -164,7 +164,7 @@ describe('someone who just came in', () => {
     expect(s.settings.onboarding?.guest?.landed).toBeUndefined()
   })
 
-  it("finds the Tuca's welcome in their own DM: one message, no run, in their language", async () => {
+  it("finds the Truca's welcome in their own DM: one message, no run, in their language", async () => {
     const s = await snap(julia)
     const tuca = s.agents.find((a) => a.kind === 'tuca')!
     const dm = s.conversations.find((c) => c.kind === 'dm' && c.name === tuca.id && c.owner === ids.julia)!

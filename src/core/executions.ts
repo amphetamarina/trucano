@@ -9,7 +9,7 @@ const PREVIEW_MAX = 120
 const PAGE = 50
 
 export type CanRead = (reply: Pick<Message, 'conversationId' | 'at'>) => boolean
-// The Tuca is the app's own, like the router and memory: Usage counts it backstage, not as the team's work.
+// The Truca is the app's own, like the router and memory: Usage counts it backstage, not as the team's work.
 export const backstage = (db: Db): Set<string> => new Set(db.agents().flatMap((a) => (a.kind === 'tuca' ? [a.id] : [])))
 
 type Outcome = ReturnType<Db['agentReplyOutcomes']>[number]

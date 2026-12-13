@@ -29,7 +29,7 @@ export function studyingWords(s: Specialty): string {
 // ---------- someone new, from what they'll do ----------
 
 // The model a new colleague starts on: the first of the app's own whose program is signed in (off a gateway),
-// else the Tuca's, which works here.
+// else the Truca's, which works here.
 function startModel(s: Pick<State, 'settings' | 'agents'>): string {
   const ready = MODELS.find((m) => s.settings.engines[m.engine]?.loggedIn && s.settings.engines[m.engine]?.route !== 'gateway')
   return ready?.id ?? s.agents.find((a) => a.kind === 'tuca')?.modelId ?? 'sonnet'
@@ -42,7 +42,7 @@ function uniqueHandle(name: string, taken: string[]): string {
 }
 
 // "Alguém novo": one question first, then the colleague as the Tucano drafted them, each piece changed where
-// it is (the face, the name, the role), and what they study before starting. "Prefiro contar pro Tuca" keeps
+// it is (the face, the name, the role), and what they study before starting. "Prefiro contar pro Truca" keeps
 // the conversation with him (NewColleague, in Chat.tsx).
 export function LeveNewColleague(): ReactNode {
   const taken = useStore((s) => s.agents.map((a) => a.handle))

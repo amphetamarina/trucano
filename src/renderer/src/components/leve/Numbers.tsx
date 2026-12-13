@@ -53,7 +53,7 @@ export function Numbers(): ReactNode {
   const { done } = useDone(35)
   const now = useNow()
   const counts = useMemo(() => countByDay(done), [done])
-  // The Tuca has a lane of his own once he did something himself in these weeks.
+  // The Truca has a lane of his own once he did something himself in these weeks.
   const agents = tuca && done.some((d) => d.agentId === tuca.id) ? [...team, tuca] : team
   const shown = PAGES.filter((p) => !saved.hide.includes(p))
   const at = shown.includes(saved.at) ? saved.at : shown[0]!

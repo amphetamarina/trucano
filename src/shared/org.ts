@@ -54,7 +54,7 @@ export function peersOf<T extends Node>(agents: T[], id: string): T[] {
 }
 
 // Whether `a` is in no tree: it answers to no agent, no one answers to it, and the person didn't make it
-// an entry point. The Tuca (it builds the others) and the archived are never counted.
+// an entry point. The Truca (it builds the others) and the archived are never counted.
 const isLoose = <T extends Node>(agents: T[], a: T): boolean => !a.archived && a.kind !== 'tuca' && a.entry !== true && !bossOf(agents, a) && directReports(agents, a.id).length === 0
 
 // Those `id` works beside when neither is in any tree: a team nobody drew is still a team, and its agents
@@ -65,7 +65,7 @@ export function looseColleaguesOf<T extends Node>(agents: T[], id: string): T[] 
   return agents.filter((a) => a.id !== id && isLoose(agents, a))
 }
 
-// The tops of the trees: those who answer to no agent and have someone below, Tuca aside.
+// The tops of the trees: those who answer to no agent and have someone below, Truca aside.
 const topsOf = <T extends Node>(agents: T[]): T[] => agents.filter((a) => !a.archived && a.kind !== 'tuca' && !bossOf(agents, a) && directReports(agents, a.id).length > 0)
 
 // The entry points: an agent the person chose as one (Agent.entry) that answers to no agent. It is in no
@@ -119,7 +119,7 @@ export const reachOf = <T extends Node>(agents: T[], id: string): T[] => {
 }
 
 // Everyone `id` may ask: the tree organizes who divides the work and whom to think of first, but it fences
-// no one in. Those it reaches by the tree come first (reachOf), then everyone else, each once. Not the Tuca
+// no one in. Those it reaches by the tree come first (reachOf), then everyone else, each once. Not the Truca
 // (it builds the others), nor an archived agent.
 export const anyoneOf = <T extends Node>(agents: T[], id: string): T[] => {
   const near = reachOf(agents, id)
@@ -129,7 +129,7 @@ export const anyoneOf = <T extends Node>(agents: T[], id: string): T[] => {
 
 // How `from` asking `to` goes: down its branch, to a colleague, up (to its own boss or its sector's head), to
 // another sector's head, or to someone out of its way in the tree ('other': another sector's member, a loose agent).
-// 'front': from the Tuca, who takes the person's requests and passes each to whoever does it. He is in no
+// 'front': from the Truca, who takes the person's requests and passes each to whoever does it. He is in no
 // tree, so it is the person's own request arriving through him, not a favor asked from outside the team.
 export type AskKind = 'down' | 'peer' | 'up' | 'sector' | 'other' | 'front'
 export function askKind(agents: Node[], from: string, to: string): AskKind {
@@ -152,7 +152,7 @@ export const MAX_CHAIN = 5
 // Whether `id` answering to `boss` would close a loop (or is itself, or is below itself).
 export const loops = (agents: Node[], id: string, boss: string): boolean => id === boss || reportsOf(agents, id).some((a) => a.id === boss)
 
-// Who `id` may answer to: any other agent that isn't below it, nor the Tuca (it builds the others).
+// Who `id` may answer to: any other agent that isn't below it, nor the Truca (it builds the others).
 export const possibleBosses = <T extends Node>(agents: T[], id: string): T[] => agents.filter((a) => !a.archived && a.kind !== 'tuca' && !loops(agents, id, a.id))
 
 // How deep the tree goes below `id`: 0 with no one.

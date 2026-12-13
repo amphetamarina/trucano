@@ -1,4 +1,4 @@
-// What a person let the Tuca do himself (src/core/tuca-leave.ts), as a screen says it: what each leave
+// What a person let the Truca do himself (src/core/tuca-leave.ts), as a screen says it: what each leave
 // lets him use, where it holds, and nothing else of it.
 import { L } from '../../shared/lang'
 import type { State, TucaLeave } from './store'

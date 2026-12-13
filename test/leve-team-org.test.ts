@@ -8,7 +8,7 @@ import { areaCandidates, areaOf, guardOn, keeperOf, LEVE_KINDS, newAreaPatches, 
 
 const agent = (id: string, extra: Partial<Agent> = {}): Agent => ({ id, name: id.charAt(0).toUpperCase() + id.slice(1), handle: id, role: '', color: 'teal', instructions: '', modelId: 'sonnet', effort: 'medium', limit: 0, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, ...extra }) as Agent
 
-// Costa & Lima: three areas, seven colleagues, plus the Tuca, one archived and one in no area.
+// Costa & Lima: three areas, seven colleagues, plus the Truca, one archived and one in no area.
 const team = (): Agent[] => [
   agent('tuca', { kind: 'tuca' }),
   agent('ana', { role: 'Atendimento', sectorName: 'Atendimento', sectorDoes: 'Clientes: dúvidas, reclamações e pós-venda' }),
@@ -33,7 +33,7 @@ describe('the team by area', () => {
     expect(org.areas[1]!.solves).toBe('Contas, cobranças e notas')
     expect(org.areas[2]!.solves).toBe('')
     expect(org.loose.map((c) => c.id)).toEqual(['lia'])
-    expect(org.count).toBe(8) // not the Tuca, not the archived one
+    expect(org.count).toBe(8) // not the Truca, not the archived one
   })
 
   it('with nobody answering to anybody, there are no areas and everyone is loose', () => {

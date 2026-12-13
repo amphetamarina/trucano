@@ -1,4 +1,4 @@
-// "Chegada": drop any file and the Tuca reads it and keeps it in the right folder. While she reads, the file is
+// "Chegada": drop any file and the Truca reads it and keeps it in the right folder. While she reads, the file is
 // listed as "Guardando…"; once kept, it stays a day under "Guardados agora" with a way to move it or take it
 // back. A file she could not place says why and asks for a folder. Quiet when there is nothing to show.
 import { useRef, useState, type ReactNode } from 'react'

@@ -1,4 +1,4 @@
-// The person's conversations with the Tuca: they have several, one per request (src/core/index.ts,
+// The person's conversations with the Truca: they have several, one per request (src/core/index.ts,
 // ensureTuca). What the list shows of each: what it is about and when something was last said there.
 import { L } from '../../shared/lang'
 import { shortTitle } from '../../shared/titles'

@@ -1,5 +1,5 @@
 // The guide is the app's own manual, and it is written in Portuguese only. In an English workspace
-// the Tuca's prompt carries it, so the model has to be told where that Portuguese comes from — and
+// the Truca's prompt carries it, so the model has to be told where that Portuguese comes from — and
 // dates in the prompts that write the wiki go through locale(), like every other date the app shows.
 import { afterEach, describe, expect, it } from 'vitest'
 import { setLang } from '../src/shared/lang'
@@ -7,7 +7,7 @@ import { guideIndex, GUIDE } from '../src/core/guide'
 
 afterEach(() => setLang('pt'))
 
-describe("the guide in the Tuca's prompt", () => {
+describe("the guide in the Truca's prompt", () => {
   it('lists every page, one line each', () => {
     const lines = guideIndex().split('\n')
     expect(lines).toHaveLength(GUIDE.length)

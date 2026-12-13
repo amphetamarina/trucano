@@ -14,7 +14,7 @@ import { inLang } from '../src/shared/lang'
 const linear: Connector = { id: 'c-lin', name: 'Linear', kind: 'remote', url: 'https://mcp.linear.app/mcp', auth: 'oauth', status: 'connected', tools: [] }
 const ctx = { usable: (id: string) => id === 'sonnet', fallbackModel: 'sonnet', connectors: [linear] }
 
-describe('the Tuca proposals', () => {
+describe('the Truca proposals', () => {
   it('turns propose_agent into a draft with the least access', () => {
     const { draft } = draftFrom({ name: ' Rafa ', role: 'Suporte', instructions: 'Você tria tickets.', model: 'opus', effort: 'turbo', connectors: [{ connector: 'linear' }] }, ctx)
     expect(draft).toMatchObject({ name: 'Rafa', role: 'Suporte', modelId: 'sonnet', effort: 'medium', web: false, grants: { 'c-lin': 'read' } })
@@ -48,7 +48,7 @@ describe('the Tuca proposals', () => {
   })
 })
 
-describe('the Tuca in a conversation', () => {
+describe('the Truca in a conversation', () => {
   const ready = { installed: true, loggedIn: true }
   const settings: Settings = { workspaceName: 'Edu', context: '', engines: { claude: ready, codex: ready, opencode: ready, pi: ready, antigravity: ready, cursor: ready, grok: ready, cline: ready, hermes: ready, endpoint: ready, copilot: ready }, routerModel: 'haiku', memoryModel: 'haiku', memoryLearning: 'approve', defaultLimit: 1000, approvalTtlHours: 24, theme: 'system', language: 'pt' }
   let db: Db
@@ -82,7 +82,7 @@ describe('the Tuca in a conversation', () => {
     const reply = db.messages().find((m) => m.author.kind === 'agent')!
     expect(reply.run?.agentDraft).toMatchObject({ name: 'Rafa', role: 'Suporte', grants: {} })
     expect(reply.run?.steps.map((s) => s.label)).toContain('Propôs um agente')
-    expect(db.agents().map((a) => a.name)).toEqual(['Tuca'])
+    expect(db.agents().map((a) => a.name)).toEqual(['Truca'])
   })
 
   it("any other agent can propose too, told when to, but isn't the one who explains Tucano", async () => {
@@ -97,9 +97,9 @@ describe('the Tuca in a conversation', () => {
   })
 })
 
-// Leaving the Tuca's screen and coming back opens the same DM (ensureTuca without `fresh`): his kept
+// Leaving the Truca's screen and coming back opens the same DM (ensureTuca without `fresh`): his kept
 // session goes on from there, not only what's on screen. "Nova conversa" is another DM: a new session.
-describe("the Tuca's session, when the person comes back", () => {
+describe("the Truca's session, when the person comes back", () => {
   const ready = { installed: true, loggedIn: true }
   const settings: Settings = { workspaceName: 'Edu', context: '', engines: { claude: ready, codex: ready, opencode: ready, pi: ready, antigravity: ready, cursor: ready, grok: ready, cline: ready, hermes: ready, endpoint: ready, copilot: ready }, routerModel: 'haiku', memoryModel: 'haiku', memoryLearning: 'approve', defaultLimit: 1000, approvalTtlHours: 24, theme: 'system', language: 'pt' }
   let gateway: Gateway
@@ -137,7 +137,7 @@ describe("the Tuca's session, when the person comes back", () => {
   })
 })
 
-describe("the Tuca's welcome to someone invited", () => {
+describe("the Truca's welcome to someone invited", () => {
   const full = { name: 'Júlia', team: 'Costa & Lima', by: 'Eduardo', about: 'cuida do comercial.', channels: ['#engenharia', '#dados'], people: ['Eduardo', 'Ana'] }
 
   it('says who invited them and what they do, then where to begin: here, the channels with the @ rule, who is here', () => {

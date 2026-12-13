@@ -1,4 +1,4 @@
-// Someone who just came in with an invite opens, once, on their welcome: the Tuca's DM in Completo (his
+// Someone who just came in with an invite opens, once, on their welcome: the Truca's DM in Completo (his
 // welcome waits there), Início in the Leve. Then, and for the owner always, the app opens as it always does.
 import { describe, expect, it } from 'vitest'
 import type { Agent, Conversation, Person, Settings } from '../src/shared/types'
@@ -15,7 +15,7 @@ const conversations = [
 const snap = (onboarding: Settings['onboarding'], more: Partial<Settings> = {}, you = 'ju') => ({ settings: { onboarding, ...more } as Settings, conversations, agents: [tuca], people: [owner, julia], you })
 
 describe('where someone invited lands', () => {
-  it("in Completo, their own DM with the Tuca; in the Leve, Início", () => {
+  it("in Completo, their own DM with the Truca; in the Leve, Início", () => {
     expect(arrivalView(snap({ done: true, guest: { by: 'Ana', at: 1 } }))).toEqual({ kind: 'conversation', id: 'dm-ju' })
     expect(arrivalView(snap({ done: true, guest: { by: 'Ana' } }, { viewMode: 'leve' }))).toEqual({ kind: 'home' })
   })

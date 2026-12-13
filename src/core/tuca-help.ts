@@ -1,4 +1,4 @@
-// What the Tuca has besides building agents: a look at how the workspace is doing (workspace_state),
+// What the Truca has besides building agents: a look at how the workspace is doing (workspace_state),
 // and proposals for what already exists (an agent's change, a routine, a channel). A proposal is a
 // card, like his new agents: applied when his reply ends, with Desfazer, unless it grants access or
 // that's turned off (src/core/tuca-apply.ts); then nothing changes until the person applies it.
@@ -307,14 +307,14 @@ export interface ProposalCtx {
   machine?: Machine // which computers exist where the app runs; without it, both kinds can be asked for
   pending?: string[] // names of the agents proposed earlier in this same reply (a new-agent card, a team): not made yet
   routines?: Routine[] // the routines the person sees: what replaces and propose_routine_action name, and what a new one would repeat
-  everyone?: Pick<Agent, 'id' | 'handle' | 'archived'>[] // every agent there is (archived, deleted and the Tuca too): whose @handle is taken
+  everyone?: Pick<Agent, 'id' | 'handle' | 'archived'>[] // every agent there is (archived, deleted and the Truca too): whose @handle is taken
   renames?: { agentId: string; to: string }[] // the @handle changes proposed earlier in this same reply, in order: they go in before this one
 }
 
 // ---------- reading what exists ----------
 
 export interface ReadCtx {
-  agents: Agent[] // the agents the person sees: archived ones and the Tuca too
+  agents: Agent[] // the agents the person sees: archived ones and the Truca too
   routines: Routine[] // the routines the person sees
   conversations: Conversation[]
   connectors: Connector[]
@@ -750,6 +750,6 @@ export function proposalFrom(tool: string, args: Record<string, unknown>, ctx: P
 }
 
 export const PROPOSAL_TOOLS = (): ToolDef[] => [PROPOSE_AGENT_CHANGE, PROPOSE_ROUTINE, PROPOSE_CHANNEL]
-// The Tuca's own: reading what exists, and changing it in bulk (deleting or turning routines on and off, archiving agents).
+// The Truca's own: reading what exists, and changing it in bulk (deleting or turning routines on and off, archiving agents).
 export const READ_TOOLS = (): ToolDef[] => [READ_ROUTINES, READ_AGENT]
 export const TUCA_PROPOSAL_TOOLS = (): ToolDef[] => [PROPOSE_ROUTINE_ACTION, PROPOSE_ARCHIVE]

@@ -355,7 +355,7 @@ describe('the cataloguer', () => {
     expect(answerSystem()).toContain('{"achou": false}')
   })
 
-  it('tells the person Tuca put files away, one notice for a run of them', async () => {
+  it('tells the person Truca put files away, one notice for a run of them', async () => {
     vi.useFakeTimers()
     try {
       const n = numberOf(bia, contracts)
@@ -563,7 +563,7 @@ describe('reminders', () => {
     expect(docs.dates(docId)[0]!.state).toBe('open')
   })
 
-  it('falls back from the sector head to Tuca, then to any agent, then says there is none', async () => {
+  it('falls back from the sector head to Truca, then to any agent, then says there is none', async () => {
     blocked = new Set(['fin'])
     brain.remind(bia, dateId)
     expect(saved[0]!.input.agentId).toBe('tuca')
@@ -578,7 +578,7 @@ describe('reminders', () => {
     expect(docs.dates(third.doc)[0]!.state).toBe('open')
   })
 
-  it('uses Tuca for a folder with no sector, then any agent when there is no Tuca', async () => {
+  it('uses Truca for a folder with no sector, then any agent when there is no Truca', async () => {
     const one = await dateOf(loose, 'avulso.md', inDays(30), 'Prazo avulso')
     brain.remind(bia, one.date)
     expect(saved[0]!.input.agentId).toBe('tuca')

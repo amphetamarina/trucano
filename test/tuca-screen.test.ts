@@ -1,4 +1,4 @@
-// The Tuca's screen in the full app: what sits beside his conversation (the team, or the proposal of an
+// The Truca's screen in the full app: what sits beside his conversation (the team, or the proposal of an
 // agent), and what the team's rows say of the request in hand.
 import { beforeEach, describe, expect, it } from 'vitest'
 import { setLang } from '../src/shared/lang'

@@ -1,6 +1,6 @@
 // Leve: the simple face of the Tucano (settings.viewMode 'leve'). The same agents, conversations,
 // routines and files as Completo, without channels or tools (each one's model is on its card): a short sidebar (Início,
-// Pedidos ao Tuca, O que foi feito, Meus arquivos, the team, Ajustes) and pages that say things
+// Pedidos ao Truca, O que foi feito, Meus arquivos, the team, Ajustes) and pages that say things
 // the way a person who isn't technical would.
 import type { ReactNode } from 'react'
 import { L } from '../../../../shared/lang'
@@ -68,7 +68,7 @@ export function LeveApp(): ReactNode {
 const SOLO: View['kind'][] = ['decide', 'espera', 'pergunta']
 
 // A conversation between people (a group, or two of them) has its own face; one with a colleague or the
-// Tuca is a request.
+// Truca is a request.
 function Talk({ id, focus }: { id: string; focus?: string }): ReactNode {
   // Alone, a channel (a seeded or imported one) is a request as before: groups are a team's.
   const between = useStore((s) => teamMode(s) && s.conversations.find((c) => c.id === id)?.kind === 'channel')
@@ -114,7 +114,7 @@ function LevePage({ view }: { view: View }): ReactNode {
     case 'decide':
       return <Decide key={view.id} id={view.id} />
     case 'new-agent':
-      // Made from what they'll do, by whoever sets up colleagues; anyone else asks the Tuca, who passes it on.
+      // Made from what they'll do, by whoever sets up colleagues; anyone else asks the Truca, who passes it on.
       return admin ? <LeveNewColleague /> : <NewColleague />
     case 'tuca':
       return view.making ? <NewColleague /> : <Requests />
@@ -181,7 +181,7 @@ function LeveSidebar(): ReactNode {
   const needs = useNeeds().length
   // Someone came in with an invite of mine and I haven't put the notice away: a dot on Pessoas.
   const joined = useStore((s) => (s.inbox.joined ?? []).some((j) => s.people.some((p) => p.id === j.personId)))
-  // A conversation lights up whose it is: an agent's own conversation its row, the Tuca's Pedidos.
+  // A conversation lights up whose it is: an agent's own conversation its row, the Truca's Pedidos.
   const whose = useStore((s) => {
     if (s.view?.kind !== 'conversation') return undefined
     const id = s.view.id
@@ -270,12 +270,12 @@ function LeveSidebar(): ReactNode {
   )
 }
 
-// Under "Pedidos ao Tuca": a new one, always, and the last three asked (once there is one), each a click
+// Under "Pedidos ao Truca": a new one, always, and the last three asked (once there is one), each a click
 // from its conversation; the whole list is the Pedidos page.
 const RECENT = 3
 function RecentRequests({ on }: { on: string | undefined }): ReactNode {
   const now = useNow()
-  // Only the ones with a request in them: the Tuca's empty new conversation isn't one yet.
+  // Only the ones with a request in them: the Truca's empty new conversation isn't one yet.
   const key = useStore((s) =>
     JSON.stringify(
       tucaConversations(s)

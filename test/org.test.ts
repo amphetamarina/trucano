@@ -22,7 +22,7 @@ describe('who answers to whom', () => {
     expect(flat.flatMap((x) => reportsOf(flat, x.id))).toEqual([])
   })
 
-  it('refuses a boss that would close a loop, itself, the Tuca and the archived', () => {
+  it('refuses a boss that would close a loop, itself, the Truca and the archived', () => {
     expect(loops(team, 'orion', 'nico')).toBe(true)
     expect(loops(team, 'orion', 'orion')).toBe(true)
     expect(loops(team, 'nico', 'orion')).toBe(false)
@@ -87,7 +87,7 @@ describe('a team nobody drew', () => {
     expect(ids(reachOf(flat, 'lia'))).toEqual(['theo', 'nina'])
     expect(ids(reachOf(flat, 'nina'))).toEqual(['lia', 'theo'])
     expect(askKind(flat, 'lia', 'theo')).toBe('peer')
-    // The Tuca builds the others, the archived are away, and an entry point the person chose keeps its own ways.
+    // The Truca builds the others, the archived are away, and an entry point the person chose keeps its own ways.
     expect(reachOf(flat, 'tuca')).toEqual([])
     expect(reachOf(flat, 'porta')).toEqual([])
     expect(ids(looseColleaguesOf(flat, 'lia'))).not.toContain('porta')
@@ -107,7 +107,7 @@ describe('a team nobody drew', () => {
 const sectors = [...team, a('mira'), a('lino', 'mira'), a('tito', 'lino'), a('tuca', undefined, { kind: 'tuca' }), a('old', undefined, { archived: true }), a('gil', 'old')]
 
 describe('sectors', () => {
-  it('makes a sector of each tree, headed by its top, the Tuca and the lone aside', () => {
+  it('makes a sector of each tree, headed by its top, the Truca and the lone aside', () => {
     expect(ids(headsOf(sectors))).toEqual(['orion', 'mira'])
     expect(sectorOf(sectors, 'nico')?.id).toBe('orion')
     expect(sectorOf(sectors, 'tito')?.id).toBe('mira')
@@ -146,7 +146,7 @@ describe('sectors', () => {
     expect(ids(reachOf(chosen, 'nico'))).toEqual(['vera', 'bento'])
     expect(ids(reachOf(chosen, 'bento'))).toEqual(['nico', 'vera', 'atlas', 'clara', 'orion', 'mira'])
     expect(ids(reachOf(chosen, 'orion'))).toEqual(['atlas', 'bento', 'clara', 'nico', 'vera', 'otto', 'mira'])
-    // Alone, chosen, with no one below: an entry point all the same. Under someone, archived or the Tuca: not one.
+    // Alone, chosen, with no one below: an entry point all the same. Under someone, archived or the Truca: not one.
     expect(ids(entriesOf([a('solo', undefined, { entry: true }), a('x'), a('y', 'x', { entry: true }), a('old', undefined, { entry: true, archived: true })]))).toEqual(['solo'])
   })
 

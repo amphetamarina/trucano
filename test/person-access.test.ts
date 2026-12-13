@@ -25,7 +25,7 @@ describe('the shared rule', () => {
     expect(visibleAgentIds({ role: 'member' }, org)).toBeUndefined()
   })
 
-  it('a member on "picked" sees a sector (its head and everyone below, even who joins later), single agents and Tuca', () => {
+  it('a member on "picked" sees a sector (its head and everyone below, even who joins later), single agents and Truca', () => {
     const m = { role: 'member' as const, access: picked({ sectors: ['head'], agents: ['solo'] }) }
     expect(ids(visibleAgentIds(m, org))).toEqual(['head', 'solo', 'tuca', 'w1'])
     expect(ids(visibleAgentIds(m, [...org, agent('w2', { reportsTo: 'w1' })]))).toEqual(['head', 'solo', 'tuca', 'w1', 'w2'])

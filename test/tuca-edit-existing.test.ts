@@ -1,4 +1,4 @@
-// The Tuca reads what exists before changing it, and changes it in place instead of making it again:
+// The Truca reads what exists before changing it, and changes it in place instead of making it again:
 // the routines (each whole, with its id), one agent (its instructions whole), a routine changed with
 // replaces (never a second one next to it), one made off, routines deleted or turned on and off at
 // once, agents archived at once and a new @handle, checked against every agent there is.
@@ -165,7 +165,7 @@ describe('a new @handle', () => {
     expect(proposalFrom('propose_agent_change', { agent: 'lia', handle: 'lia' }, ctx).error).toContain('Nada mudaria')
   })
 
-  it("can't take another agent's, an archived one's or the Tuca's", () => {
+  it("can't take another agent's, an archived one's or the Truca's", () => {
     expect(proposalFrom('propose_agent_change', { agent: 'lia', handle: 'theo' }, ctx).error).toContain('Já existe um agente com o @theo')
     expect(proposalFrom('propose_agent_change', { agent: 'lia', handle: 'velho' }, ctx).error).toContain('arquivado: ele guarda o @ dele')
     expect(proposalFrom('propose_agent_change', { agent: 'lia', handle: 'tuca' }, ctx).error).toContain('@tuca')
@@ -193,7 +193,7 @@ describe('a new @handle', () => {
   })
 })
 
-describe('a routine whose text or state the Tuca puts back', () => {
+describe('a routine whose text or state the Truca puts back', () => {
   const setup = (): { db: Db; routines: Routines; clock: { now: number } } => {
     const db = new Db(join(mkdtempSync(join(tmpdir(), 'ad-edit-')), 'test.db'))
     db.saveAgent(agent('a1', 'lia'))

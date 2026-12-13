@@ -1,6 +1,6 @@
 // The guide's pages are written in Portuguese: they are the app's own manual, and translating all 23
 // bodies is a decision for the person who owns the words (see the issue). What a model *always* sees,
-// though, is the index of them, on every message, in the Tuca's prompt: 3,771 characters of
+// though, is the index of them, on every message, in the Truca's prompt: 3,771 characters of
 // Portuguese titles and summaries in an English workspace. This table is that index in English.
 //
 // One entry per page in src/core/guide/. A page with no entry here is a page the English prompt would
@@ -25,7 +25,7 @@ export const GUIDE_EN: Record<string, { title: string; summary: string }> = {
   },
   comecar: {
     title: 'Starting on Tucano',
-    summary: 'What Tucano is, the introduction, the Tuca, the sidebar and the Settings tabs.'
+    summary: 'What Tucano is, the introduction, the Truca, the sidebar and the Settings tabs.'
   },
   composio: {
     title: 'Composio: hundreds of apps through a third party',
@@ -136,8 +136,8 @@ export const GUIDE_EN: Record<string, { title: string; summary: string }> = {
     summary: 'The simple way to see Tucano, without channels or tools: what changes, where each thing is and how to go back to Complete mode.'
   },
   tuca: {
-    title: 'The Tuca',
-    summary: 'What the Tuca does with a request, when he asks leave to do it himself, and the conversations with him.'
+    title: 'The Truca',
+    summary: 'What the Truca does with a request, when he asks leave to do it himself, and the conversations with him.'
   },
   'wiki-git': {
     title: 'Wiki in git',

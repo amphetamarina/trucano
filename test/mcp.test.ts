@@ -28,7 +28,7 @@ function fakeTucano(level: HarnessLevel = 'configure') {
   const calls: { method: string; params: unknown; via: string }[] = []
   const snap = {
     settings: { workspaceName: 'Edu' },
-    agents: [agent('a1', 'Lia'), agent('t', 'Tuca', { kind: 'tuca' })],
+    agents: [agent('a1', 'Lia'), agent('t', 'Truca', { kind: 'tuca' })],
     conversations: [{ id: 'c1', kind: 'channel', name: 'vendas', members: ['a1'] } as Conversation, { id: 'd1', kind: 'dm', name: 'a1', members: ['a1'] } as Conversation],
     routines: [],
     skills: [],
@@ -142,7 +142,7 @@ describe('the MCP door', () => {
     expect(out).toContain('END C0NTENT abc')
   })
 
-  it('shows the team without the Tuca, through the screens handler', async () => {
+  it('shows the team without the Truca, through the screens handler', async () => {
     const t = fakeTucano()
     const r = await t.tool('get_state')
     const state = t.body(r.text) as { agents: { name: string; channels: string[] }[]; channels: { name: string }[]; default_model: string }

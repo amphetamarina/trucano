@@ -173,7 +173,7 @@ describe('the navigation history', () => {
     expect(s.navForward).toEqual([])
   })
 
-  it('treats the Tuca builder as an overlay, not a step', () => {
+  it('treats the Truca builder as an overlay, not a step', () => {
     const before = store.getState()
     const where = before.view!
     expect(where).not.toBeNull()
@@ -191,7 +191,7 @@ describe('the navigation history', () => {
     expect(s.navBack).toEqual(before.navBack)
     expect(s.navForward).toEqual(before.navForward)
 
-    // Back, on the Tuca's screen, closes it: to where it was opened from, with the history as it was.
+    // Back, on the Truca's screen, closes it: to where it was opened from, with the history as it was.
     store.navigate({ kind: 'tuca', from: where })
     store.goBack()
     s = store.getState()

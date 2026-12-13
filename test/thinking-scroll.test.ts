@@ -17,7 +17,7 @@ const markup = (working: boolean): string => `
       <article class="msg msg--agent">
         <div class="msg__gutter"></div>
         <div class="msg__body">
-          <div class="msg__head"><span class="msg__author">Tuca</span></div>
+          <div class="msg__head"><span class="msg__author">Truca</span></div>
           <div class="steps is-open${working ? ' is-working' : ''}">
             <div class="thought is-open${working ? ' is-working' : ''}">
               <button type="button" class="thought__head" aria-expanded="true">
@@ -68,7 +68,7 @@ const tall = (): string => `
   <div id="panel" class="side-panel side-panel--thread">
     <div class="messages">
       <article class="msg msg--agent"><div class="msg__gutter"></div><div class="msg__body">
-        <div class="msg__head"><span class="msg__author">Tuca</span></div>
+        <div class="msg__head"><span class="msg__author">Truca</span></div>
         <div class="steps is-open is-working"><div class="thought is-open is-working">
           <button type="button" class="thought__head" aria-expanded="true"><span class="thought__label">Thinking</span></button>
           <div class="thought__text">${Array.from({ length: 40 }, (_, i) => `<div>line ${i} of a reasoning that does not fit in the box</div>`).join('')}</div>

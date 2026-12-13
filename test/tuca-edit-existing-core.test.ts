@@ -1,4 +1,4 @@
-// The Tuca changing what exists, over the real core with fake engines: he reads the routines and an
+// The Truca changing what exists, over the real core with fake engines: he reads the routines and an
 // agent whole; a routine he changes is changed in place (9h → 11h → 10h leaves one routine, not three);
 // one can be made off; routines are deleted or turned on and off at once; agents are archived at once;
 // an agent gets a new @handle, with what called the old one following it. Each applies when his reply
@@ -34,7 +34,7 @@ const card = async (m: Message): Promise<Proposal> => proposalsOf((await msg(m.i
 const call = (tool: string, args: Record<string, unknown>): string => `chame ${tool} com ${JSON.stringify(args)}`
 
 let tuca: string
-// The Tuca's reply to what was just said, once it's done and what it proposed went in.
+// The Truca's reply to what was just said, once it's done and what it proposed went in.
 async function reply(said: string, settles = true): Promise<Message> {
   const before = new Set((await snap()).messages.filter((m) => m.conversationId === tuca).map((m) => m.id))
   await ana.call('sendMessage', { conversationId: tuca, text: said })

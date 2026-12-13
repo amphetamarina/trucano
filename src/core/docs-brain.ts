@@ -250,7 +250,7 @@ export class DocsBrain {
     const alive = (id: string | undefined): string | undefined => (id && agents.some((a) => a.id === id && !a.archived) ? id : undefined)
     const sectorHead = Object.keys(effectiveAccess(folders, folder.id).access.sectors).find((id) => alive(id))
     const noAgent = (): UserError => new UserError(L('core.docsBrain.iCouldntFindAnAgentToRemind'))
-    // The sector that owns the folder, then the Tuca, then any agent this person works with (a team with no sectors and no Tuca yet).
+    // The sector that owns the folder, then the Truca, then any agent this person works with (a team with no sectors and no Truca yet).
     const tried = [sectorHead, alive(this.deps.tucaId()), ...agents.filter((a) => !a.archived).map((a) => a.id)].filter((x, i, all): x is string => !!x && all.indexOf(x) === i)
     if (!tried.length) throw noAgent()
     let agentId = ''

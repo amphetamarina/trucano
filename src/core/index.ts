@@ -1001,7 +1001,7 @@ process.parentPort.on('message', (e) => {
     return process.parentPort.postMessage({ type: 'invite-info-result', id: r.id, data: people.inviteInfo(r.code, settings()) })
   }
   // A server's /join: an invite's code and a name become a person with a key. What goes wrong is said in the
-  // language the page was read in; someone new finds the Tuca's welcome, and whoever invited them is told.
+  // language the page was read in; someone new finds the Truca's welcome, and whoever invited them is told.
   if (r?.type === 'join') {
     const joinLang = isLang(r.lang) ? r.lang : lang()
     const out = inLang(joinLang, () => people.join(r.code, r.name, Date.now(), { about: r.about, lang: r.lang }))
@@ -1742,7 +1742,7 @@ const specializer = new Specializer({
       }
     }
   },
-  // The same card the Tuca leaves to change an agent: the person applies it, or not, and can undo it.
+  // The same card the Truca leaves to change an agent: the person applies it, or not, and can undo it.
   propose: (agent, conversationId, instructions) => {
     const message: Message = {
       id: randomUUID(),
@@ -1767,7 +1767,7 @@ async function warmTraceText(): Promise<void> {
 void warmTraceText()
 // What the app cut when it closed goes on by itself once the agents' engines are found (see resumeInterrupted).
 if (interrupted.length) void enginesReady.then(() => runner.resumeInterrupted(interrupted))
-// Installs from before the Tuca get him at the first start after the introduction.
+// Installs from before the Truca get him at the first start after the introduction.
 void enginesReady.then(() => {
   if (settings().onboarding?.done) ensureTuca()
   usageInventory()
@@ -1953,7 +1953,7 @@ function leftChannel(id: string, personId: string): void {
 
 const demoPath = join(process.cwd(), 'scripts', 'demo-mcp-server.mjs')
 
-// The Tuca, made once (the introduction, or the first start after it) and kept
+// The Truca, made once (the introduction, or the first start after it) and kept
 // even when archived. His model: the one given, else a plan's, else the router's
 // or the memory's, which the introduction made sure work.
 // Each person has several conversations with him, one per request, each kept with its own session:
@@ -1979,7 +1979,7 @@ function ensureTuca(modelId?: string, fresh = false, person = db.ownerId(), hell
   const works = worksWith(s)
   let tuca = db.agents().find((a) => a.kind === 'tuca')
   // Made before he helped with the app: what he does and says, as it is now.
-  const current = tuca && tucaUpToDate(tuca)
+  const current = tuca && tucaUpToDate(tuca, db.agents().filter((x) => x.kind !== 'tuca').map((x) => x.handle))
   if (current) {
     tuca = current
     db.saveAgent(tuca)
@@ -2012,9 +2012,9 @@ function ensureTuca(modelId?: string, fresh = false, person = db.ownerId(), hell
   return { agentId: tuca.id, conversationId: dm.id }
 }
 
-// Someone who just came in with an invite: the Tuca's welcome waits in their DM with him, written once, in their
+// Someone who just came in with an invite: the Truca's welcome waits in their DM with him, written once, in their
 // language (who invited them and for what, where to begin), and their app opens there. Not before the owner's
-// introduction made the Tuca: there's no one to welcome them yet.
+// introduction made the Truca: there's no one to welcome them yet.
 function welcomeGuest(person: Person, language: Lang): void {
   if (!settings().onboarding?.done) return
   const guest = db.prefs(person.id).onboarding?.guest
@@ -2034,7 +2034,7 @@ function welcomeGuest(person: Person, language: Lang): void {
   ensureTuca(undefined, false, person.id, hello)
 }
 
-// A person's conversations with the Tuca, the one last talked in first.
+// A person's conversations with the Truca, the one last talked in first.
 function tucaConversations(tucaId: string, person: string): Conversation[] {
   return db
     .conversations()
@@ -2042,7 +2042,7 @@ function tucaConversations(tucaId: string, person: string): Conversation[] {
     .sort((a, b) => (b.lastAt ?? b.createdAt ?? 0) - (a.lastAt ?? a.createdAt ?? 0))
 }
 
-// A conversation with the Tuca is named after what the person first asked there: its own words at once
+// A conversation with the Truca is named after what the person first asked there: its own words at once
 // (src/shared/titles.ts), then the title a cheap model gives that request (src/core/titles.ts), unless
 // the person named the conversation themselves meanwhile.
 function nameTucaConversation(m: Message): void {
@@ -2111,7 +2111,7 @@ function neededAgents(messageId: string, p: Proposal): string[] {
   })
 }
 
-// A Tuca's card is settled once: created (with the agent) or dismissed.
+// A Truca's card is settled once: created (with the agent) or dismissed.
 function settleDraft(messageId: string, agentId?: string, extra: Pick<AgentDraft, 'auto' | 'undo'> = {}): void {
   restoreCards(messageId)
   const m = db.message(messageId)
@@ -2177,7 +2177,7 @@ function createDraft(ctx: Ctx, messageId: string, auto = false): { agentId: stri
 
 
 // An agent's new @handle, written where the old one was called: routine requests and the other agents'
-// instructions (its own too, unless `skip`: the same card gives it new ones). The Tuca's are the app's, and
+// instructions (its own too, unless `skip`: the same card gives it new ones). The Truca's are the app's, and
 // what was said in conversations stays as it was said. Desfazer renames back the same way (to → from).
 // Only the text changes: when a routine runs next stays as it was. What was rewritten, for the card.
 function renameMentions(ctx: Ctx, from: string, to: string, skip?: string): NonNullable<UndoInfo['mentions']> {
@@ -2221,7 +2221,7 @@ const sameRoutineStamp = (stamp: string, r: Routine, rs: Rename[]): boolean => {
   const then = JSON.parse(stamp) as Routine
   return routineStamp({ ...then, prompt: canon(then.prompt ?? '', rs) }) === routineStamp({ ...r, prompt: canon(r.prompt, rs) })
 }
-// A routine this card would add next to one the agent already has by that name: refused (the Tuca changes that one with substitui).
+// A routine this card would add next to one the agent already has by that name: refused (the Truca changes that one with substitui).
 function twinRoutine(agentId: string, name: string, except?: string): void {
   const twin = db.routines().find((r) => r.agentId === agentId && r.id !== except && r.name.trim().toLowerCase() === name.trim().toLowerCase())
   if (twin) throw new Error(L('core.index.thatAgentAlreadyHasTheRoutine', { name: db.agent(agentId)?.name, hasName: db.agent(agentId)?.name != null, name2: twin.name }))
@@ -2229,13 +2229,13 @@ function twinRoutine(agentId: string, name: string, except?: string): void {
 
 // A member's card for agents or a team: it went to the admins instead of being applied.
 class Forwarded extends Error {}
-// A card the Tuca's reply would have applied by itself, left for the person to click: what they
+// A card the Truca's reply would have applied by itself, left for the person to click: what they
 // couldn't apply by clicking, they can't have applied for them either.
 class Skipped extends Error {}
 
 // One card of a reply, done the way the screens do it (and checked the same way). `batch`: part of
 // "apply all", which tells the admins once for everything a member sent them. `auto`: applied by
-// itself as the Tuca proposed it (applyNow), where a member's card for agents stays a card instead.
+// itself as the Truca proposed it (applyNow), where a member's card for agents stays a card instead.
 function applyOne(ctx: Ctx, messageId: string, index: number, batch = false, auto = false): { id: string } {
   restoreCards(messageId)
   const p = proposalsOf(db.message(messageId)?.run)[index]
@@ -2382,7 +2382,7 @@ function applyOne(ctx: Ctx, messageId: string, index: number, batch = false, aut
   return { id }
 }
 
-// The end of a Tuca reply: what it proposed inside the app is applied now, as the person would by
+// The end of a Truca reply: what it proposed inside the app is applied now, as the person would by
 // clicking, with the same checks for the person he worked for. What grants access stays a card (a
 // change to an agent's connectors or limit is split off into one of its own; a new agent is made
 // without its connectors, which come as a card to confirm); what they couldn't apply by clicking stays
@@ -2685,7 +2685,7 @@ function reach(ctx: Ctx, conversationId: string | undefined): void {
 // The person's DM with an agent: the one there is, or a new one.
 function dmFor(ctx: Ctx, agentId: string): string {
   assertAgentVisible(db, ctx.person, agentId)
-  // With the Tuca a person has several: the one last talked in.
+  // With the Truca a person has several: the one last talked in.
   if (db.agent(agentId)?.kind === 'tuca') return ensureTuca(undefined, false, ctx.person.id).conversationId
   return dmWith(agentId, ctx.person.id)
 }
@@ -3086,7 +3086,7 @@ const api: Handlers = {
     if (typeof clean.outsideGuard !== 'boolean') delete clean.outsideGuard
     if (clean.proactive !== false) delete clean.proactive // on unless turned off
     if (clean.oneAtATime !== true) delete clean.oneAtATime // as many at once unless turned on
-    // Whom it answers to (src/shared/org.ts): another agent that isn't itself, below it, archived or the Tuca. Anything else: no one.
+    // Whom it answers to (src/shared/org.ts): another agent that isn't itself, below it, archived or the Truca. Anything else: no one.
     // One that already answered to the same agent keeps doing so: only a change is checked.
     if (!clean.reportsTo || clean.kind === 'tuca' || (db.agent(clean.id)?.reportsTo !== clean.reportsTo && !possibleBosses(db.agents(), clean.id).some((a) => a.id === clean.reportsTo))) delete clean.reportsTo
     // An entry point is chosen by hand, and only for an agent that answers to no one. Absent keeps the stored one.
@@ -3351,7 +3351,7 @@ const api: Handlers = {
   },
 
   ensureTuca: ({ modelId, fresh }, ctx) => ensureTuca(modelId, fresh, ctx.person.id),
-  // A conversation with the Tuca, named by its person ('' goes back to what was first asked there).
+  // A conversation with the Truca, named by its person ('' goes back to what was first asked there).
   setConversationTitle: ({ id, title }, ctx) => {
     reach(ctx, id)
     const c = db.conversation(id)
@@ -3365,7 +3365,7 @@ const api: Handlers = {
     return createDraft(ctx, messageId)
   },
   settleDraft: ({ messageId, agentId }, ctx) => (reachMessage(ctx, messageId), settleDraft(messageId, agentId)),
-  // What a Tuca's card proposed, done the way the screens do it (and checked the same way).
+  // What a Truca's card proposed, done the way the screens do it (and checked the same way).
   applyProposal: ({ messageId, index = 0, instructions }, ctx) => {
     if (!people.forwarded(ctx.person, messageId, index)) reachMessage(ctx, messageId)
     // Instructions proposed for an agent, changed by an admin before applying them: the card takes the new
@@ -3948,7 +3948,7 @@ const api: Handlers = {
     if (patch.openAtLogin !== undefined) toMain({ type: 'login_item', open: patch.openAtLogin })
     if (!serverMode && defaultWorkspace && patch.menuBarOnly !== undefined) toMain({ type: 'dock', hide: !!patch.menuBarOnly })
     if (!serverMode && defaultWorkspace && patch.holidayDecor !== undefined) toMain({ type: 'holiday', on: patch.holidayDecor !== false })
-    if (patch.onboarding?.done) bg(enginesReady.then(() => ensureTuca()), 'ensureTuca') // skipping the introduction still gets the Tuca
+    if (patch.onboarding?.done) bg(enginesReady.then(() => ensureTuca()), 'ensureTuca') // skipping the introduction still gets the Truca
     if (patch.language) toMain({ type: 'lang', lang: patch.language })
     // Turned off (one last event says so), on (what the introduction kept goes), or the introduction ended without a yes.
     if (patch.telemetry !== undefined || patch.onboarding !== undefined) usageData.settle()

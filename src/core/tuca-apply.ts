@@ -1,4 +1,4 @@
-// What the Tuca changes inside the app goes in by itself when his reply ends, and its card offers
+// What the Truca changes inside the app goes in by itself when his reply ends, and its card offers
 // Desfazer: making agents, teams, channels and routines, and changing an agent's name, role,
 // instructions, model, effort or web. Every click it saves was an interruption for something that
 // only touches the app's own setup and is easy to take back. What grants access or spends money (a
@@ -12,7 +12,7 @@ export const UNDO_MS = UNDO_HOURS * 3_600_000
 // An agent's fields that grant access or spend money: they always wait for a click (ACCESS_CHANGES).
 const isAccess = isAccessChange
 
-// Whether the Tuca's changes apply by themselves: on unless turned off, and never in the
+// Whether the Truca's changes apply by themselves: on unless turned off, and never in the
 // introduction, where his card fills the first agent's form instead of making one.
 export const appliesNow = (s: Pick<Settings, 'tucaApplyNow' | 'onboarding'>): boolean => s.tucaApplyNow !== false && s.onboarding?.done !== false
 

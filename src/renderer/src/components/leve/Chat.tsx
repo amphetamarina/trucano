@@ -1,4 +1,4 @@
-// Pedidos ao Tuca: every request made to the Tuca and every conversation straight with a colleague, newest first, and one of them open as a plain
+// Pedidos ao Truca: every request made to the Truca and every conversation straight with a colleague, newest first, and one of them open as a plain
 // conversation (no channel bar, members or summary). Any other conversation opened from Leve (an
 // agent's, where a card pointed) opens the same way.
 import { useEffect, useState, type ReactNode } from 'react'
@@ -18,7 +18,7 @@ import { isStudying, StudyingBar } from './Specialist'
 export function Requests(): ReactNode {
   const list = useStore((s) => [
     ...tucaConversations(s).map((c) => {
-      // Who took it, and how it stands: the first colleague the Tuca handed it to.
+      // Who took it, and how it stands: the first colleague the Truca handed it to.
       const asked = s.delegations.filter((d) => d.originConversationId === c.id)
       const d = asked.find((x) => x.state === 'open') ?? asked.at(-1)
       const agent = d ? s.agents.find((a) => a.id === d.to) : undefined
@@ -104,7 +104,7 @@ export function LeveConversation({ id, focus }: { id: string; focus?: string }):
   useEffect(() => {
     if (focus && !focusHere) void loadOlder(id, focus)
   }, [id, focus, focusHere])
-  // The Tuca's hello opens every new request; once something was asked, it's only in the way.
+  // The Truca's hello opens every new request; once something was asked, it's only in the way.
   const opening = isTuca && messages.length > 1 && messages[0]?.author.kind === 'agent' && !messages[0].run ? messages.slice(1) : messages
   // A colleague's study (src/core/specialty.ts) has a page of its own: its thread stays out of the conversation,
   // which gets only what came of it (the instructions it wrote, to approve).
@@ -132,8 +132,8 @@ export function LeveConversation({ id, focus }: { id: string; focus?: string }):
             <span>{title}</span>
           </div>
         )}
-        {/* A new request to the Tuca, beside this one (once this one has something asked: an empty one is
-            already the new one). A colleague has one conversation per person, so this is the Tuca's alone. */}
+        {/* A new request to the Truca, beside this one (once this one has something asked: an empty one is
+            already the new one). A colleague has one conversation per person, so this is the Truca's alone. */}
         {isTuca && messages.some((m) => m.author.kind === 'person') && (
           <button type="button" className="lv-chat__new" onClick={newRequest}>
             <Icon name="edit" size={13} />
@@ -157,7 +157,7 @@ export function LeveConversation({ id, focus }: { id: string; focus?: string }):
   )
 }
 
-// Someone new for the team, made by talking to the Tuca: what you want someone to do, then his
+// Someone new for the team, made by talking to the Truca: what you want someone to do, then his
 // proposal as "O combinado com …" (leve/Draft.tsx), changed by talking and started with one click.
 // The same conversation comes back until someone from it joins the team.
 let making: string | undefined

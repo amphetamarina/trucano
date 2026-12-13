@@ -50,14 +50,14 @@ const livia = person('livia', 'Lívia Martins', 'member', 'Financeiro', { access
 const people = [julia, livia, renata, fabio, marcos, carla]
 
 const agent = (id: string, name: string, extra: Partial<Agent> = {}): Agent => ({ id, name, handle: id, role: '', color: 'sky', instructions: '', modelId: 'sonnet', effort: 'low', limit: 0, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, ...extra }) as Agent
-// Two areas (Atendimento: Ana leads Íris; Financeiro: Beto leads Nico), one colleague alone (Theo), and the Tuca.
+// Two areas (Atendimento: Ana leads Íris; Financeiro: Beto leads Nico), one colleague alone (Theo), and the Truca.
 const agents = [
   agent('ana', 'Ana', { sectorName: 'Atendimento', owner: 'julia' }),
   agent('iris', 'Íris', { reportsTo: 'ana', owner: 'julia' }),
   agent('beto', 'Beto', { sectorName: 'Financeiro' }),
   agent('nico', 'Nico', { reportsTo: 'beto', owner: 'renata' }),
   agent('theo', 'Theo', { owner: 'marcos' }),
-  agent('tuca', 'Tuca', { kind: 'tuca' }),
+  agent('tuca', 'Truca', { kind: 'tuca' }),
   agent('old', 'Velho', { archived: true, owner: 'julia' })
 ]
 const channel = (id: string, label: string, extra: Partial<Conversation> = {}): Conversation => ({ id, kind: 'channel', name: id, label, members: [], ...extra }) as Conversation
@@ -122,7 +122,7 @@ describe('who may change what', () => {
 })
 
 describe('what a person sees', () => {
-  it('reads the areas off the team: each head with everyone below, never the Tuca or someone archived', () => {
+  it('reads the areas off the team: each head with everyone below, never the Truca or someone archived', () => {
     expect(teamAreas(agents).map((a) => [a.name, a.members.map((m) => m.id)])).toEqual([
       ['Atendimento', ['ana', 'iris']],
       ['Financeiro', ['beto', 'nico']]

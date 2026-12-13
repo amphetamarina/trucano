@@ -7,7 +7,7 @@ import type { ReactNode } from 'react'
 import { getState, isTeam, makeWithTuca, navigate, openTuca, updateSettings, useStore, type State, type View } from '../store'
 import { Icon, TucaMark } from './ui'
 
-// Whether one of the team's agents (not the Tuca) finished a reply, and whether an agent's question
+// Whether one of the team's agents (not the Truca) finished a reply, and whether an agent's question
 // was answered: read once per change of the messages.
 const talked = new WeakMap<State['messages'], { replied: boolean; answered: boolean }>()
 function conversationFacts(s: State): { replied: boolean; answered: boolean } {
@@ -76,7 +76,7 @@ const go = (id: MissionId): View | 'tuca' => {
 }
 const doIt = (id: MissionId): void => {
   const to = go(id)
-  if (to === 'tuca') (id === 'second' ? makeWithTuca : openTuca)() // a second agent: the Tuca's screen, ready to build one
+  if (to === 'tuca') (id === 'second' ? makeWithTuca : openTuca)() // a second agent: the Truca's screen, ready to build one
   else navigate(to)
 }
 
@@ -174,7 +174,7 @@ export function MissionsPage(): ReactNode {
         <TucaMark size={40} />
         <span className="grow">
           {L('ui.missions.stuckOnOneCallMeAt')}
-          <b>Tuca</b>
+          <b>Truca</b>
           {L('ui.missions.atTheTopOfTheSidebarIllDo')}
         </span>
         <button className="missions-link" onClick={openTuca}>

@@ -1,4 +1,4 @@
-// A person has several conversations with the Tuca, one per request: "Nova conversa" starts another and
+// A person has several conversations with the Truca, one per request: "Nova conversa" starts another and
 // keeps the rest, each is named after what was first asked there, and every way to him opens the one
 // last talked in. Over the real core with fake engines; the describes build on each other.
 import { rmSync } from 'node:fs'
@@ -20,7 +20,7 @@ const until = async (ok: () => boolean | Promise<boolean>, ms = 20_000): Promise
   }
 }
 type Snap = { agents: Agent[]; conversations: Conversation[]; messages: Message[] }
-type Tuca = { agentId: string; conversationId: string }
+type Truca = { agentId: string; conversationId: string }
 const err = async (p: Promise<unknown>): Promise<string> => p.then(() => 'ok', (e: Error) => e.message)
 const snap = (c: Client = ana): Promise<Snap> => c.call<Snap>('snapshot')
 const conv = async (id: string, c: Client = ana): Promise<Conversation | undefined> => (await snap(c)).conversations.find((x) => x.id === id)
@@ -55,25 +55,25 @@ afterAll(() => {
   expect(crashes).toEqual([])
 })
 
-let first: Tuca
-let second: Tuca
-describe('several conversations with the Tuca', () => {
+let first: Truca
+let second: Truca
+describe('several conversations with the Truca', () => {
   it('the first one is made with his hello, and coming back opens the same', async () => {
-    first = await ana.call<Tuca>('ensureTuca', {})
+    first = await ana.call<Truca>('ensureTuca', {})
     expect(await withTuca()).toHaveLength(1)
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
     const s = await snap()
     expect(s.messages.filter((m) => m.conversationId === first.conversationId).map((m) => m.author.kind)).toEqual(['agent'])
     expect((await conv(first.conversationId))!.title).toBeUndefined()
   })
 
   it('"Nova conversa" on one nobody wrote in yet is that same one: empty ones do not pile up', async () => {
-    expect((await ana.call<Tuca>('ensureTuca', { fresh: true })).conversationId).toBe(first.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', { fresh: true })).conversationId).toBe(first.conversationId)
     expect(await withTuca()).toHaveLength(1)
   })
 
   it('is named after what was first asked there', async () => {
-    await say(ana, first.conversationId, 'Oi Tuca, quero planejar a semana do time de vendas')
+    await say(ana, first.conversationId, 'Oi Truca, quero planejar a semana do time de vendas')
     // Its own words at once, then the title the (fake) cheap model gives the request: shorter.
     await until(async () => (await conv(first.conversationId))!.title === 'Quero planejar a semana do time de…')
     // What is said after doesn't rename it.
@@ -82,7 +82,7 @@ describe('several conversations with the Tuca', () => {
   })
 
   it('"Nova conversa" starts another and keeps the first, with everything said there', async () => {
-    second = await ana.call<Tuca>('ensureTuca', { fresh: true })
+    second = await ana.call<Truca>('ensureTuca', { fresh: true })
     expect(second.conversationId).not.toBe(first.conversationId)
     expect((await withTuca()).map((c) => c.id).sort()).toEqual([first.conversationId, second.conversationId].sort())
     const s = await snap()
@@ -93,10 +93,10 @@ describe('several conversations with the Tuca', () => {
   })
 
   it('every way to him opens the one last talked in', async () => {
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(second.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(second.conversationId)
     expect(await ana.call<string>('openDm', { agentId: second.agentId })).toBe(second.conversationId)
     await say(ana, first.conversationId, 'voltando ao plano da semana')
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
     expect(await ana.call<string>('openDm', { agentId: first.agentId })).toBe(first.conversationId)
     const both = await withTuca()
     expect(both.every((c) => (c.lastAt ?? 0) >= (c.createdAt ?? 0) && !!c.createdAt)).toBe(true)
@@ -109,27 +109,27 @@ describe('several conversations with the Tuca', () => {
     expect((await conv(first.conversationId))!.title).toBe('Quero planejar a semana do time de…')
     // Only conversations with him take a title.
     const rafa = (await snap()).agents.find((a) => a.name === 'Rafa')
-    if (rafa) expect(await err(ana.call('setConversationTitle', { id: await ana.call<string>('openDm', { agentId: rafa.id }), title: 'x' }))).toContain('Tuca')
+    if (rafa) expect(await err(ana.call('setConversationTitle', { id: await ana.call<string>('openDm', { agentId: rafa.id }), title: 'x' }))).toContain('Truca')
   })
 
   it('deleting one leaves the other, and he opens what is left', async () => {
     await ana.call('deleteConversation', { id: first.conversationId })
     expect((await withTuca()).map((c) => c.id)).toEqual([second.conversationId])
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(second.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(second.conversationId)
   })
 
   it("each person has their own: someone else's are not theirs to see, open or name", async () => {
     const { code } = await ana.call<{ code: string }>('createInvite', { role: 'member' })
     const j = await core.ask<{ data: { person?: Person } }>({ type: 'join', code, name: 'Bia' }, 'join-result')
     const bia = core.connect(j.data.person!.id)
-    const hers = await bia.call<Tuca>('ensureTuca', {})
+    const hers = await bia.call<Truca>('ensureTuca', {})
     expect(hers.conversationId).not.toBe(second.conversationId)
     expect((await withTuca(bia)).map((c) => c.id)).toEqual([hers.conversationId])
     expect(await err(bia.call('setConversationTitle', { id: second.conversationId, title: 'x' }))).not.toBe('ok')
     expect((await conv(second.conversationId))!.title).toBe('Quero alguém pro suporte')
     // And hers is hers: "Nova conversa" for her makes nothing in the owner's list.
     await say(bia, hers.conversationId, 'quero planejar o mês')
-    const more = await bia.call<Tuca>('ensureTuca', { fresh: true })
+    const more = await bia.call<Truca>('ensureTuca', { fresh: true })
     expect((await withTuca(bia)).map((c) => c.id).sort()).toEqual([hers.conversationId, more.conversationId].sort())
     expect((await withTuca()).map((c) => c.id)).toEqual([second.conversationId])
   })

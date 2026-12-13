@@ -264,7 +264,7 @@
 .dc-askdoc .dc-search { margin-top: 12px; }
 .dc-askdoc .dc-reading, .dc-askdoc .dc-answer { margin-top: 0; }
 
-/* ---------- Chegada: drop a file, the Tuca keeps it ---------- */
+/* ---------- Chegada: drop a file, the Truca keeps it ---------- */
 .dc-arrival { display: flex; align-items: center; gap: 14px; margin: 18px 0 0; padding: 14px 16px; border-radius: var(--radius-lg); border: 1px dashed var(--border-strong); cursor: pointer; transition: border-color var(--dur-fast), background var(--dur-fast); }
 .dc-arrival:hover, .dc-arrival:focus-visible { border-color: var(--accent); background: var(--hover); outline: 0; }
 .dc-arrival.is-over { border-color: var(--accent); border-style: solid; background: var(--accent-soft); }

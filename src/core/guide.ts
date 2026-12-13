@@ -1,4 +1,4 @@
-// The app's guide, which the Tuca reads to explain how Tucano works: a page per topic in
+// The app's guide, which the Truca reads to explain how Tucano works: a page per topic in
 // src/core/guide/, each starting with "# Title" and a "> one-line summary". He sees the list in
 // his prompt and reads a page with read_guide before explaining it, so he doesn't make things up.
 import type { ToolDef } from './gateway'
@@ -34,7 +34,7 @@ const GUIDE_LANGUAGE_NOTE =
 export const guideHead = (page: GuidePage): { title: string; summary: string } =>
   lang() === 'pt' ? { title: page.title, summary: page.summary } : (GUIDE_EN[page.slug] ?? { title: page.title, summary: page.summary })
 
-// The list in the Tuca's prompt: what each page covers.
+// The list in the Truca's prompt: what each page covers.
 export const guideIndex = (pages: GuidePage[] = GUIDE): string =>
   [
     ...(lang() === 'pt' ? [] : [GUIDE_LANGUAGE_NOTE]),

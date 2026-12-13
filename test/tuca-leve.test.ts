@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { helperSection } from '../src/core/tuca'
 import { setLang } from '../src/shared/lang'
 
-describe('the Tuca for someone on Leve', () => {
+describe('the Truca for someone on Leve', () => {
   afterEach(() => setLang('pt'))
 
   it('links only to the screens Leve has, and says how Google and Microsoft connect', () => {

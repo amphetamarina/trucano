@@ -47,7 +47,7 @@ interface TeamFile {
 // `by`: who exports (the owner when left out). A routine in a DM goes only when the DM is theirs:
 // no one takes another person's DM along (with one person, as always, every routine goes).
 export function exportTeam(db: Db, by = db.ownerId()): string {
-  const agents = db.agents().filter((a) => !a.archived && a.kind !== 'tuca') // each install has its own Tuca
+  const agents = db.agents().filter((a) => !a.archived && a.kind !== 'tuca') // each install has its own Truca
   const handle = (id: string): string | undefined => agents.find((a) => a.id === id)?.handle
   const connectors = db.connectors()
   const connectorName = (id: string): string | undefined => connectors.find((c) => c.id === id)?.name

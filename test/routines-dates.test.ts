@@ -216,7 +216,7 @@ describe('routines on a date', () => {
     expect(Object.keys((SCHEDULE_ROUTINE.inputSchema as { properties: object }).properties)).toEqual(expect.arrayContaining(['date', 'day_of_month']))
   })
 
-  it('the Tuca proposes a routine on a date or a day of the month', () => {
+  it('the Truca proposes a routine on a date or a day of the month', () => {
     const ctx = { agents: [db.agent('a1')!], conversations: [db.conversation('d1')!] } as unknown as Parameters<typeof proposalFrom>[2]
     const later = new Date(Date.now() + 30 * 86_400_000)
     const iso = `${later.getFullYear()}-${String(later.getMonth() + 1).padStart(2, '0')}-${String(later.getDate()).padStart(2, '0')}`

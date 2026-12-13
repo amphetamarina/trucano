@@ -7,7 +7,7 @@ import type { Agent, Delegation, Inbox, Message, Run } from '../src/shared/types
 const NOW = new Date(2026, 10, 16, 15, 0).getTime()
 const MIN = 60_000
 const agent = (id: string, name: string): Agent => ({ id, name, handle: id, kind: 'agent' }) as unknown as Agent
-const AGENTS = [agent('lia', 'Lia'), agent('theo', 'Theo'), agent('nina', 'Nina'), { ...agent('tuca', 'Tuca'), kind: 'tuca' } as unknown as Agent]
+const AGENTS = [agent('lia', 'Lia'), agent('theo', 'Theo'), agent('nina', 'Nina'), { ...agent('tuca', 'Truca'), kind: 'tuca' } as unknown as Agent]
 const NO_INBOX: Inbox = { approvals: [], questions: [] }
 let n = 0
 const me = (conversationId: string, text: string, at: number, extra: Partial<Message> = {}): Message => ({ id: `p${++n}`, conversationId, author: { kind: 'person', id: 'ana' }, text, at, ...extra })
@@ -79,7 +79,7 @@ describe('the board’s cards', () => {
     expect(boardCards(input([r, paused]), NOW)[0]).toMatchObject({ column: 'stuck', state: 'paused' })
   })
 
-  it('done shows today only; open work shows however old; Tuca and empty replies are left out', () => {
+  it('done shows today only; open work shows however old; Truca and empty replies are left out', () => {
     const old = me('dm', 'Antigo', NOW - 30 * 60 * MIN)
     const oldDone = reply('dm', 'lia', NOW - 29 * 60 * MIN, { status: 'done', replyTo: old.id, endedAt: NOW - 29 * 60 * MIN })
     const oldOpen = me('dm2', 'Ainda aberto', NOW - 40 * 60 * MIN)

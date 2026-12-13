@@ -37,7 +37,7 @@ const real = await vi.importActual<typeof import('../src/renderer/src/store')>('
 const { createRoot } = await import('react-dom/client')
 const { Sidebar } = await import('../src/renderer/src/components/Sidebar')
 const { ConversationView } = await import('../src/renderer/src/components/Conversation')
-const { Proposals } = await import('../src/renderer/src/components/Tuca')
+const { Proposals } = await import('../src/renderer/src/components/Truca')
 const { workspaceState } = await import('../src/core/tuca-help')
 
 const ana: Person = { id: 'ana', name: 'Ana', role: 'owner', about: '' }
@@ -135,7 +135,7 @@ describe('a reply that stopped at the limit', () => {
   })
 })
 
-describe("the Tuca's card for changing an agent", () => {
+describe("the Truca's card for changing an agent", () => {
   it('says "no limit" instead of a 0 that reads as a cap', async () => {
     const proposal: Proposal = { kind: 'agent', agentId: 'a1', changes: { limit: 0 }, before: { limit: 2_000_000 } }
     const carded: Message = { id: 't1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Posso tirar o limite?', at: 1, run: { status: 'done', steps: [], proposals: [proposal] } }
@@ -148,7 +148,7 @@ describe("the Tuca's card for changing an agent", () => {
   })
 })
 
-describe('what the Tuca reads about an agent', () => {
+describe('what the Truca reads about an agent', () => {
   const state = (a: Agent): string =>
     workspaceState('agentes', {
       settings: fake.settings,

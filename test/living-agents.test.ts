@@ -361,7 +361,7 @@ describe('where a request lands', () => {
 describe('anyone may ask anyone', () => {
   const tree = [agent('orion'), agent('clara', { reportsTo: 'orion' }), agent('nico', { reportsTo: 'clara' }), agent('mira', { sectorName: 'Financeiro' }), agent('lino', { reportsTo: 'mira' }), agent('solo'), agent('tuca', { kind: 'tuca' }), agent('velho', { archived: true })]
 
-  it('reaches everyone, those on its way in the tree first, never the Tuca nor an archived agent', () => {
+  it('reaches everyone, those on its way in the tree first, never the Truca nor an archived agent', () => {
     const lino = anyoneOf(tree, 'lino').map((a) => a.id)
     expect(lino[0]).toBe('mira')
     expect(lino.sort()).toEqual(['clara', 'mira', 'nico', 'orion', 'solo'])

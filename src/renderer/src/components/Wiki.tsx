@@ -228,7 +228,7 @@ function Peek({ title, rect }: { title: string; rect: DOMRect }): ReactNode {
 }
 
 // A link inside rendered Markdown: a wiki page opens here; anything else stays a link.
-// A link to one of the app's screens (the Tuca's "[Abrir Conectores](#abrir/conectores)"): a button that goes there.
+// A link to one of the app's screens (the Truca's "[Abrir Conectores](#abrir/conectores)"): a button that goes there.
 function ScreenLink({ target, children }: { target: NonNullable<ReturnType<typeof screenOf>>; children?: ReactNode }): ReactNode {
   const agent = useStore((s) => (target.agentHandle ? s.agents.find((a) => a.handle === target.agentHandle) : undefined))
   if (target.agentHandle && !agent) return <>{children}</>

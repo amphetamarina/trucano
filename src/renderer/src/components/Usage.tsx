@@ -10,7 +10,7 @@ import { AdminOnly } from './People'
 import { AgentAvatar, duration, Icon, shortTime, tokens, usd } from './ui'
 
 const DAY = 86_400_000
-const APP = 'app' // the chart's one color for the app's own turns: router, memory, the Tuca
+const APP = 'app' // the chart's one color for the app's own turns: router, memory, the Truca
 const MODEL_COLORS = ['var(--accent)', 'var(--c-violet)', 'var(--c-teal)', 'var(--c-sky)', 'var(--text-3)']
 
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1)
@@ -500,7 +500,7 @@ function Backstage({ u }: { u: UsageReport }): ReactNode {
   const rows = [
     { key: 'router', name: L('ui.usage.router'), what: L('ui.usage.picksWhoRepliesInChannels'), tokens: of('router') },
     { key: 'memory', name: L('ui.usage.memory'), what: L('ui.usage.summarizesConversationsAnd'), tokens: of('memory') },
-    ...(tuca ? [{ key: 'tuca', name: 'Tuca', what: L('ui.usage.helpsYouWithTucanoAndBuilds'), tokens: of(tuca.id) }] : [])
+    ...(tuca ? [{ key: 'tuca', name: 'Truca', what: L('ui.usage.helpsYouWithTucanoAndBuilds'), tokens: of(tuca.id) }] : [])
   ]
   const total = rows.reduce((a, r) => a + r.tokens, 0)
   return (

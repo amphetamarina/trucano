@@ -77,7 +77,7 @@ describe('indexes for what runs often', () => {
 
   it('an existing database gains them, keeps its data, and the hot queries use them', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'tucano-idx-')), 'tucano.db')
-    // A database from before the indexes: those migrations undone (and the ones after them: cls_auto, the Antigravity rename, the delegations and tasks tables, the harness keys, the jobs table, the agent replies index, the Tuca's limit and the accounts each person connects and where the browsers are signed in and the usage data's ids, which have nothing to undo), with messages in it.
+    // A database from before the indexes: those migrations undone (and the ones after them: cls_auto, the Antigravity rename, the delegations and tasks tables, the harness keys, the jobs table, the agent replies index, the Truca's limit and the accounts each person connects and where the browsers are signed in and the usage data's ids, which have nothing to undo), with messages in it.
     const db0 = new Db(file)
     db0.saveAgent(agent('a1'))
     db0.createConversation({ id: 'c1', kind: 'channel', name: 'geral', members: ['a1'] })

@@ -77,7 +77,7 @@ function LeveFolder({ tree, folder }: { tree: DocsTree; folder: DocFolder }): Re
   const seenBy = useFolderWho(tree)
   const mayShare = useMayShare(tree)
   const [sharing, setSharing] = useState<DocFolder | null>(null)
-  // Sent here, they stay here: the folder was chosen, so the Tuca doesn't sort them.
+  // Sent here, they stay here: the folder was chosen, so the Truca doesn't sort them.
   const send = (list: File[]): void => {
     if (list.length) void upload.send(folder.id, folder.name, list)
   }

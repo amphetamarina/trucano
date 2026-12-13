@@ -655,9 +655,9 @@ export const MIGRATIONS = [
   `
   CREATE INDEX IF NOT EXISTS messages_agent_replies ON messages (at DESC, id DESC) WHERE author_kind = 'agent';
   `,
-  // The Tuca takes the person's requests now and passes each to whoever does it (src/core/tuca.ts). With
+  // The Truca takes the person's requests now and passes each to whoever does it (src/core/tuca.ts). With
   // everything going through him he has no monthly limit of his own (there is no page to raise it on, and a
-  // Tuca out of tokens is a Tucano nobody can ask anything of), and he remembers like any agent.
+  // Truca out of tokens is a Tucano nobody can ask anything of), and he remembers like any agent.
   //
   // And what each person let him do himself when no one on the team does it (src/core/tuca-leave.ts): for
   // one conversation, or for good. The person's, so it goes with them and with that conversation.
@@ -673,7 +673,7 @@ export const MIGRATIONS = [
   );
   CREATE INDEX IF NOT EXISTS tuca_leaves_by_person ON tuca_leaves (person);
   `,
-  // The Tuca does what no one on the team does himself (src/core/tuca-leave.ts): he is born with the web and a
+  // The Truca does what no one on the team does himself (src/core/tuca-leave.ts): he is born with the web and a
   // computer of his own, an isolated container. One that had none gets one; his computer was never the Mac.
   `
   UPDATE agents SET web = 1 WHERE kind = 'tuca';
@@ -853,7 +853,7 @@ const COLUMNS: [string, string, string][] = [
   ['agents', 'more_reserves', 'TEXT'],
   // An agent whose replies go one at a time (Agent.oneAtATime): 1; unset, as many as the app runs.
   ['agents', 'one_at_a_time', 'INTEGER'],
-  // What a conversation with the Tuca is about, in a few words: the person has several, one per request.
+  // What a conversation with the Truca is about, in a few words: the person has several, one per request.
   ['conversations', 'title', 'TEXT'],
   // What became of an approved call: 'done', 'error' or 'not_run' (src/shared/types.ts).
   ['approvals', 'result', 'TEXT'],
@@ -1533,12 +1533,12 @@ export class Db {
     return !!this.db.prepare("SELECT 1 FROM messages WHERE conversation_id = ? AND author_kind = 'person' AND author_id IS NOT NULL AND author_id <> ? LIMIT 1").get(conversationId, personId)
   }
 
-  // What a conversation with the Tuca is about; '' takes it away.
+  // What a conversation with the Truca is about; '' takes it away.
   setConversationTitle(id: string, title: string): void {
     this.db.prepare('UPDATE conversations SET title = ? WHERE id = ?').run(title.trim() || null, id)
   }
 
-  // The first thing a person wrote in a conversation, outside any thread: what a conversation with the Tuca is named after.
+  // The first thing a person wrote in a conversation, outside any thread: what a conversation with the Truca is named after.
   firstRequest(conversationId: string): Message | undefined {
     const r = this.db.prepare("SELECT id FROM messages WHERE conversation_id = ? AND author_kind = 'person' AND thread_id IS NULL ORDER BY at, rowid LIMIT 1").get(conversationId) as Row | undefined
     return r ? this.message(str(r['id'])) : undefined
@@ -1581,7 +1581,7 @@ export class Db {
     this.db.prepare('DELETE FROM tuca_leaves WHERE conversation_id = ?').run(id) // what was allowed only there
   }
 
-  // What a person let the Tuca do himself (src/core/tuca-leave.ts), oldest first.
+  // What a person let the Truca do himself (src/core/tuca-leave.ts), oldest first.
   tucaLeaves(person: string): TucaLeave[] {
     return (this.db.prepare('SELECT body FROM tuca_leaves WHERE person = ? ORDER BY at, id').all(person) as Row[]).map((r) => JSON.parse(str(r['body'])) as TucaLeave)
   }
@@ -2933,7 +2933,7 @@ export class Db {
       this.db.prepare('DELETE FROM person_keys WHERE person_id = ?').run(id)
       this.db.prepare('DELETE FROM harness_keys WHERE person_id = ?').run(id) // their harnesses stop at once too
       this.db.prepare('DELETE FROM tasks WHERE owner = ?').run(id) // their to-dos: never started, only theirs
-      this.db.prepare('DELETE FROM tuca_leaves WHERE person = ?').run(id) // what they let the Tuca do himself
+      this.db.prepare('DELETE FROM tuca_leaves WHERE person = ?').run(id) // what they let the Truca do himself
       if (id !== this.ownerId()) this.removeConnectorAccountsOf(id) // the accounts they connected, and their credentials, never outlast their access
       if (id !== this.ownerId()) this.removeBrowserSites({ personId: id }) // nor does the list of where they signed in (the profiles themselves: Browser.forgetPerson)
     })

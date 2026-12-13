@@ -1,4 +1,4 @@
-// The Tuca's screen in the full app: beside his conversation sits what the conversation is about. While
+// The Truca's screen in the full app: beside his conversation sits what the conversation is about. While
 // he builds an agent, the proposal filling in (as it always was); otherwise the team, where whoever has
 // the request in hand shows what was asked and how it stands.
 import { L } from '../../shared/lang'

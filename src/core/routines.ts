@@ -459,7 +459,7 @@ export class Routines {
     for (const r of this.deps.db.routines()) if (r.agentId === agentId && r.enabled) this.store({ ...r, enabled: false, nextAt: undefined })
   }
 
-  // A routine put back exactly as it was (a Tuca card taken back with Desfazer: one it deleted, edited or
+  // A routine put back exactly as it was (a Truca card taken back with Desfazer: one it deleted, edited or
   // turned on or off), with its id, so its runs and its address from outside are its own again. Only when
   // it runs next is worked out again; a date that passed meanwhile comes back off, and so does one whose
   // agent is archived (or gone) now: an archived agent's routines stay off until it comes back.
@@ -485,7 +485,7 @@ export class Routines {
     return next
   }
 
-  // Turned on or off as it is (a Tuca card): on, from its next time; off, not until turned on again.
+  // Turned on or off as it is (a Truca card): on, from its next time; off, not until turned on again.
   setEnabled(id: string, on: boolean): Routine | undefined {
     const r = this.deps.db.routine(id)
     if (!r) return undefined

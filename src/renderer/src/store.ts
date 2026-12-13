@@ -83,8 +83,8 @@ export * from '../../shared/types'
 export type View =
   | { kind: 'conversation'; id: string; message?: string } // `message`: scroll to it and flash it
   | { kind: 'agent'; id: string; from?: string; study?: boolean } // from: the conversation it was opened from (Leve's way back); study: in Leve, its study's page
-  | { kind: 'new-agent'; draft?: Agent; fromMessage?: string } // a draft from a Tuca card, to edit before creating
-  | { kind: 'tuca'; from?: View; making?: boolean; byHand?: boolean } // the Tuca's screen; closing goes back to `from`. making: opened to make an agent, so the proposal is beside the chat. byHand: opened on the templates form ("Quem vai trabalhar com você?")
+  | { kind: 'new-agent'; draft?: Agent; fromMessage?: string } // a draft from a Truca card, to edit before creating
+  | { kind: 'tuca'; from?: View; making?: boolean; byHand?: boolean } // the Truca's screen; closing goes back to `from`. making: opened to make an agent, so the proposal is beside the chat. byHand: opened on the templates form ("Quem vai trabalhar com você?")
   | { kind: 'approvals' }
   | { kind: 'usage'; executions?: { agentId?: string; days?: number } } // `executions`: go to that list, filtered
   | { kind: 'connectors'; mine?: boolean } // mine: in Leve, the reader's own accounts (Ajustes › Suas contas)
@@ -102,7 +102,7 @@ export type View =
   | { kind: 'missions' } // what to try next, each bringing a part of the sidebar on a new install
   // Leve (settings.viewMode 'leve'), the simple face over the same data (components/leve):
   | { kind: 'home' } // Início: what needs me, what was done, the team now
-  | { kind: 'pedidos' } // Pedidos ao Tuca: every request to the Tuca; one opens as a conversation
+  | { kind: 'pedidos' } // Pedidos ao Truca: every request to the Truca; one opens as a conversation
   | { kind: 'feito'; tab?: 'feito' | 'rotinas'; agent?: string } // O que foi feito: the history, and the routines' week
   | { kind: 'rotina'; id: string } // one routine, in Leve: what it does, when, its last runs
   | { kind: 'arquivos'; tab?: 'arquivos' | 'sabe'; page?: string } // Meus arquivos: the files, and what the team knows (page: a wiki page open)
@@ -130,7 +130,7 @@ export interface State {
   former: Pick<Person, 'id' | 'name'>[] // those who left: their names, for what they wrote before
   inbox: Inbox // what waits on me: approvals I can decide, questions to me, (admins) cards members sent, documents to approve and dates coming up
   delegations: Delegation[] // work handed down the tree (src/shared/org.ts): open, or ended in the last day
-  leaves: TucaLeave[] // what I let the Tuca do himself (src/core/tuca-leave.ts)
+  leaves: TucaLeave[] // what I let the Truca do himself (src/core/tuca-leave.ts)
   tasks: Task[] | null // my to-dos on the board (Quadro), in order; null until the board first asks
   needsName: boolean // a server's first access: the owner says what the agents call them
   settings: Settings
@@ -177,7 +177,7 @@ export interface Toast {
 // 'invite': a new invite (its form, and first the team's name when it has none); 'invite-ready': an invite's
 // link to send, shown once (`summary`: its role, what they do and what they see); 'person-access': what a
 // member sees, by their id.
-export type Dialog = { kind: 'members' | 'settings' | 'channel-people'; id: string } | { kind: 'archived' | 'new-channel' | 'search' | 'invite' } | { kind: 'invite-ready'; link: string; name?: string; summary: string } | { kind: 'person-access'; personId: string } | { kind: 'workspaces'; create?: boolean } | { kind: 'oauth'; id: string; url: string } | { kind: 'feedback'; image?: { type: 'image/png' | 'image/jpeg'; data: string }; draft?: FeedbackDraft; from?: string } // image: the window, taken before it opened; draft: what the Tuca wrote, from his message `from`
+export type Dialog = { kind: 'members' | 'settings' | 'channel-people'; id: string } | { kind: 'archived' | 'new-channel' | 'search' | 'invite' } | { kind: 'invite-ready'; link: string; name?: string; summary: string } | { kind: 'person-access'; personId: string } | { kind: 'workspaces'; create?: boolean } | { kind: 'oauth'; id: string; url: string } | { kind: 'feedback'; image?: { type: 'image/png' | 'image/jpeg'; data: string }; draft?: FeedbackDraft; from?: string } // image: the window, taken before it opened; draft: what the Truca wrote, from his message `from`
 
 // `thread`: the replies to a message (its id), next to the conversation.
 export type Panel = { kind: 'artifact'; id: string } | { kind: 'service'; agentId: string; name: string } | { kind: 'browser'; agentId: string } | { kind: 'thread'; id: string }
@@ -900,7 +900,7 @@ export async function start(): Promise<void> {
   if (arrival && guest) updateSettings({ onboarding: { ...snap.settings.onboarding!, guest: { ...guest, landed: true } } })
 }
 
-// Where someone who just came in with an invite opens, the first time: in Completo, their DM with the Tuca,
+// Where someone who just came in with an invite opens, the first time: in Completo, their DM with the Truca,
 // where his welcome waits (who invited them and for what, where to begin); in the Leve, Início. Nothing once
 // they landed, and never for the owner.
 export function arrivalView(snap: Pick<Snapshot, 'settings' | 'conversations' | 'agents' | 'people' | 'you'>): View | undefined {
@@ -1093,7 +1093,7 @@ const cleanView = (v: View): View => (v.kind === 'conversation' ? { kind: 'conve
 
 // Every navigation goes here: the current screen steps into the back stack, and the forward
 // stack (a branch we went back from) clears — the same screen again keeps both, like Slack.
-// The Tuca builder is an overlay, not a step: opening it leaves the history alone, closing it
+// The Truca builder is an overlay, not a step: opening it leaves the history alone, closing it
 // (back to `from`) isn't a step either, and leaving it for somewhere else steps from `from`.
 export const navigate = (view: View): void =>
   set((s) => {
@@ -1119,7 +1119,7 @@ export const navigate = (view: View): void =>
 // navigation, so nothing is registered (no loop, and no history lost).
 export const goBack = (): void =>
   set((s) => {
-    // On the Tuca's screen, back closes it: to where it was opened from, which was never a step.
+    // On the Truca's screen, back closes it: to where it was opened from, which was never a step.
     if (s.view?.kind === 'tuca' && s.view.from) return { ...s, view: s.view.from, navOpen: false, panel: null, panelWide: false }
     const prev = s.navBack.at(-1)
     if (!prev || !s.view) return s
@@ -1260,17 +1260,17 @@ export async function createChannel(name: string, threads?: boolean): Promise<vo
   set((s) => ({ ...s, dialog: { kind: 'members', id } }))
 }
 
-// The Tuca and his DM, made if missing.
+// The Truca and his DM, made if missing.
 export const ensureTuca = (modelId?: string, fresh = false): Promise<{ agentId: string; conversationId: string }> => call('ensureTuca', { modelId, fresh })
-// Takes back something I let the Tuca do himself: he asks again the next time.
+// Takes back something I let the Truca do himself: he asks again the next time.
 export const removeTucaLeave = (id: string): Promise<void> => call('removeTucaLeave', { id })
-// The agent a Tuca card proposed, created with a DM of its own.
+// The agent a Truca card proposed, created with a DM of its own.
 export const createFromDraft = (messageId: string): Promise<{ agentId: string; conversationId: string }> => call('createFromDraft', { messageId })
 // The builder screen, in place of the app; closing it comes back here.
 export const openTuca = (): void => navigate({ kind: 'tuca', from: state.view?.kind === 'tuca' ? state.view.from : (state.view ?? undefined) })
 // The same screen, opened to make an agent (the + by Agentes): the proposal sits beside the chat from the start.
 export const makeWithTuca = (): void => navigate({ kind: 'tuca', making: true, from: state.view?.kind === 'tuca' ? state.view.from : (state.view ?? undefined) })
-// The same screen, opened straight on the templates form (the + by Agentes): the Tuca is one link away from it.
+// The same screen, opened straight on the templates form (the + by Agentes): the Truca is one link away from it.
 export const makeAgent = (): void => navigate({ kind: 'tuca', making: true, byHand: true, from: state.view?.kind === 'tuca' ? state.view.from : (state.view ?? undefined) })
 // One card of a reply (index: which), or every one still open (draft: its new-agent card too).
 export const applyProposal = (messageId: string, index = 0, instructions?: string): Promise<{ id: string }> => call('applyProposal', { messageId, index, ...(instructions !== undefined ? { instructions } : {}) })

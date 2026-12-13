@@ -1,4 +1,4 @@
-// The Tuca's cards for what exists, on screen: a routine changed in place shows before → after (and
+// The Truca's cards for what exists, on screen: a routine changed in place shows before → after (and
 // never "Rotina nova"), routines deleted or turned off at once list them, agents archived at once name
 // them, and a new @handle shows the old one crossed out and, once applied, what else it rewrote.
 // Applied by themselves, each is a receipt with Desfazer.
@@ -14,10 +14,10 @@ vi.mock('../src/renderer/src/store', async (original) => {
   return { ...real, useStore: <T,>(select: (s: State) => T): T => select(fake) }
 })
 const { getState } = await import('../src/renderer/src/store')
-const { Proposals } = await import('../src/renderer/src/components/Tuca')
+const { Proposals } = await import('../src/renderer/src/components/Truca')
 
 const agent = (id: string, name: string, extra: Partial<Agent> = {}): Agent => ({ id, name, handle: name.toLowerCase(), role: '', color: 'sky', instructions: 'x', modelId: 'sonnet', effort: 'low', limit: 2_000_000, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, ...extra }) as Agent
-const tuca = agent('tuca', 'Tuca', { kind: 'tuca' })
+const tuca = agent('tuca', 'Truca', { kind: 'tuca' })
 const lia = agent('lia', 'Lia')
 const theo = agent('theo', 'Theo')
 const dm: Conversation = { id: 'dm-lia', kind: 'dm', name: 'lia', members: ['lia'] }
@@ -29,7 +29,7 @@ const html = (ps: Proposal[]): string => {
 }
 const done = { state: 'applied' as const, auto: true as const, undo: { until: Date.now() + 3_600_000 } }
 
-describe("the Tuca's cards for what exists", () => {
+describe("the Truca's cards for what exists", () => {
   it('a routine changed in place: what changes, before and after, and a receipt that says it changed', () => {
     const p: Proposal = { id: 'p1', kind: 'routine', replaces: 'r1', was: { ...was }, routine: { ...was, schedule: { days: [1, 2, 3, 4, 5], time: '11:00' } }, ...done, appliedId: 'r1' }
     const out = html([p])

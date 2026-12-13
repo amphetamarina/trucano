@@ -1,7 +1,7 @@
-// The app's screens a link in a message can open: the Tuca writes [Open Connectors](#abrir/connectors)
+// The app's screens a link in a message can open: the Truca writes [Open Connectors](#abrir/connectors)
 // and the message shows a button that goes there (the settings ones on their tab).
 //
-// The ids are language-free on purpose: the Tuca is taught these in its prompt on every message, and
+// The ids are language-free on purpose: the Truca is taught these in its prompt on every message, and
 // a Portuguese id in an English workspace is Portuguese leaving the app through the back door. The
 // Portuguese ids messages and memories already carry keep working, as aliases.
 import { L } from './lang'

@@ -88,7 +88,7 @@ export function fakeEngine(id: Engine['id'], opts: { delayMs?: number; reply?: (
       } else if (/(?:Você terminou de estudar pra ser especialista|You finished studying to be a specialist)/.test(turn.prompt)) {
         reply = L('core.engines.fake.myOwnInstructions')
       } else if (turn.mcpUrl && !back && !HANDS.test(last) && (`${turn.system}\n${turn.prompt}`.includes('## Pra montar agentes') || `${turn.system}\n${turn.prompt}`.includes('## For building agents'))) {
-        // The Tuca: asks once, then proposes a support agent. A migration: everything at once, in one
+        // The Truca: asks once, then proposes a support agent. A migration: everything at once, in one
         // reply (a new agent, a change to each of the seed's, a routine and a channel that need the new one).
         // What he hands to the team, and what comes back from it, goes as any agent's does, further down.
         // What the person answered on the card where he asked leave to do something himself: told to him
@@ -223,7 +223,7 @@ export function fakeEngine(id: Engine['id'], opts: { delayMs?: number; reply?: (
           reply = textOf(r).includes('card') ? L('core.engines.fake.iPutRafaTogetherYouCanCreate') : textOf(r)
         } else reply = L('core.engines.fake.niceWhatKindOfTaskDoYouWant')
       } else if (turn.mcpUrl && /proponha o time (\p{L}+) e (\p{L}+)/iu.test(last)) {
-        // Any agent proposing a team (not only the Tuca). "de novo em N s": proposes the same team again
+        // Any agent proposing a team (not only the Truca). "de novo em N s": proposes the same team again
         // that much later, in the same reply, to see what it's told once the first card was applied.
         const [, a, b] = /proponha o time (\p{L}+) e (\p{L}+)/iu.exec(last)!
         const team = { agents: [a!, b!].map((nome) => ({ name: nome, role: 'Ops', color: 'amber', instructions: `Você é ${nome}.\nCuida da entrega.\nResponde curto.`, effort: 'low', web: false })) }

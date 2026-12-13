@@ -1,7 +1,7 @@
 // The tour, done instead of read: a balloon over the real screen at the moment it matters, once
 // each. The first message, if it wasn't sent yet; the first time an agent asks for something (only when
 // one really does: nothing is staged, and its words follow how far that agent goes on its own); then
-// the Tuca, for help; then the missions. It never starts on its own: "Fazer o tour" under the Tuca in
+// the Truca, for help; then the missions. It never starts on its own: "Fazer o tour" under the Truca in
 // the sidebar starts it (TourOffer). The screen stays usable under it (the shade lets clicks through),
 // each one closes on its own or with "Entendi", and "Pular tour" ends them all.
 import { L } from '../../../shared/lang'
@@ -43,7 +43,7 @@ const dismissTour = (): void => {
   if (o) updateSettings({ onboarding: { ...o, tour: { done: [], skipped: true } } })
 }
 
-// The quiet way in, under the Tuca in the sidebar: only after the introduction, and only while the
+// The quiet way in, under the Truca in the sidebar: only after the introduction, and only while the
 // tour was never taken nor turned down. Installs from before the tour existed never see it.
 export function TourOffer(): ReactNode {
   const show = useStore((s) => !!s.settings.onboarding?.done && !s.settings.onboarding.tour)

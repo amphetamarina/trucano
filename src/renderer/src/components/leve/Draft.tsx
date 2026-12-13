@@ -1,6 +1,6 @@
-// Someone new the Tuca proposes, as Leve shows it: "O combinado com …" in plain rows (what they do,
+// Someone new the Truca proposes, as Leve shows it: "O combinado com …" in plain rows (what they do,
 // when, what they use, what they always ask first), then "Começar a trabalhar" or "Mudar algo". Above it,
-// when the Tuca had a real case at hand, the rehearsal: what they would have sent, and that nothing was.
+// when the Truca had a real case at hand, the rehearsal: what they would have sent, and that nothing was.
 // No model, effort or connector levels: those stay in Completo.
 import { useState, type ReactNode } from 'react'
 import { L } from '../../../../shared/lang'
@@ -63,7 +63,7 @@ export function LeveDraft({ message }: { message: Message }): ReactNode {
   return (
     <>
     {d.rehearsal && (
-      // The rehearsal: what they would have delivered on the real case, done once by the Tuca, reading only.
+      // The rehearsal: what they would have delivered on the real case, done once by the Truca, reading only.
       <div className={`lv-rehearsal ${settled ? 'is-settled' : ''}`}>
         <p className="lv-rehearsal__lead">{L('ui.leve.draft.whoWouldSendYouThis', { who })}</p>
         <div className="lv-rehearsal__bubble">
@@ -121,7 +121,7 @@ export function LeveDraft({ message }: { message: Message }): ReactNode {
                   {L('ui.leve.draft.seeTheCard')}
                 </button>
                 {d.auto && d.task ? (
-                  // Asked here, to the Tuca: he hands it on, and what comes back shows in this conversation under who did it.
+                  // Asked here, to the Truca: he hands it on, and what comes back shows in this conversation under who did it.
                   <button className="lv-btn lv-btn--go" disabled={asked} onClick={() => {
                     setAsked(true)
                     sendMessage(message.conversationId, L('ui.leve.draft.askNameTask', { name: created.name, task: d.task! }))

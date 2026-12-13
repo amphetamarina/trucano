@@ -1,4 +1,4 @@
-// The Tuca takes the person's requests and passes each to whoever on the team does it: what he is told
+// The Truca takes the person's requests and passes each to whoever on the team does it: what he is told
 // of the team, how a request of his reaches a colleague, and what comes back to his conversation.
 import { mkdtempSync } from 'node:fs'
 import { tmpdir } from 'node:os'
@@ -56,7 +56,7 @@ beforeEach(async () => {
   return () => gateway.stop()
 })
 
-describe('who the Tuca is now', () => {
+describe('who the Truca is now', () => {
   it('has no monthly limit of his own, remembers, and says what he does in both languages', () => {
     expect(tuca).toMatchObject({ limit: 0, memory: 'auto', kind: 'tuca', web: true, computer: true, computerKind: 'linux', grants: {} })
     for (const lang of ['pt', 'en'] as const) {
@@ -69,7 +69,7 @@ describe('who the Tuca is now', () => {
     setLang('pt')
   })
 
-  it('a Tuca from before loses his monthly limit and starts remembering, once', () => {
+  it('a Truca from before loses his monthly limit and starts remembering, once', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'tuca-mig-')), 'test.db')
     const db0 = new Db(file)
     db0.saveAgent({ ...tucaAgent('sonnet', []), id: 't0', limit: 50_000, memory: 'read' })
@@ -86,7 +86,7 @@ describe('who the Tuca is now', () => {
     db1.close()
   })
 
-  it('a Tuca from before gets the web and a computer of his own, never the Mac', () => {
+  it('a Truca from before gets the web and a computer of his own, never the Mac', () => {
     const file = join(mkdtempSync(join(tmpdir(), 'tuca-mig-')), 'test.db')
     const db0 = new Db(file)
     db0.saveAgent({ ...tucaAgent('sonnet', []), id: 't0', web: false, computer: false, computerKind: 'mac' })
@@ -103,7 +103,7 @@ describe('who the Tuca is now', () => {
   })
 })
 
-describe('what the Tuca is told of the team', () => {
+describe('what the Truca is told of the team', () => {
   it('lists everyone by what they do, with the sectors and the entry point, and nothing of a tree of his own', () => {
     const team = [
       tuca,
@@ -141,20 +141,20 @@ describe('what the Tuca is told of the team', () => {
     expect(askKind(team, tuca.id, 'duda')).toBe('front')
     expect(askKind(team, tuca.id, 'bento')).toBe('front')
     expect(askKind(team, 'bento', 'nico')).toBe('down') // the tree's own ways stay
-    expect(askTask(tuca, 'Edu', undefined, 'front', undefined, false)).toContain('A mensagem acima é um pedido de Edu, que chegou por Tuca')
+    expect(askTask(tuca, 'Edu', undefined, 'front', undefined, false)).toContain('A mensagem acima é um pedido de Edu, que chegou por Truca')
     expect(askTask(tuca, 'Edu', undefined, 'front', undefined, true)).toContain('ou passe a quem do seu time faz')
     setLang('en')
-    expect(askTask(tuca, 'Edu', undefined, 'front', undefined, false)).toContain('The message above is a request from Edu, which came through Tuca')
+    expect(askTask(tuca, 'Edu', undefined, 'front', undefined, false)).toContain('The message above is a request from Edu, which came through Truca')
     setLang('pt')
   })
 })
 
-describe('one Tuca for everyone, each person\'s requests their own', () => {
+describe('one Truca for everyone, each person\'s requests their own', () => {
   it("with no one on the team yet, he is still told so: that is when he builds the first colleague", async () => {
     const r = runner()
     await r.send('tuca-dm', 'quero alguém pra responder meus clientes')
     await r.idle()
-    const first = turns.find((t) => t.system.includes('Você é Tuca'))!
+    const first = turns.find((t) => t.system.includes('Você é Truca'))!
     expect(`${first.system}\n${first.prompt}`).toContain('## O time\nAinda não tem ninguém no time.')
   })
 
@@ -170,7 +170,7 @@ describe('one Tuca for everyone, each person\'s requests their own', () => {
     await r.send('ana-dm', 'oi', [], undefined, 'ana')
     await until(() => turns.some((t) => t.prompt.includes('[Ana]') || t.prompt.includes('Ana')))
     await until(() => by(tuca.id, 'ana-dm').some((m) => m.run?.status === 'done'))
-    const hers = turns.filter((t) => t.system.includes('Você é Tuca')).find((t) => t.cwd && `${t.system}\n${t.prompt}`.includes('Ana') && !`${t.system}\n${t.prompt}`.includes('delegue a'))!
+    const hers = turns.filter((t) => t.system.includes('Você é Truca')).find((t) => t.cwd && `${t.system}\n${t.prompt}`.includes('Ana') && !`${t.system}\n${t.prompt}`.includes('delegue a'))!
     expect(`${hers.system}\n${hers.prompt}`).not.toContain('folha de pagamento')
     expect(`${hers.system}\n${hers.prompt}`).not.toContain(code)
     // And the owner still has it as his.
@@ -179,7 +179,7 @@ describe('one Tuca for everyone, each person\'s requests their own', () => {
   })
 })
 
-describe('a request through the Tuca', () => {
+describe('a request through the Truca', () => {
   it('goes to the colleague, works in their own conversation with the person, and comes back to his', async () => {
     db.saveAgent(agent('duda', { role: 'Atendimento' }))
     db.saveAgent(agent('nina', { role: 'Marketing' }))
@@ -189,7 +189,7 @@ describe('a request through the Tuca', () => {
     await until(() => by(tuca.id, 'tuca-dm').some((m) => m.run?.status === 'done' && m.text.trim().length > 0))
 
     // His prompt: the team, and the tools that hand work over.
-    const first = turns.find((t) => t.system.includes('Você é Tuca'))!
+    const first = turns.find((t) => t.system.includes('Você é Truca'))!
     expect(`${first.system}\n${first.prompt}`).toContain('## O time')
     expect(`${first.system}\n${first.prompt}`).toContain('- @duda · Duda, Atendimento')
     expect(by(tuca.id, 'tuca-dm').flatMap((m) => m.run?.steps.map((x) => x.label) ?? [])).toContain('Pediu a Duda')
@@ -202,10 +202,10 @@ describe('a request through the Tuca', () => {
 
     // Duda was told whose request it is: the person's, through him.
     const hers = turns.find((t) => t.system.includes('Você é Duda'))!
-    expect(hers.prompt).toContain('A mensagem acima é um pedido de Edu, que chegou por Tuca')
+    expect(hers.prompt).toContain('A mensagem acima é um pedido de Edu, que chegou por Truca')
 
     // What she ended with came back to his conversation, and he was called again to close it.
-    const back = turns.filter((t) => t.system.includes('Você é Tuca')).at(-1)!
+    const back = turns.filter((t) => t.system.includes('Você é Truca')).at(-1)!
     expect(back.prompt).toContain('Voltou do que você pediu ao seu time')
     expect(by(tuca.id, 'tuca-dm').at(-1)!.run?.status).toBe('done')
   })
@@ -220,7 +220,7 @@ describe('a request through the Tuca', () => {
     expect(by(tuca.id, 'tuca-dm').every((m) => !m.threadId)).toBe(true)
     await r.send('tuca-dm', 'manda um oi')
     await r.idle()
-    const next = turns.filter((t) => t.system.includes('Você é Tuca')).at(-1)!
+    const next = turns.filter((t) => t.system.includes('Você é Truca')).at(-1)!
     expect(`${next.system}\n${next.prompt}`).toContain('Pronto: o time terminou o que pedi.')
   })
 
@@ -260,7 +260,7 @@ describe('a request through the Tuca', () => {
     expect(hers.prompt).toContain('O que Edu pediu no começo:\n')
     expect(hers.prompt).toContain('Isto é o pedido inteiro, pra você ter o contexto. A sua parte é só o que a mensagem acima pede: o que ela não pede pode estar com outro agente, não faça.')
     // What comes back to him: he delivers it whole, in his own reply.
-    const back = turns.filter((t) => t.system.includes('Você é Tuca')).at(-1)!
+    const back = turns.filter((t) => t.system.includes('Você é Truca')).at(-1)!
     expect(back.prompt).toContain('Entregue a Edu. O que Edu pediu pra ter em mãos (um texto, um número, uma lista) vai inteiro na sua resposta')
     expect(back.prompt).toContain('nunca troque a entrega por uma pergunta')
     expect(back.prompt).not.toContain('Não copie as respostas inteiras')

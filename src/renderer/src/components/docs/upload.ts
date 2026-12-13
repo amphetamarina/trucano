@@ -72,7 +72,7 @@ export function useDocUpload(): { sending: Sending[]; refused: Refusal[]; dismis
   return { sending, refused, dismiss: (key) => setRefused((r) => r.filter((x) => x.key !== key)), send }
 }
 
-// Files dropped for the Tuca to put away ("Chegada"): no folder chosen, she reads each one and picks. They
+// Files dropped for the Truca to put away ("Chegada"): no folder chosen, she reads each one and picks. They
 // show as sent while they go up; after that the document itself says it is waiting to be put away.
 export function useInboxUpload(): { sending: Sending[]; refused: Refusal[]; dismiss: (key: number) => void; send: (files: File[]) => Promise<void> } {
   const [sending, setSending] = useState<Sending[]>([])

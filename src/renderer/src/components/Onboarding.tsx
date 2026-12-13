@@ -1,4 +1,4 @@
-// A new agent, step by step: the Tuca's builder screen (from the sidebar), where he proposes one beside
+// A new agent, step by step: the Truca's builder screen (from the sidebar), where he proposes one beside
 // the chat and the person makes it at once or first sets what it can use and its first task; and the introduction's "Prefiro configurar do
 // zero" (Intro.tsx), the same form from a template, which hands the agent back to the introduction.
 import { emptyChoice, specialize, SpecialtyTopics, StudyScreen, type SpecialtyChoice } from './SpecialtyParts'
@@ -43,7 +43,7 @@ import {
 import { ModelPicker, usableEngines } from './Harness'
 import { ColorPicker, LookPicker, lookSummary, Popover, Toggle } from './Pages'
 import { Composer, MessageList } from './Conversation'
-import { draftAgent, EFFORT, UseDraft } from './Tuca'
+import { draftAgent, EFFORT, UseDraft } from './Truca'
 import { describeRoutine } from './Routines'
 import { AutonomyPick } from './AutonomyPick'
 import { autonomyChosen, FIRST_AUTONOMY, storedAutonomy } from '../../../shared/onboarding'
@@ -162,7 +162,7 @@ export interface ManualIntro {
 }
 
 // `making`: opened to make an agent (the + by Agentes), so the proposal is beside the chat from the start.
-// `byHand`: opened on the templates form instead of the Tuca's conversation (one link away from it).
+// `byHand`: opened on the templates form instead of the Truca's conversation (one link away from it).
 export function Onboarding({ build = false, from, manual, making = false, byHand = false }: { build?: boolean; from?: View; manual?: ManualIntro; making?: boolean; byHand?: boolean } = {}): ReactNode {
   const settings = useStore((s) => s.settings)
   const handles = useStore((s) => s.agents.map((a) => a.handle))
@@ -185,18 +185,18 @@ export function Onboarding({ build = false, from, manual, making = false, byHand
   const [drafted, setDrafted] = useState<string | null>(null)
   // Made, and studying: its study takes the screen (the agent just created).
   const [studyOf, setStudyOf] = useState<string | null>(null)
-  // The agent comes from the Tuca's card, or from the form for who prefers it (always, from the introduction).
+  // The agent comes from the Truca's card, or from the form for who prefers it (always, from the introduction).
   const [hand, setManual] = useState(!!manual || byHand)
-  // Whether the form was reached from the Tuca's conversation ("Prefiro montar eu mesmo"): its "Voltar"
+  // Whether the form was reached from the Truca's conversation ("Prefiro montar eu mesmo"): its "Voltar"
   // goes back there; opened on the form, it closes the screen.
   const [handFromTuca, setHandFromTuca] = useState(false)
   const [fromTuca, setFromTuca] = useState<{ messageId: string; task?: string } | null>(null)
-  // The person's conversation with the Tuca, where they left it: every way in (the sidebar, the + by
+  // The person's conversation with the Truca, where they left it: every way in (the sidebar, the + by
   // Agentes, a mission, the command menu) opens the same one, messages, cards and what was being
   // typed, and his session goes on. "Nova conversa" starts another on purpose.
   const [tucaConv, setTucaConv] = useState<{ id?: string; error?: string }>({})
 
-  // The Tuca's screen (not the form). Beside his conversation sits what it is about: the team he passes
+  // The Truca's screen (not the form). Beside his conversation sits what it is about: the team he passes
   // requests to, or the proposal of an agent while he builds one, and only then the named steps on top.
   const withTuca = build && !hand
   const tucaAt = useStore((s) => (tucaConv.id ? tucaStage(newestDraft(messagesIn(s, tucaConv.id))) : 'talk'))
@@ -233,7 +233,7 @@ export function Onboarding({ build = false, from, manual, making = false, byHand
   }
   const close = (): void => (manual ? manual.onBack() : leave())
 
-  // On the builder screen the Tuca starts on his own model.
+  // On the builder screen the Truca starts on his own model.
   useEffect(() => {
     if (!build || step !== 'agent' || tucaConv.id || tucaConv.error) return
     ensureTuca(agent.modelId)
@@ -258,7 +258,7 @@ export function Onboarding({ build = false, from, manual, making = false, byHand
     setTask(t.tasks[0]!)
   }
 
-  // A Tuca card: its agent becomes the new one (same id), with its access; powers and first task follow.
+  // A Truca card: its agent becomes the new one (same id), with its access; powers and first task follow.
   const useDraft = (d: AgentDraft, messageId: string): void => {
     setAgent((a) => ({ ...draftAgent(d), id: a.id, limit: a.limit, autonomy: a.autonomy }))
     setGrants(Object.fromEntries(connectors.map((c) => [c.id, d.grants[c.id] ?? 'none'])))
@@ -380,7 +380,7 @@ function Nav({ onBack, onNext, next = L('ui.onboarding.continue'), disabled, pin
 
 // ---------- 4. the agent ----------
 
-// The top of the builder screen with the Tuca: where you are, by name. `detail`: which part of the
+// The top of the builder screen with the Truca: where you are, by name. `detail`: which part of the
 // proposal is being set (its access, its first task) once it left the chat.
 function TucaSteps({ stage, detail }: { stage: TucaStage; detail?: string }): ReactNode {
   const steps = [L('ui.onboarding.conversation'), L('ui.onboarding.proposal'), L('ui.onboarding.done')]
@@ -420,7 +420,7 @@ const modelName = (id: string): string => {
   return m.id ? `${ENGINES[m.engine].label} · ${m.label}` : ENGINES[m.engine].label
 }
 
-// The Tuca's model as a chip in his field: it opens the same picker, above it.
+// The Truca's model as a chip in his field: it opens the same picker, above it.
 function ModelChip({ value, onPick, note, applying }: { value: string; onPick: (v: string) => void; note: string; applying: boolean }): ReactNode {
   const [open, setOpen] = useState(false)
   const box = useRef<HTMLSpanElement>(null)
@@ -459,7 +459,7 @@ function ModelChip({ value, onPick, note, applying }: { value: string; onPick: (
   )
 }
 
-// The person's other conversations with the Tuca, to go back to one: each is kept, one per request.
+// The person's other conversations with the Truca, to go back to one: each is kept, one per request.
 function TucaConversations({ current, onPick }: { current?: string; onPick: (id: string) => void }): ReactNode {
   // As text: the rows are made new at every look, and a string is the same while nothing in them changed.
   const rows = useStore((s) => JSON.stringify(tucaConversations(s).map((c) => ({ id: c.id, title: tucaTitle(s, c), at: lastSaid(s, c) }))))
@@ -497,7 +497,7 @@ function TucaConversations({ current, onPick }: { current?: string; onPick: (id:
   )
 }
 
-// What the person let the Tuca do himself, with a way to take each back: he asks again the next time.
+// What the person let the Truca do himself, with a way to take each back: he asks again the next time.
 // In sight only while there is something to take back.
 function TucaLeavesMenu(): ReactNode {
   const rows = useStore((s) => JSON.stringify(leaveRows(s)))
@@ -543,7 +543,7 @@ function TucaLeavesMenu(): ReactNode {
   )
 }
 
-// With the Tuca: he takes a request and passes it on, or asks and proposes an agent, and the card beside
+// With the Truca: he takes a request and passes it on, or asks and proposes an agent, and the card beside
 // the chat fills in with what he proposes. He starts on his own model; changing it keeps the conversation
 // (he goes on from it on the new one). "Nova conversa" starts another: this one stays in "Conversas".
 function MeetTuca({ conv: session, setConv, onUse, onManual, subject, onBuild, onTeam }: { conv: { id?: string; error?: string }; setConv: (id: string) => void; onUse: (d: AgentDraft, messageId: string) => void; onManual: () => void; subject: Subject; onBuild: () => void; onTeam: () => void }): ReactNode {
@@ -617,9 +617,9 @@ function MeetTuca({ conv: session, setConv, onUse, onManual, subject, onBuild, o
     <div className="onb-tc">
       <section className="onb-tc__main">
         <header className="onb-tc__head">
-          <AgentAvatar agent={tuca ?? { name: 'Tuca', color: 'amber', kind: 'tuca' }} size={36} />
+          <AgentAvatar agent={tuca ?? { name: 'Truca', color: 'amber', kind: 'tuca' }} size={36} />
           <div className="grow">
-            <h1 className="onb-tc__title">Tuca</h1>
+            <h1 className="onb-tc__title">Truca</h1>
             <p className="onb-tc__lede">{L('ui.onboarding.takesYourRequestsPassesThem')}</p>
           </div>
           {conv && tuca && <TucaLeavesMenu />}
@@ -677,7 +677,7 @@ function MeetTuca({ conv: session, setConv, onUse, onManual, subject, onBuild, o
   )
 }
 
-// Beside the chat: the proposal filling in. Before the Tuca proposes, its rows wait ("—") and the
+// Beside the chat: the proposal filling in. Before the Truca proposes, its rows wait ("—") and the
 // model is his own (a proposal that names none gets his). With a proposal, "Criar agente" makes it as
 // proposed (and tries its first task); "Editar antes" sets its access and first task first.
 function ProposalSide({ message, model, onUse, onTeam }: { message?: Message; model: string; onUse: (d: AgentDraft, messageId: string) => void; onTeam?: () => void }): ReactNode {
@@ -830,7 +830,7 @@ function MakeAgent(p: {
   patch: (a: Partial<Agent>) => void
   computer: Computer
   onBack: () => void
-  onTuca?: () => void // the Tuca's conversation, to describe the agent to him instead
+  onTuca?: () => void // the Truca's conversation, to describe the agent to him instead
   onNext: () => void
 }): ReactNode {
   const { agent, patch } = p

@@ -1,5 +1,5 @@
 // The first run on screen: nothing set up (ChatGPT and Claude to set up here, or what to subscribe
-// to), found ready (tested, in three clicks), the Tuca's question and the agent it makes, the first
+// to), found ready (tested, in three clicks), the Truca's question and the agent it makes, the first
 // message left in #geral; someone invited and their welcome; the short sidebar of a new install and
 // the missions. The core is a stand-in: what's sent to it is what's checked.
 import { parseHTML } from 'linkedom'
@@ -13,7 +13,7 @@ import type { State } from '../src/renderer/src/store'
 const { window, document } = parseHTML('<!doctype html><html><body><div id="root"></div></body></html>')
 Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, Node: window.Node, IS_REACT_ACT_ENVIRONMENT: true, matchMedia: () => ({ matches: true }) })
 Object.assign(window, { tucano: {} })
-// The conversation under "Ajustar com o Tuca" watches its size.
+// The conversation under "Ajustar com o Truca" watches its size.
 Object.assign(globalThis, { ResizeObserver: class { observe(): void {} unobserve(): void {} disconnect(): void {} } })
 // React reads typing from the input event only where the document says it has one (linkedom doesn't).
 Object.assign(document, { oninput: null })
@@ -160,8 +160,8 @@ describe('the first run', () => {
     await click(/^Continuar$/)
     expect(store.importHarnessMcp).toHaveBeenCalledWith('claude:linear')
     expect(store.linkSkill).toHaveBeenCalledWith('/s/a')
-    // Who the Tuca is, what comes first, then the question; the detailed form is the grid's last tile.
-    expect(text()).toContain('Oi, Carol! Eu sou o Tuca. Você me diz o que precisa, e eu chamo o agente certo pra fazer.')
+    // Who the Truca is, what comes first, then the question; the detailed form is the grid's last tile.
+    expect(text()).toContain('Oi, Carol! Eu sou o Truca. Você me diz o que precisa, e eu chamo o agente certo pra fazer.')
     expect(text()).toContain('Agora vamos criar o seu primeiro agente: um ajudante que cuida de uma parte do seu dia.')
     expect(document.querySelector('.intro-bubble.is-strong')?.textContent).toBe('Com o que ele vai te ajudar primeiro?')
     expect(document.querySelector('.intro-tiles > :last-child')?.textContent).toBe('Montar do zero · você escreve o que ele faz')
@@ -385,10 +385,10 @@ describe('how far the agent goes on its own', () => {
   })
 
   it('"Personalizar" keeps the answer when his version is used', async () => {
-    const tuca = { id: 'tuca', kind: 'tuca', name: 'Tuca', handle: 'tuca', role: '', color: 'amber', instructions: '', modelId: 'sonnet', effort: 'low', limit: 1, used: 0, grants: {}, memory: 'auto', computer: false, archived: false } as Agent
+    const tuca = { id: 'tuca', kind: 'tuca', name: 'Truca', handle: 'tuca', role: '', color: 'amber', instructions: '', modelId: 'sonnet', effort: 'low', limit: 1, used: 0, grants: {}, memory: 'auto', computer: false, archived: false } as Agent
     const draft = { name: 'Lia', role: 'Agenda', color: 'violet', instructions: 'Organiza a semana, com mais calma.', modelId: 'sonnet', effort: 'low', web: true, grants: {} }
     const proposal = { id: 'm1', conversationId: 't1', author: { kind: 'agent', id: 'tuca' }, text: 'Assim?', at: 1, run: { status: 'done', steps: [], agentDraft: draft } } as unknown as State['messages'][string][number]
-    fake = state({ agents: [tuca], conversations: [{ id: 't1', kind: 'dm', name: 'Tuca', members: ['tuca'] } as State['conversations'][number]], messages: { t1: [proposal] }, settings: { engines: engines({ claude: { installed: true, loggedIn: true, route: 'plan' } }) } })
+    fake = state({ agents: [tuca], conversations: [{ id: 't1', kind: 'dm', name: 'Truca', members: ['tuca'] } as State['conversations'][number]], messages: { t1: [proposal] }, settings: { engines: engines({ claude: { installed: true, loggedIn: true, route: 'plan' } }) } })
     await toAgent()
     await click(rows()[0]!)
     await click(/^Personalizar$/)
@@ -487,11 +487,11 @@ describe('the sidebar and the missions', () => {
   const menuItems = (): string[] => [...document.querySelectorAll('[role="menu"] .menu__item')].map((x) => x.textContent ?? '')
   const tabs = (): string[] => [...document.querySelectorAll('.hub__tab')].map((x) => x.textContent ?? '')
 
-  it('starts short on a new install: the Tuca, what waits on you, the channel, the agent, the missions; Conectores and the settings at the foot', async () => {
+  it('starts short on a new install: the Truca, what waits on you, the channel, the agent, the missions; Conectores and the settings at the foot', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    // The Tuca heads the agents, and the org chart closes them.
-    expect(labels()).toEqual(['Aprovações', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    // The Truca heads the agents, and the org chart closes them.
+    expect(labels()).toEqual(['Aprovações', 'geral', 'Truca', 'Lia', 'Organograma'])
     expect(text()).toContain('Missões')
     expect(text()).toContain('Próxima: fale com Lia')
     expect(document.querySelector('.sidebar__tool--connectors')?.textContent).toBe('Conectores')
@@ -520,7 +520,7 @@ describe('the sidebar and the missions', () => {
     const routine = { id: 'r1' } as State['routines'][number]
     fake = state({ agents: [lia], conversations: [geral], routines: [routine], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Aprovações', 'Operação', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    expect(labels()).toEqual(['Aprovações', 'Operação', 'geral', 'Truca', 'Lia', 'Organograma'])
     expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
     await render(<Hub tab="routines">{null}</Hub>)
     expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites', 'Trajetória'])
@@ -604,7 +604,7 @@ describe('taking items out of the top of the sidebar', () => {
     expect(document.querySelectorAll('[role="menuitemcheckbox"]')).toHaveLength(0)
     expect(text()).not.toMatch(/Tema escuro|Tema claro|Na barra/)
     await render(<SidebarParts />)
-    expect(parts()).toEqual([['Tuca', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false]])
+    expect(parts()).toEqual([['Truca', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false]])
     expect(text()).toContain('Volta quando algo espera por você')
     // Ticking brings it back; unticking takes it out, without the toast: it's done where it comes back from.
     await click(boxes()[2]!)

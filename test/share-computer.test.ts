@@ -40,7 +40,7 @@ describe('shareComputer', () => {
     expect(has(db, 'lia', 'imac')).toBe('read_write')
     expect(has(db, 'rui', 'imac')).toBe('read_write')
     expect(has(db, 'rui', 'other')).toBe('read') // its other connectors stay as they were
-    expect(has(db, 'old', 'imac')).toBeUndefined() // archived and the Tuca are left out
+    expect(has(db, 'old', 'imac')).toBeUndefined() // archived and the Truca are left out
     expect(has(db, 'tuca', 'imac')).toBeUndefined()
   })
 

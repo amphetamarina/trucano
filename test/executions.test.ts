@@ -68,7 +68,7 @@ describe('the tools of a week', () => {
     expect(tools()).toEqual([{ tool: 'bash', uses: 1, errorRate: 0 }])
   })
 
-  it('leaves out the Tuca, which is the app’s own', () => {
+  it('leaves out the Truca, which is the app’s own', () => {
     db.saveAgent({ ...agent('tuca'), kind: 'tuca' } as Agent)
     reply('tuca-built', 1, 'failed', 1000, { steps: [{ id: '1', label: 'Rodou', tool: 'bash', status: 'error', ms: 10 }] }, 'tuca')
 

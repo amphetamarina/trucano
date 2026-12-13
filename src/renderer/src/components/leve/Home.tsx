@@ -1,4 +1,4 @@
-// Leve's Início: what needs me (one card each, with the buttons that settle it), the Tuca to ask
+// Leve's Início: what needs me (one card each, with the buttons that settle it), the Truca to ask
 // anything, what the team did today, who is doing what now, and the team's numbers.
 // With a team (more than one person), the same page says whose request each thing is, what of mine waits
 // on someone else, who called me in a group, who asked today, and who I answer for.
@@ -21,7 +21,7 @@ import { JoinedCards, LoneTeam, TeamArrival, TeamFirstDay } from './team/Arrival
 import { studyingWords } from './Specialist'
 import { askedToday, coveringFor, doneForMe, forLine, isPaying, keeperOf, otherThan, requestsWords, sinceWords, untilWords, whyMine } from './team/home-data'
 
-// Ask the Tuca from anywhere: a new request of its own, and the page goes to it.
+// Ask the Truca from anywhere: a new request of its own, and the page goes to it.
 export async function askTuca(text: string): Promise<void> {
   const say = text.trim()
   if (!say) return
@@ -30,7 +30,7 @@ export async function askTuca(text: string): Promise<void> {
   navigate({ kind: 'conversation', id: conversationId })
 }
 
-// A new request to the Tuca, nothing asked yet: his empty conversation (the one made before, if it is still
+// A new request to the Truca, nothing asked yet: his empty conversation (the one made before, if it is still
 // empty), open and waiting for the first words. "+ Novo pedido" and "Nova conversa" both start here.
 export function newRequest(): void {
   ensureTuca(undefined, true)
@@ -38,7 +38,7 @@ export function newRequest(): void {
     .catch((e: unknown) => toast(`${L('ui.leve.home.iCouldntStartANewRequest')} ${e instanceof Error ? e.message : ''}`.trim()))
 }
 
-// A new conversation with the Tuca, the field already started: "Quero uma rotina: …".
+// A new conversation with the Truca, the field already started: "Quero uma rotina: …".
 export async function startWithTuca(start: string): Promise<void> {
   const { conversationId } = await ensureTuca(undefined, true)
   setComposerDraft(conversationId, start)
@@ -246,7 +246,7 @@ export function Face({ agentId, size = 40 }: { agentId?: string; size?: number }
 }
 
 function NeedCard({ need, now }: { need: Need; now: number }): ReactNode {
-  const name = useStore((s) => s.agents.find((a) => a.id === need.agentId)?.name ?? 'Tuca')
+  const name = useStore((s) => s.agents.find((a) => a.id === need.agentId)?.name ?? 'Truca')
   const role = useStore((s) => s.agents.find((a) => a.id === need.agentId)?.role ?? '')
   const [busy, setBusy] = useState(false)
   // With a team: whose request it is (when not mine), why it is mine to decide, who called me and where.
@@ -740,7 +740,7 @@ function Newcomer({ agent }: { agent: Agent }): ReactNode {
   )
 }
 
-// The first day: three first requests, each one click from going to the Tuca, and where to connect
+// The first day: three first requests, each one click from going to the Truca, and where to connect
 // the e-mail and the calendar the team will want.
 function FirstDay(): ReactNode {
   const starts = [

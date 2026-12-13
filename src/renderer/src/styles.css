@@ -1028,24 +1028,22 @@ h3 {
     border-radius: 50% 50% 12% 12%;
   }
 }
-/* The Tuca at work: his lower beak goes, as if muttering. Done: the same squint. */
-.avatar--tuca .tuca__jaw {
-  transform-origin: 53px 57px;
+/* The Truca at work: the logo breathes. Done: one small hop. */
+.avatar--tuca.is-busy {
+  animation: breathe 1.8s var(--ease-in-out) infinite;
 }
-.avatar--tuca.is-busy .tuca__jaw {
-  animation: chew 1.2s var(--ease-in-out) infinite;
-}
-@keyframes chew {
+@keyframes breathe {
   50% {
-    transform: rotate(7deg);
+    transform: scale(0.93);
   }
 }
-.avatar--tuca .tuca__eye {
-  transform-origin: 38px 47px;
+.avatar--tuca.is-happy {
+  animation: hop 500ms var(--ease-out);
 }
-.avatar--tuca.is-happy .tuca__eye {
-  --happy-y: 0;
-  animation: happy 500ms var(--ease-out);
+@keyframes hop {
+  40% {
+    transform: translateY(-8%) scale(1.06);
+  }
 }
 .c-sky { --agent: var(--c-sky); }
 .c-indigo { --agent: var(--c-indigo); }
@@ -5681,7 +5679,7 @@ table.csv th {
 .onb__stage[data-dir='back'] {
   --rise-x: -12px;
 }
-/* The end of the introduction: the Tuca cheers, then the channel opens. */
+/* The end of the introduction: the Truca cheers, then the channel opens. */
 .onb-cheer {
   position: absolute;
   inset: 0;
@@ -7352,7 +7350,7 @@ kbd {
   min-width: 0;
 }
 
-/* The Tuca: his proposal card, and his chat in the introduction */
+/* The Truca: his proposal card, and his chat in the introduction */
 .draft-card {
   margin-top: 10px;
   border: 1px solid var(--border);
@@ -7405,7 +7403,7 @@ kbd {
   align-items: center;
   gap: 8px;
 }
-/* a change the Tuca applied by itself: what was done, above its Desfazer */
+/* a change the Truca applied by itself: what was done, above its Desfazer */
 .proposal-receipt {
   display: flex;
   align-items: baseline;
@@ -7416,7 +7414,7 @@ kbd {
 .proposal-undo-error {
   flex-basis: 100%;
 }
-/* a change the Tuca proposes: each field, before → after */
+/* a change the Truca proposes: each field, before → after */
 .proposal-rows {
   display: grid;
   gap: 4px;
@@ -11779,7 +11777,7 @@ button.agent-card__now:hover {
   color: var(--i-ink-2);
 }
 
-/* The art beside each step: a colored panel with the toucan, faces and the Tuca talking. */
+/* The art beside each step: a colored panel with the toucan, faces and the Truca talking. */
 .intro-art {
   position: relative;
   width: min(560px, 42%);
@@ -11932,7 +11930,7 @@ button.agent-card__now:hover {
   box-shadow: 0 0 0 3px var(--i-lilac), 0 0 0 5px var(--agent);
 }
 
-/* The Tuca's side panel and speech. */
+/* The Truca's side panel and speech. */
 .intro-side {
   position: relative;
   width: min(460px, 36%);
@@ -12421,7 +12419,7 @@ button.agent-card__now:hover {
   flex-basis: 100%;
 }
 
-/* 3. The Tuca asks. */
+/* 3. The Truca asks. */
 .intro-status {
   display: flex;
   align-items: center;
@@ -13296,7 +13294,7 @@ button.agent-card__now:hover {
   flex: none;
   margin-top: 2px;
 }
-/* Above the Tuca's chat on the builder screen: "Nova conversa", and its confirmation */
+/* Above the Truca's chat on the builder screen: "Nova conversa", and its confirmation */
 .onb-tuca__bar {
   display: flex;
   align-items: center;
@@ -16337,8 +16335,8 @@ button.agent-card__now:hover {
   }
 }
 
-/* ---------- debloat: Tuca ----------
-   The Tuca's builder screen (Onboarding.tsx, MeetTuca): named steps on top, a compact header, the chat
+/* ---------- debloat: Truca ----------
+   The Truca's builder screen (Onboarding.tsx, MeetTuca): named steps on top, a compact header, the chat
    from the first line (his greeting and four ideas), his model as a chip in the field, and beside it
    the proposal filling in. Full height: the chat scrolls, the field stays at the bottom. */
 .onb__top--steps {
@@ -18018,7 +18016,7 @@ button.agent-card__now:hover {
   font-weight: 600;
 }
 
-/* ---------- the Tuca's screen: the team beside his conversation ---------- */
+/* ---------- the Truca's screen: the team beside his conversation ---------- */
 /* The same card as the proposal: who he passes the requests to. Whoever has a part of the request in
    hand comes first, with how it stands; the rest are at rest, by what they do. */
 .onb-tc__team-mark {
@@ -18327,7 +18325,7 @@ button.agent-card__now:hover {
 }
 
 /* ---------- onboarding: preview, transition, tour offer ---------- */
-/* The Tuca's question: the detailed form as the grid's last tile, across it. */
+/* The Truca's question: the detailed form as the grid's last tile, across it. */
 .intro-tile.intro-tile--scratch {
   grid-column: 1 / -1;
   flex-direction: row;
@@ -18352,7 +18350,7 @@ button.agent-card__now:hover {
   box-shadow: none;
 }
 
-/* "Como você quer ver o Tucano?": the teal side shows the face picked, whole, instead of the Tuca's speech. */
+/* "Como você quer ver o Tucano?": the teal side shows the face picked, whole, instead of the Truca's speech. */
 .intro-side.intro-side--preview {
   width: clamp(440px, 56.5%, 760px); /* 700px of a 1280px window */
   justify-content: center;
@@ -18435,7 +18433,7 @@ button.agent-card__now:hover {
   object-position: left top;
 }
 
-/* The tour, offered under the Tuca in the sidebar (Coach.tsx TourOffer). */
+/* The tour, offered under the Truca in the sidebar (Coach.tsx TourOffer). */
 .tour-offer {
   position: relative;
   display: flex;
@@ -19964,7 +19962,7 @@ button.agent-card__now:hover {
 }
 
 /* ---------- new agent screen and agent page ---------- */
-/* The templates screen: the way to the Tuca under the lead, color and face folded into one line,
+/* The templates screen: the way to the Truca under the lead, color and face folded into one line,
    the two model picks side by side, and Voltar/Continuar held at the bottom of the column. */
 .onb__to-tuca {
   display: inline-flex;
@@ -20148,7 +20146,7 @@ button.agent-card__now:hover {
 .is-folded .channel-row:not(:has(> .nav-item.is-active, > .nav-item.is-attention)) > .channel-row__more {
   display: none;
 }
-/* The Tuca, first among the agents: his role comes on hover, as theirs does. */
+/* The Truca, first among the agents: his role comes on hover, as theirs does. */
 .tuca-row .nav-item__label {
   flex: 0 1 auto;
   min-width: 0;
@@ -20279,7 +20277,7 @@ button.agent-card__now:hover {
 .joined-card__actions { display: flex; gap: 8px; }
 .joined-card__actions .btn { flex: 1; justify-content: center; height: 34px; }
 
-/* Someone just in, in their DM with the Tuca: ways to start, over the field. */
+/* Someone just in, in their DM with the Truca: ways to start, over the field. */
 .guest-start { display: flex; flex-wrap: wrap; gap: 8px; width: 100%; max-width: var(--chat-w); margin: 0 auto; padding: 0 28px 4px; animation: rise var(--dur-enter) var(--ease-out) both; }
 .guest-start__idea { padding: 7px 14px; border: 1px solid var(--border-strong); border-radius: 999px; background: var(--panel); color: var(--text); font: 13px/1.3 var(--font); cursor: pointer; transition: var(--transition-ui); }
 .guest-start__idea:hover { border-color: var(--accent); background: var(--accent-soft); }

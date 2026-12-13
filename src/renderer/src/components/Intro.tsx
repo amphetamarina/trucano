@@ -1,10 +1,10 @@
 // The first run: one guided path that someone who never used an AI app can follow, and that
 // someone who has Claude Code or Codex ready crosses in three clicks. Hello, then the AI (found
 // already set up, or set up here with no terminal: the official CLI and its own sign-in in the
-// browser), then the Tuca asks what to hand off and the first agent is born from the answer. Last,
+// browser), then the Truca asks what to hand off and the first agent is born from the answer. Last,
 // how to see the app: the preview of that face grows into the real app, and in Completo the first
 // message types itself into #geral and goes (IntroHandoff.ts). The tour waits to be asked for
-// (Coach.tsx). Someone invited to a team skips it: the Tuca's welcome waits in their DM with him.
+// (Coach.tsx). Someone invited to a team skips it: the Truca's welcome waits in their DM with him.
 import { L, LANGS, langName } from '../../../shared/lang'
 import { CATALOG, entryOf } from '../../../shared/connector-catalog'
 import { agentModel, aiState, autonomyChosen, isFastModel, backgroundModel, FIRST_AUTONOMY, GOALS, goalForText, needsSignIn, storedAutonomy, type Goal } from '../../../shared/onboarding'
@@ -53,7 +53,7 @@ import { Select } from './Select'
 import { useEngineModels } from './Harness'
 import { Splash } from './Splash'
 import { Composer, composerDraft, MessageList, setComposerDraft, useDictation, VoiceButton } from './Conversation'
-import { draftAgent, UseDraft } from './Tuca'
+import { draftAgent, UseDraft } from './Truca'
 import { Onboarding } from './Onboarding'
 import { growIntoApp, typeFirstMessage } from './IntroHandoff'
 import { CatalogLogo, ConnectorGrid } from './ConnectorStore'
@@ -219,7 +219,7 @@ export function Intro(): ReactNode {
             agent={agent}
             goal={goal}
             onUse={(d) => {
-              // The Tuca's version keeps the answer to how far it goes on its own.
+              // The Truca's version keeps the answer to how far it goes on its own.
               setAgent((a) => ({ ...draftAgent(d), id: a.id, limit: a.limit, autonomy: a.autonomy }))
               if (d.task) setGoal({ ...goal, task: d.task })
               go('agent')
@@ -859,7 +859,7 @@ function TucaHead(): ReactNode {
     <div className="intro-tuca">
       <TucaMark size={52} />
       <span>
-        <b>Tuca</b>
+        <b>Truca</b>
         <span>{L('ui.intro.helpsYouGetStarted')}</span>
       </span>
     </div>
@@ -1316,7 +1316,7 @@ function Advanced({ models, setModels, onBack, onNext }: { models: { router: str
   )
 }
 
-// ---------- 3. the Tuca asks ----------
+// ---------- 3. the Truca asks ----------
 
 const TILE_ICONS: Record<string, { color: string; d: ReactNode }> = {
   week: { color: '#6D3FE0', d: <><rect x="3" y="5" width="18" height="16" rx="3" /><path d="M3 10h18M8 3v4M16 3v4" /></> },
@@ -1526,7 +1526,7 @@ function Born(p: { agent: Agent; goal: Goal; patch: (a: Partial<Agent>) => void;
   )
 }
 
-// "Personalizar": a talk with the Tuca about this agent; his card brings the new version back here.
+// "Personalizar": a talk with the Truca about this agent; his card brings the new version back here.
 function Adjust({ agent, goal, onUse, onBack }: { agent: Agent; goal: Goal; onUse: (d: AgentDraft) => void; onBack: () => void }): ReactNode {
   const tuca = useStore((s) => s.agents.find((a) => a.kind === 'tuca'))
   const [conv, setConv] = useState<string | null>(null)

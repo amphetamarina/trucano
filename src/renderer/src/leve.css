@@ -1984,7 +1984,7 @@ button.lv-set__row {
   font-size: 14px;
 }
 
-/* ---------- someone new: the Tuca's proposal as "O combinado com …" (leve/Draft.tsx) ---------- */
+/* ---------- someone new: the Truca's proposal as "O combinado com …" (leve/Draft.tsx) ---------- */
 .lv-new {
   max-width: 640px;
   margin: 8vh auto 0;
@@ -2119,7 +2119,7 @@ button.lv-set__row {
   color: var(--lv-ink-3);
 }
 
-/* the microphone beside the Tuca's field: the conversation's dictation, in a grey circle */
+/* the microphone beside the Truca's field: the conversation's dictation, in a grey circle */
 .lv-ask__voice {
   display: inline-flex;
   flex: none;
@@ -2574,7 +2574,7 @@ button.lv-grow-row:hover {
   font-weight: 600;
 }
 
-/* ---------- a conversation's messages (prototype "Um pedido ao Tuca"): one 780px column ---------- */
+/* ---------- a conversation's messages (prototype "Um pedido ao Truca"): one 780px column ---------- */
 .lv-chat .messages {
   display: flex;
   flex-direction: column;
@@ -2761,7 +2761,7 @@ button.lv-grow-row:hover {
   padding: 4px 18px 16px;
 }
 
-/* what the Tuca handed on: one row per colleague, how they did it folded at the foot */
+/* what the Truca handed on: one row per colleague, how they did it folded at the foot */
 .lvh {
   display: flex;
   flex-direction: column;
@@ -4489,7 +4489,7 @@ a.lv-btn {
   right: -8px;
 }
 
-/* "Nova conversa", at the right of a conversation with the Tuca */
+/* "Nova conversa", at the right of a conversation with the Truca */
 .lv-chat__new {
   display: inline-flex;
   align-items: center;
@@ -4510,7 +4510,7 @@ a.lv-btn {
   background: var(--lv-fill-2);
 }
 
-/* under "Pedidos ao Tuca": a new one, the last three, and the way to all of them */
+/* under "Pedidos ao Truca": a new one, the last three, and the way to all of them */
 .lv-side__asks {
   display: flex;
   flex-direction: column;

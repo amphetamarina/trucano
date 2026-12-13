@@ -1,4 +1,4 @@
-// Beside the Tuca's conversation, in the full app: the team he passes the requests to. Whoever has a
+// Beside the Truca's conversation, in the full app: the team he passes the requests to. Whoever has a
 // part of the request in hand comes first, with what was asked and how it stands, and its work one
 // click away. Everyone else is at rest, by what they do.
 import type { ReactNode } from 'react'

@@ -534,7 +534,7 @@ export function applyForeignTeam(db: Db, team: ForeignTeam, opts: { defaultLimit
 
   // Group chats become channels of their own: an imported agent never joins one that's already here,
   // where it would read the conversation. And only the agents made by this import go in: one that was
-  // already here (it may only look the same, like a copy of Tuca) is never put in a room with a stranger
+  // already here (it may only look the same, like a copy of Truca) is never put in a room with a stranger
   // by a file. Imported again, the channel has no one new and is skipped.
   const made = new Set(added.agents)
   let channels = 0

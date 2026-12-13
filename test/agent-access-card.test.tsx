@@ -11,7 +11,7 @@ vi.mock('../src/renderer/src/store', async (original) => {
   return { ...real, useStore: <T,>(select: (s: State) => T): T => select(fake) }
 })
 const { getState } = await import('../src/renderer/src/store')
-const { ProposalCard } = await import('../src/renderer/src/components/Tuca')
+const { ProposalCard } = await import('../src/renderer/src/components/Truca')
 
 const dev: Agent = { id: 'a1', name: 'Dev', handle: 'dev', role: '', color: 'sky', instructions: '', modelId: 'sonnet', effort: 'low', limit: 1_000_000, used: 0, grants: {}, memory: 'auto', computer: false, archived: false }
 const proposal: Proposal = { kind: 'agent', agentId: 'a1', changes: { computer: true, computerKind: 'mac' }, reason: 'Rodar os scripts' } as Proposal

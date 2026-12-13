@@ -276,8 +276,8 @@ describe('"<Nome> entrou no time"', () => {
   })
 })
 
-describe('someone just in, in their DM with the Tuca', () => {
-  const tuca = { id: 't', name: 'Tuca', kind: 'tuca' } as Agent
+describe('someone just in, in their DM with the Truca', () => {
+  const tuca = { id: 't', name: 'Truca', kind: 'tuca' } as Agent
   const channel: Conversation = { id: 'c1', kind: 'channel', name: 'engenharia', members: [] }
   const dm: Conversation = { id: 'd1', kind: 'dm', name: 't', members: ['t'], owner: 'bia' }
   const welcome: Message = { id: 'm1', conversationId: 'd1', author: { kind: 'agent', id: 't' }, text: 'Oi, Bia!', at: 1 }

@@ -147,7 +147,7 @@ export function askTask(from: Agent, me: string, done?: string, kind: AskKind = 
       : L('core.delegations.fromNameOfYourTeamWhoPassed2', { name: from.name }),
     sector: L('core.delegations.requestFromAnotherSector', { sector, hasSector: sector != null, name: from.name }),
     other: L('core.delegations.requestFromNameFromOutside', { name: from.name }),
-    // Through the Tuca: the person's own request, which he took and passed on. A head decides who in its team does it.
+    // Through the Truca: the person's own request, which he took and passed on. A head decides who in its team does it.
     front: head
       ? L('core.delegations.requestFromMeWhichCameThrough', { me, name: from.name })
       : L('core.delegations.requestFromMeWhichCameThrough2', { me, name: from.name })
@@ -215,7 +215,7 @@ const quoted = (text: string): string =>
     .join('\n')
 
 // What the asker is told when it gets the turn back: each thing that came back, by its code, and what to do with it.
-// `front`: the asker is the one who takes the person's requests (the Tuca). He does none of the team's work on
+// `front`: the asker is the one who takes the person's requests (the Truca). He does none of the team's work on
 // his own and the person reads what was made in his reply, not in the colleague's conversation.
 export function returnTask(returned: Returned[], open: { d: Delegation; to: string; channel: string; parked?: boolean }[], me: string, front = false): string {
   const line = (r: Returned): string => {
@@ -319,7 +319,7 @@ export function teamSection(opts: { agent: Agent; agents: Agent[]; conversations
   return `${[mine, beside, side, up, sectors, below, rest].filter(Boolean).join('\n\n')}${going}${again}`
 }
 
-// The Tuca's view of the team: he is in no tree, and the person's requests come to him first. Whom each
+// The Truca's view of the team: he is in no tree, and the person's requests come to him first. Whom each
 // goes to: the entry point when the person chose one, a sector's head for what is the sector's, and
 // anyone else by what they do. With no one yet, he says so and builds the first.
 function frontSection(opts: { agent: Agent; agents: Agent[]; conversations: Conversation[]; connectors: Connector[]; open: Delegation[]; ended?: Delegation[]; me: string }): string {

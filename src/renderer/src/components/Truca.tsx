@@ -1,4 +1,4 @@
-// The Tuca's proposals: a card under his message with Criar, Editar antes and
+// The Truca's proposals: a card under his message with Criar, Editar antes and
 // Descartar. In the introduction the same card says "Usar esse" and fills the
 // first agent instead (the introduction then sets its powers and first task).
 // What he changes inside the app is applied by itself when his reply ends
@@ -96,7 +96,7 @@ function FullProposal({ message }: { message: Message }): ReactNode {
   const use = useContext(UseDraft)
   const connectors = useStore((s) => s.connectors)
   const created = useStore((s) => (d.agentId ? s.agents.find((a) => a.id === d.agentId) : undefined))
-  const by = useStore((s) => (message.author.kind === 'agent' && s.agents.find((a) => a.id === (message.author as { id: string }).id)?.name) || 'Tuca')
+  const by = useStore((s) => (message.author.kind === 'agent' && s.agents.find((a) => a.id === (message.author as { id: string }).id)?.name) || 'Truca')
   // A newer proposal in the same conversation replaces this one.
   const replaced = useStore((s) => messagesIn(s, message.conversationId).some((m) => m.at > message.at && !!m.run?.agentDraft))
   const admin = useStore(amAdmin)
@@ -218,7 +218,7 @@ function FullProposal({ message }: { message: Message }): ReactNode {
   )
 }
 
-// A change the Tuca proposes to what exists (an agent), or a new routine or channel: what it would
+// A change the Truca proposes to what exists (an agent), or a new routine or channel: what it would
 // be, with Aplicar and Descartar. Nothing changes until the person applies it.
 // `index`: which of the reply's cards; `proposal`: the card itself, when it comes from elsewhere (the inbox).
 export function ProposalCard({ message, index = 0, proposal }: { message: Message; index?: number; proposal?: Proposal }): ReactNode {
@@ -256,7 +256,7 @@ function ProposalCardFull({ message, index, proposal: p }: { message: Message; i
   const accessOnly = p.kind === 'agent' && !p.skills?.length && onlyAccessChanges(p.changes)
   const missing = (p.needs ?? []).filter((n) => source(n) === 'missing')
   const fromReply = (p.needs ?? []).filter((n) => source(n) === 'reply')
-  const by = (message.author.kind === 'agent' && agentOf(message.author.id)?.name) || 'Tuca'
+  const by = (message.author.kind === 'agent' && agentOf(message.author.id)?.name) || 'Truca'
   const grantList = (g: Record<string, string>): string =>
     Object.entries(g).map(([id, level]) => `${connectors.find((c) => c.id === id)?.name ?? L('ui.tuca.connector')} (${level === 'read_write' ? L('ui.tuca.readAndWrite') : L('ui.tuca.read')})`).join(', ') || L('ui.tuca.none')
   // "mac" is right on the machine the app runs on: this Mac, this computer, or the server (Tucano Pro), as the agent page names it.

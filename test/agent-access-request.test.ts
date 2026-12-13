@@ -1,6 +1,6 @@
 // An agent asks for the access it lacks (a computer for a shell, a browser, folders) on a
 // propose_agent_change card, and the person approves it right there in the chat. These always wait for a click:
-// they never go in by themselves, not even with the Tuca's "apply right away".
+// they never go in by themselves, not even with the Truca's "apply right away".
 import { mkdirSync, mkdtempSync, realpathSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'

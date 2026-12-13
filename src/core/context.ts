@@ -1,6 +1,6 @@
 // Builds what a turn sends to the engine: a system prompt (stable per agent),
 // the live context (what changes on its own: memories, the wiki, skills,
-// routines, connectors down, the Tuca's view of the team) and a prompt with
+// routines, connectors down, the Truca's view of the team) and a prompt with
 // the conversation transcript. Everything the agent knows comes from here; a
 // kept session (sessions.ts) gets it once, then only the blocks of what's new,
 // and the live context again only when it changed.
@@ -42,9 +42,9 @@ export type PromptOpts = {
   apps?: AgentApp[] // the person's own apps it may use
   routines?: Routine[] // its own, when it can schedule
   skills?: Skill[] // the active ones it follows, when it has skill tools
-  builder?: string // the Tuca's view of the workspace: models, connectors, the team (live)
+  builder?: string // the Truca's view of the workspace: models, connectors, the team (live)
   team?: string // the agents that answer to this one and what it has asked of them (src/core/delegations.ts, live)
-  builderGuide?: string // how to propose agents, teams, routines and channels, and the Tuca's guide (stable)
+  builderGuide?: string // how to propose agents, teams, routines and channels, and the Truca's guide (stable)
   wiki?: { pages: number; kinds: string[] } // the wiki it may read
   docs?: { path: string; rule: string }[] // the Documentos folders it reaches (docs-tools.ts)
   docsRoutine?: boolean // this run is a routine's: the Documentos section adds the living-document advice

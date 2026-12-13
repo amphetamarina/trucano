@@ -39,7 +39,7 @@ describe("Codex's own catalog", () => {
     expect(modelInfo('codex:gpt-6-astra')).toMatchObject({ id: 'gpt-6-astra', engine: 'codex', label: 'GPT-6-Astra' })
   })
 
-  it("gives Tuca the catalog's models instead of the app's Codex list", () => {
+  it("gives Truca the catalog's models instead of the app's Codex list", () => {
     const off = { installed: false, loggedIn: false }
     const s = { engines: { claude: off, codex: { installed: true, loggedIn: true, route: 'plan' }, opencode: off, pi: off, antigravity: off, cursor: off, copilot: off } } as unknown as Pick<Settings, 'engines'>
     expect(availableModels(s, { codex: ['gpt-6-astra', 'gpt-5.6-luna'] })).toEqual([
@@ -51,7 +51,7 @@ describe("Codex's own catalog", () => {
   })
 })
 
-describe("Tuca's list of models", () => {
+describe("Truca's list of models", () => {
   it('includes the Gemini models when the Gemini CLI is signed in', () => {
     const off = { installed: false, loggedIn: false }
     const s = { engines: { claude: off, codex: off, opencode: off, pi: off, antigravity: { installed: true, loggedIn: true, route: 'providers' } } } as unknown as Pick<Settings, 'engines'>

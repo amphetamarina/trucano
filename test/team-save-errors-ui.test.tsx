@@ -21,7 +21,7 @@ vi.mock('../src/renderer/src/store', async (original) => {
     ...real,
     useStore: <T,>(select: (s: State) => T): T => select(fake),
     saveAgent: vi.fn(() => Promise.reject(new Error(REFUSED))),
-    ensureTuca: vi.fn(() => new Promise(() => {})), // the Tuca's session: not needed here
+    ensureTuca: vi.fn(() => new Promise(() => {})), // the Truca's session: not needed here
     navigate: vi.fn()
   }
 })

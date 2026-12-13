@@ -1,7 +1,7 @@
 // What a person sees of the team (PersonAccess). One rule, the same on the server, which enforces it,
 // and on the page, which shows it: the owner, admins and anyone on 'all' see everything; someone on
 // 'picked' sees the agents and channels marked, every agent of a marked sector (its head and everyone
-// below it, as the org chart has it now), and Tuca, who helps everyone. Their own DMs are theirs as always.
+// below it, as the org chart has it now), and Truca, who helps everyone. Their own DMs are theirs as always.
 import { headsOf, reportsOf } from './org'
 import { L } from './lang'
 import { delegating, type Agent, type Conversation, type Person, type PersonAccess } from './types'

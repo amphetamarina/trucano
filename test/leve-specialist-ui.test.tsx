@@ -150,9 +150,9 @@ describe('someone new in Leve, from what they will do', () => {
     expect(calls('openDm')).toEqual([{ agentId: (calls('saveAgent')[0]!['agent'] as Agent).id }])
   })
 
-  it('keeps the conversation with the Tuca a click away', async () => {
+  it('keeps the conversation with the Truca a click away', async () => {
     await draw(<LeveNewColleague />)
-    await click(button('Prefiro contar pro Tuca'))
+    await click(button('Prefiro contar pro Truca'))
     expect(navigate).toHaveBeenCalledWith({ kind: 'tuca', making: true })
   })
 })

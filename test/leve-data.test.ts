@@ -79,7 +79,7 @@ describe('an ok that has no way back', () => {
 })
 
 describe('what was done', () => {
-  it('counts the team’s finished replies, not the Tuca’s, nor routine replies with no news', () => {
+  it('counts the team’s finished replies, not the Truca’s, nor routine replies with no news', () => {
     const messages = {
       c1: [reply('d1', 'leo', 'done', NOW - HOUR, '**Separei** 41 e-mails.\nDetalhes…'), reply('t1', 'tuca', 'done', NOW - HOUR), reply('n1', 'bia', 'done', NOW - HOUR, 'Nada novo', { noNews: true }), reply('w1', 'bia', 'working', NOW)]
     }
@@ -95,7 +95,7 @@ describe('what was done', () => {
     expect(doneOf(messages, [{ id: 'leo' }, { id: 'bia' }], NOW - 24 * HOUR).map((d) => d.id).sort()).toEqual(['a', 'did'])
   })
 
-  it('counts what the Tuca did himself, never what he passed on or relayed', () => {
+  it('counts what the Truca did himself, never what he passed on or relayed', () => {
     const card = { title: 'Passaporte do Theo', rows: [{ label: 'Taxa', value: 'R$ 257,25' }] }
     const messages = {
       c1: [

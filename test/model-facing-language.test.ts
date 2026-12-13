@@ -60,13 +60,13 @@ describe('an English workspace, and what a model reads in it', () => {
     for (const [, canonical] of Object.entries(SCREEN_ALIASES)) expect(slugs).toContain(canonical)
     expect(Object.keys(SCREEN_ALIASES).filter((a) => slugs.includes(a))).toEqual([])
 
-    // Every line of the Tuca's prompt that isn't the guide index (those carry a Portuguese file slug),
+    // Every line of the Truca's prompt that isn't the guide index (those carry a Portuguese file slug),
     // and the whole screens block, is English.
     const lines = helperSection().split('\n').filter((l) => !/^- [a-z-]+: /.test(l))
-    leak("the Tuca's prompt", lines.join('\n'))
+    leak("the Truca's prompt", lines.join('\n'))
   })
 
-  it("gives the Tuca's guide index in English, and keeps every page's English heading in step", () => {
+  it("gives the Truca's guide index in English, and keeps every page's English heading in step", () => {
     setLang('en')
     expect(Object.keys(GUIDE_EN).sort()).toEqual(GUIDE.map((p) => p.slug).sort()) // no page without a translation, none extra
     for (const p of GUIDE) {
@@ -100,9 +100,9 @@ describe('an English workspace, and what a model reads in it', () => {
     expect(JSON.stringify(WORKSPACE_STATE.inputSchema)).toContain('"harnesses"')
   })
 
-  it("writes the Tuca's own instructions in the language the workspace is in", () => {
+  it("writes the Truca's own instructions in the language the workspace is in", () => {
     setLang('en')
-    leak("the Tuca's instructions", tucaInstructions())
+    leak("the Truca's instructions", tucaInstructions())
     expect(tucaInstructions()).toMatch(/Tucano/)
   })
 

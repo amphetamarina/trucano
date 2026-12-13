@@ -497,8 +497,8 @@ describe('saved rules', () => {
   })
 })
 
-describe('the Tuca, who reads every service without asking', () => {
-  const tuca = (): Agent => ({ ...agent(), id: 'tuca', name: 'Tuca', handle: 'tuca', kind: 'tuca', grants: {} })
+describe('the Truca, who reads every service without asking', () => {
+  const tuca = (): Agent => ({ ...agent(), id: 'tuca', name: 'Truca', handle: 'tuca', kind: 'tuca', grants: {} })
   const readsThenRuns = (command: string) => {
     let step = 0
     return (_turn: Turn, tools: string[]): Plan => {

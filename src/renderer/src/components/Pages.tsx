@@ -120,7 +120,7 @@ import { directReports, possibleBosses } from '../../../shared/org'
 import { ruleTool } from '../../../shared/classify'
 import { perCallTool } from '../../../shared/composio'
 import { accountLabel, ApprovalCard, QuestionCard, questionDrafts, toolWords } from './Conversation'
-import { ProposalCard } from './Tuca'
+import { ProposalCard } from './Truca'
 import { confirmDeleteAgent, confirmDialog, ContextMenu, type MenuItem, type MenuState } from './Dialogs'
 import { Modal } from './Modal'
 import { AgentAvatar, AVATARS, Icon, type IconName, NumberInput, SleepingToucan, time, tokens, UsageBar } from './ui'
@@ -605,7 +605,7 @@ export function AgentPage({ id, draft: proposed, fromMessage }: { id?: string; d
     }
     // Made: the study starts, and its page shows it going.
     if (spec?.area.trim()) await specialize(draft.id, spec).catch((e: unknown) => toast(`${L('ui.specialty.couldntStart')} ${e instanceof Error ? e.message : ''}`.trim()))
-    if (fromMessage) settleDraft(fromMessage, draft.id) // the Tuca's card shows it was created
+    if (fromMessage) settleDraft(fromMessage, draft.id) // the Truca's card shows it was created
     navigate({ kind: 'agent', id: draft.id })
   }
 
@@ -2868,7 +2868,7 @@ function AgentSkills({ agentId, name }: { agentId: string; name: string }): Reac
   const [error, setError] = useState('')
   const toggle = (k: Skill, on: boolean): void => {
     setError('')
-    // The same list the Tuca's card computes (shared/types.ts), so the two never drift.
+    // The same list the Truca's card computes (shared/types.ts), so the two never drift.
     // A refused save leaves the box as it was, so the reason has to show, or the click looks lost.
     saveSkill({ id: k.id, name: k.name, description: k.description, body: k.body, agents: skillAgentsFor(k, agentId, on, everyone), source: k.source }).catch((e: unknown) =>
       setError(e instanceof Error ? e.message.replace(/^Error invoking.*?: /, '').replace(/^Error: /, '') : String(e))
@@ -4348,7 +4348,7 @@ export function SettingsPage(): ReactNode {
 
         {on('agentes') && admin && (
           <SectionAnchor id="agents-tuca" sections={structure}>
-            <Card title="Tuca" section="agents-tuca" lead={L('ui.pages.whatTucaChangesInsideThe')}>
+            <Card title="Truca" section="agents-tuca" lead={L('ui.pages.whatTucaChangesInsideThe')}>
               <div className="key-row">
                 <Icon name="spark" />
                 <div className="grow">

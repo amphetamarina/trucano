@@ -1,10 +1,10 @@
-// When no one on the team does what the person asked, the Tuca doesn't say it can't be done, and doesn't
+// When no one on the team does what the person asked, the Truca doesn't say it can't be done, and doesn't
 // make a colleague nobody asked for: he does it himself. He is born with the web and a computer of his own
 // (an isolated container), and reads every service an admin connected (tucaReach): for that he only says
 // what he will do (do_it_myself), which goes straight through and is counted. Writing to a service is
 // what he asks leave for, saying what he will use. The question is a card like any other (src/shared/questions.ts) with three answers: this
 // once, from now on for that kind of thing, or a colleague instead. What the person allowed is kept as
-// theirs (a leave), never on him: each person's Tuca has only what that person let him, and for a reply
+// theirs (a leave), never on him: each person's Truca has only what that person let him, and for a reply
 // he works with it as if it were his own (withLeaves). A kind of thing he keeps doing himself is worth a
 // colleague: at the third time he is told to suggest one.
 // A colleague who did not finish their part is the one case of team work he may ask leave for (`instead`):
@@ -193,12 +193,12 @@ export const shouldSuggest = (leaves: TucaLeave[], kind: string): boolean => tim
 export const suggestNote = (kind: string, times: number, me: string): string =>
   L('core.tucaLeave.thisIsTheTimesThTimeMeAsks', { times, me, kind, times2: !(times === 1) ? (times === 2) : undefined, times3: !(times === 1) && !(times === 2) ? (times === 3) : undefined })
 
-// What the Tuca has without asking: reading every connector, while the person he works for is an admin
+// What the Truca has without asking: reading every connector, while the person he works for is an admin
 // (who gives connectors at all). The web and his own computer are on him from birth. Only for the reply.
 export function tucaReach(agent: Agent, connectors: Pick<Connector, 'id' | 'url'>[], admin: boolean): Agent {
   if (agent.kind !== 'tuca' || !admin) return agent
   const grants: Record<string, GrantLevel> = { ...agent.grants }
-  // Not a computer someone lent to this server: its person picks which agents reach it, and never the Tuca.
+  // Not a computer someone lent to this server: its person picks which agents reach it, and never the Truca.
   for (const c of connectors) if (!nodeOf(c.url)) grants[c.id] ??= 'read'
   return { ...agent, grants }
 }
@@ -213,7 +213,7 @@ export function freeLeave(ask: LeaveAsk, person: string, at = Date.now()): TucaL
   return { id: randomUUID(), person, kind: ask.kind, what: ask.what, ...(ask.web ? { web: true as const } : {}), ...(ask.grants ? { grants: ask.grants } : {}), free: true, uses: 1, at }
 }
 
-// The Tuca as he works for this person in this reply: with the web and the connectors their leaves give.
+// The Truca as he works for this person in this reply: with the web and the connectors their leaves give.
 // Only for the reply: nothing of it is saved on him.
 export function withLeaves(agent: Agent, leaves: TucaLeave[]): Agent {
   if (!leaves.length) return agent

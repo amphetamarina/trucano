@@ -1,6 +1,6 @@
-// A conversation's parts as Leve draws them (the prototype's "Um pedido ao Tuca" and "Pedido
+// A conversation's parts as Leve draws them (the prototype's "Um pedido ao Truca" and "Pedido
 // demorado"): someone at work is a card of what they did and what they're doing now; the work the
-// Tuca handed on is one card of who does what, with how they did it folded at its foot; what got
+// Truca handed on is one card of who does what, with how they did it folded at its foot; what got
 // arranged on the way is a list with Desfazer; an approval waiting is a card with its two buttons.
 // No step counts, times, models or tokens on the reply itself.
 // With more people here, whose account each thing ran on shows where it matters: a step on the person's own
@@ -96,7 +96,7 @@ export function LeveWork({ message, agent, own = false }: { message: Message; ag
 }
 const agentColor = (agent: Agent | undefined): string | undefined => (agent ? (agent.customColor ?? `var(--c-${agent.color})`) : undefined)
 
-// The Tuca thinking before he answers or hands it on: one quiet line, not a card.
+// The Truca thinking before he answers or hands it on: one quiet line, not a card.
 export function LeveThinking(): ReactNode {
   return (
     <p className="lvm__thinking">
@@ -106,7 +106,7 @@ export function LeveThinking(): ReactNode {
   )
 }
 
-// What the Tuca handed on: one row per colleague and how it stands; while one works, their card.
+// What the Truca handed on: one row per colleague and how it stands; while one works, their card.
 export function LeveHanded({ refs }: { refs: DelegationRef[] }): ReactNode {
   const open = refs.filter((at) => !at.private)
   return (
@@ -247,7 +247,7 @@ function HandedRows({ refs }: { refs: DelegationRef[] }): ReactNode {
   )
 }
 
-// What got arranged on the way (a routine scheduled, something noted, a change the Tuca applied):
+// What got arranged on the way (a routine scheduled, something noted, a change the Truca applied):
 // a line each, with Desfazer while it can still be undone.
 export function LeveArranged({ message }: { message: Message }): ReactNode {
   const run = message.run!

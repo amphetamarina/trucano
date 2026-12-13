@@ -332,13 +332,13 @@ export interface RunnerDeps {
   onBusy?: (busy: boolean) => void // some reply is running (the Mac shouldn't sleep) or none is
   onQuota?: (q: Quota, accountId?: string) => void // the subscription's windows, as the CLI reports them; accountId: the added login it ran on, unset: the usual one
   skills?: Pick<Skills, 'forAgent' | 'read' | 'propose'> // without it, agents have no skills
-  models?: () => { id: string; label: string }[] // what the Tuca may propose; without it, the plans' listed models
-  applyNow?: (messageId: string, personId: string) => void // a Tuca reply ended: what it proposed inside the app is applied for that person (Settings.tucaApplyNow); without it, everything stays a card
+  models?: () => { id: string; label: string }[] // what the Truca may propose; without it, the plans' listed models
+  applyNow?: (messageId: string, personId: string) => void // a Truca reply ended: what it proposed inside the app is applied for that person (Settings.tucaApplyNow); without it, everything stays a card
   wiki?: Pick<Wiki, 'indexText' | 'search' | 'page' | 'count' | 'kinds' | 'view' | 'heldTitles' | 'outOfReach'> // without it, agents have no wiki
   docs?: Docs // Documentos, for the agents' document tools; without it, agents have none
   wikiCurator?: { afterReply(conversationId: string): void } // reads the conversation after a reply, to keep what lasts
   timers?: { wait(ms: number, signal?: AbortSignal): Promise<void>; now(): number } // how the app waits on a pending result; tests pass a fake clock
-  feedbackOn?: () => boolean // feedback to the people who make Tucano can be sent from here (core/feedback.ts); without it, the Tuca can't write one
+  feedbackOn?: () => boolean // feedback to the people who make Tucano can be sent from here (core/feedback.ts); without it, the Truca can't write one
 }
 
 // What the runner needs from the connector manager.
@@ -781,7 +781,7 @@ export class Runner {
     // Answered for the person it was asked (by an admin, whoever covers for them, the requester past
     // the deadline): the agent is told so in so many words.
     let onBehalf: { agent: string; task: string } | undefined
-    // The Tuca's card asking leave to do something himself (src/core/tuca-leave.ts): what was picked is kept
+    // The Truca's card asking leave to do something himself (src/core/tuca-leave.ts): what was picked is kept
     // as the person's before he gets the turn, so his next reply already has what it lets him use.
     // Nothing here waits (no await): the question is marked answered right below, in the same breath, so a
     // card sent twice is answered once. What he is told about it is put into words after that.
@@ -834,7 +834,7 @@ export class Runner {
 
     // What the files say, before anyone answers (after the question is taken: nothing else waits here).
     if (reading.length) await Promise.all(reading)
-    // What the Tuca is told of the leave just answered, by the name he calls that person.
+    // What the Truca is told of the leave just answered, by the name he calls that person.
     const allowed = granted
       ? { agent: granted.agent, task: leaveTask(granted.ask, granted.choice, { me: granted.person === db.ownerId() ? (await this.deps.settings()).workspaceName : (db.person(granted.person)?.name ?? writer.name), connectors: this.deps.connectors?.list() ?? [], ...(granted.suggest ? { suggest: granted.suggest } : {}) }) }
       : undefined
@@ -1915,7 +1915,7 @@ export class Runner {
     // Whom this reply is for: the person every "ask", "tell" and "approve" in its prompt and tools
     // means. The owner reads by the workspace's name, so one person's prompts stay as they were.
     const requester = opts.for ?? requesterOf(db, conv, windowAll, msg.threadId)
-    // What this person let the Tuca do himself (src/core/tuca-leave.ts): for this reply he works with it as
+    // What this person let the Truca do himself (src/core/tuca-leave.ts): for this reply he works with it as
     // if it were his own. Nothing of it is saved on him: a leave is the person's, and holds only for them.
     // A connector holds only while its person may give one (an admin); and at each call they are read again,
     // so a leave taken back in the middle of a reply stops there.
@@ -1930,7 +1930,7 @@ export class Runner {
       const stored = db.agent(agent.id)
       return (stored && isTuca ? withLeaves(reach(stored), leavesNow()) : stored)?.grants[connectorId]
     }
-    // The requests of its own still open. The Tuca is one for everyone: each person's are theirs alone (to
+    // The requests of its own still open. The Truca is one for everyone: each person's are theirs alone (to
     // see, to cancel, to answer, and to count against the most he may have open).
     const myOpen = (): Delegation[] => db.openDelegations().filter((d) => d.from === agent.id && (!isTuca || d.requestedBy === requester.id))
     const peers = agentsFor(db, requester, members).filter((a) => a.id !== agent.id) // a restricted person's reply lists only the peers they see
@@ -2015,7 +2015,7 @@ export class Runner {
     const visible = (conversationId: string | undefined): boolean => sees.canSeeFrom(requester, conversationId)
     const myConversations = (): Conversation[] => db.conversations().filter((c) => c.members.includes(agent.id) && sees.canSeeConversation(requester, c))
     // Any agent may propose agents, teams, routines and channels (a card the person applies); only the
-    // Tuca helps with Tucano itself, with the guide and a look at the workspace.
+    // Truca helps with Tucano itself, with the guide and a look at the workspace.
     const proposes = !!this.deps.gateway
     const helps = proposes && agent.kind === 'tuca'
     // He asks leave only where a person reads the card: not on handed work, nor on a routine's run.
@@ -2035,7 +2035,7 @@ export class Runner {
     const followed = new Set<string>() // requests it went on with in this reply: one follow-up each, the rest is noise
     let handedOn = 0 // requests handed on in this reply that weren't asked before on the job: the work moving on
     let answeredUp = false // answered a question its team left on a request: nothing in that for the person
-    // The Tuca's computer is one for the whole Tucano: with several people, what one person's work leaves in it
+    // The Truca's computer is one for the whole Tucano: with several people, what one person's work leaves in it
     // another's would read. Until each has one of their own, he works without it there.
     const sharedTuca = agent.kind === 'tuca' && db.people().length > 1
     let computers = this.deps.gateway && agent.computer && !sharedTuca ? this.deps.computers : undefined
@@ -2043,7 +2043,7 @@ export class Runner {
     // why, so it says so in a sentence instead of spending a call on each tool to find out.
     let computerOff = computers ? await computers.unavailable?.(agent) : undefined
     if (computerOff) computers = undefined
-    // The Tuca's own computer is extra: without Docker he works without it, and doesn't bring it up.
+    // The Truca's own computer is extra: without Docker he works without it, and doesn't bring it up.
     if (agent.kind === 'tuca') computerOff = undefined
     let computerDown: string | undefined // found off in the middle of the turn: what the person has to do
     const browser = this.deps.gateway && agent.browser ? this.deps.browser : undefined
@@ -2199,7 +2199,7 @@ export class Runner {
     const github = githubAccess(this.deps.connectors?.list() ?? [], agent, exposed, policy)
     // request_access: the connectors this agent could get more of; I decide, like any approval.
     const lacking = (this.deps.connectors?.list() ?? []).filter((c) => agent.grants[c.id] !== 'read_write' && !notYours(c))
-    // Not the Tuca: what he uses himself he asks leave for (do_it_myself), and it is the person's to take back.
+    // Not the Truca: what he uses himself he asks leave for (do_it_myself), and it is the person's to take back.
     const accessTool: ToolDef | undefined =
       this.deps.gateway && lacking.length && !helps
         ? {
@@ -2257,7 +2257,7 @@ export class Runner {
     // continue_in_dm: what was asked where other people read needs the own account of whoever asked. The agent
     // carries on in its DM with them, as a request it hands itself, and only a fixed line comes back (settlePrivate).
     // Only for someone named (a routine of the team's is no one's) who sees this agent; never from work that is
-    // already such a hand-off, so it can't go round; and not the Tuca, who talks only in each person's own conversations.
+    // already such a hand-off, so it can't go round; and not the Truca, who talks only in each person's own conversations.
     // The browser too: with several people, here it is the team's profile, and a site where whoever asked signs in
     // with their own account is open only in their own profile, which is used in their DM.
     const ownBrowser = !!browser && db.teamMode() && !profileOf
@@ -2433,7 +2433,7 @@ ${note}`,
       for (const c of chats) chatsRead.add(c)
       msg.run = { ...msg.run!, outside: true, outsideChats: outsideElse ? undefined : [...chatsRead] }
     }
-    // The Tuca reads every service without asking: once he has read someone's (an email, a file) in this reply,
+    // The Truca reads every service without asking: once he has read someone's (an email, a file) in this reply,
     // a command on his computer waits for an ok, so nothing read there leaves through it (a curl, a script).
     // A session keeps what an earlier reply of his here read, so that counts too.
     let readPrivate = agent.kind === 'tuca' && history.some((m) => m.author.kind === 'agent' && m.author.id === agent.id && !!m.run?.readService)
@@ -3096,7 +3096,7 @@ ${note}`,
           if (name === 'bash' || name === 'start_service') {
             const command = typeof args['command'] === 'string' ? args['command'] : ''
             const kinds = shellActions(command)
-            // Only a command that does something that matters is judged; any other runs, as always. The Tuca's, after
+            // Only a command that does something that matters is judged; any other runs, as always. The Truca's, after
             // he read someone's service in this reply, waits for an ok whatever it does.
             const tucaHeld = agent.kind === 'tuca' && readPrivate && name === 'bash'
             const rules: Verdict = kinds.length ? verdict({ cls: shellClass(kinds), kinds, p: await policyNow(), outside }) : tucaHeld ? { run: false, why: 'guard', kinds: [] } : { run: true, why: 'class', kinds: [] }
@@ -3814,7 +3814,7 @@ ${note}`,
       connectors: exposed.size > 0,
       github,
       people,
-      // The Tuca is told of the team even with no one on it yet: that is when he builds the first colleague.
+      // The Truca is told of the team even with no one on it yet: that is when he builds the first colleague.
       team: team.length || isTuca ? teamSection({ agent, agents: agentsFor(db, requester, db.agents(), agent.id), conversations: db.conversations().filter((c) => sees.canSeeConversation(requester, c)), connectors: this.deps.connectors?.list() ?? [], open: (isTuca ? myOpen() : db.openDelegations()).filter((d) => !d.private), ended: db.delegationsFrom(agent.id, conv.id, this.originThread(msg)).filter((d) => !d.private), me: settings.workspaceName }) : undefined,
       builder: proposes
         ? [builderSection(settings, { models: this.deps.models?.() ?? availableModels(settings), connectors: this.deps.connectors?.list() ?? [], team: agentsFor(db, requester, db.agents()).filter((a) => !a.archived && a.kind !== 'tuca'), own: agent.modelId }), leaveAsks && leaveSection(leaves, { me: settings.workspaceName, conversationId: conv.id, connectors: this.deps.connectors?.list() ?? [] })].filter(Boolean).join('\n\n')
@@ -4089,7 +4089,7 @@ ${note}`,
         return closed
       })
       for (const old of replaced) emit({ type: 'message', message: old })
-      // What the Tuca proposed inside the app goes in now, for the person he worked for (applyNow checks
+      // What the Truca proposed inside the app goes in now, for the person he worked for (applyNow checks
       // what they may do); what grants access stays a card.
       // Something going wrong there leaves the cards as cards: never the reply.
       if (helps && (msg.run?.agentDraft || proposalsOf(msg.run).length)) {
@@ -4422,7 +4422,7 @@ ${note}`,
     } else if (decision === 'approved') {
       const tool = db.tools(ap.connectorId).find((t) => t.name === ap.tool)
       const connector = this.deps.connectors?.list().find((c) => c.id === ap.connectorId)
-      // The Tuca's grant is what he works with for that person: reading every connector, and what their leaves give.
+      // The Truca's grant is what he works with for that person: reading every connector, and what their leaves give.
       const asker = (ap.requestedBy && db.person(ap.requestedBy)) || db.owner()
       const grant = (agent?.kind === 'tuca' ? withLeaves(tucaReach(agent, this.deps.connectors?.list() ?? [], isAdmin(asker)), forRole(leavesFor(db.tucaLeaves(asker.id), ap.conversationId), isAdmin(asker))) : agent)?.grants[ap.connectorId]
       // The account it asked to run on is still the kind the connector has (it may have changed hands meanwhile).
@@ -5067,7 +5067,7 @@ ${note}`,
 
   // Where what a reply hands on comes back: its own thread; out of one, the thread of the person's message
   // it answers, so the answer lands under what the person asked and not as one more line of the conversation.
-  // In a conversation with the Tuca there is no thread to open: each conversation is one request already,
+  // In a conversation with the Truca there is no thread to open: each conversation is one request already,
   // and an answer kept in a thread would be out of his sight the next time the person writes there.
   private originThread(reply: Pick<Message, 'threadId' | 'conversationId' | 'run'>): string | undefined {
     if (reply.threadId) return reply.threadId

@@ -417,7 +417,7 @@ export class People {
         return { type: 'inbox', inbox: this.inbox(person) }
       case 'delegations':
         return { type: 'delegations', delegations: this.delegations(person) }
-      // What each one let the Tuca do himself: their own.
+      // What each one let the Truca do himself: their own.
       case 'leaves':
         return { type: 'leaves', leaves: this.db.tucaLeaves(person.id) }
       // The invites are the admins' to list: a signal only, for them.
@@ -792,7 +792,7 @@ export class People {
 
   // What an invite's page shows before anyone comes in: nothing for a code that doesn't let anyone in now
   // (a made-up one learns nothing). For one that does: the team, who invited and whom for, the people
-  // already here, and the agents the invite lets them see (the Tuca first), a few of each.
+  // already here, and the agents the invite lets them see (the Truca first), a few of each.
   inviteInfo(code: unknown, settings: Pick<Settings, 'workspaceLabel' | 'workspacePicture'>, now = Date.now()): InviteInfo {
     if (!this.inviteOpen(code, now)) return {}
     const invite = this.db.invite(hashSecret(code as string))!
@@ -863,7 +863,7 @@ export class People {
       const routines = back ? this.db.restorePerson(id, { name: clean, role: invite.role, about }) : undefined
       if (!back) this.db.addPerson({ id, name: clean, role: invite.role, about, ...(invite.access ? { access: invite.access } : {}) })
       else this.db.setPersonAccess(id, invite.access ?? EVERYTHING) // back: what this invite says, not what they had
-      // Someone new starts on the Tuca's welcome (who invited them and for what, where to begin), once; the tour
+      // Someone new starts on the Truca's welcome (who invited them and for what, where to begin), once; the tour
       // picks up after the first request. They see the Tucano as whoever invited them does (Leve or Completo),
       // in the language they read the invite in; both can change in their settings.
       const view = this.db.viewModeOf(invite.createdBy)

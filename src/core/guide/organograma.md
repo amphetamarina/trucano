@@ -11,7 +11,7 @@ Em **Time**, na barra lateral, cada agente é um cartão num quadro: arraste o f
 - **Pedir**: a caixa de baixo fala com o agente clicado, ou com quem está no topo.
 
 Clicar num agente mostra canais, time e pedidos; **Agora** lista os abertos.
-- Um agente responde a um só; não vale quem está abaixo dele, nem o Tuca. Arquivado um agente, o time dele responde a quem está acima.
+- Um agente responde a um só; não vale quem está abaixo dele, nem o Truca. Arquivado um agente, o time dele responde a quem está acima.
 - O desenho diz a quem pensar primeiro, mas não cerca ninguém: uma pergunta ou uma parte pequena vai direto a quem sabe; trabalho grande de outro setor, de preferência ao chefe dele.
 
 ## O que acontece num pedido

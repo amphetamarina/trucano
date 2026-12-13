@@ -198,7 +198,7 @@ export function TeamArrival(): ReactNode {
   )
 }
 
-// The first day of whoever just came in: three ways to start in the team, each one click from the Tuca (or,
+// The first day of whoever just came in: three ways to start in the team, each one click from the Truca (or,
 // the e-mail and the calendar, from where they are linked).
 export function TeamFirstDay(): ReactNode {
   const about = useStore((s) => s.settings.onboarding?.guest?.about?.trim().replace(/[.!\s]+$/, '') ?? '')

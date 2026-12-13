@@ -88,7 +88,7 @@ const at = (name: string): { x: number; y: number } => {
 it('puts me at the top and every agent on the board, with a line for each one that answers to someone', () => {
   expect(card('Edu').className).toContain('org-card--me')
   expect(names('.orgb .org-card').sort()).toEqual(['Edu', 'bento', 'clara', 'nico', 'orion', 'solo'])
-  // Neither the Tuca nor an archived one.
+  // Neither the Truca nor an archived one.
   expect(document.body.textContent).not.toContain('tuca')
   expect(document.body.textContent).not.toContain('old')
   // Me to the top, and one for each of the three that answer to someone; none to the one on its own.

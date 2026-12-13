@@ -17,7 +17,7 @@ export const TOP_ITEMS: readonly TopItem[] = ['tuca', 'approvals', 'board', 'kno
 
 export const topLabel = (item: TopItem, team: boolean): string =>
   ({
-    tuca: 'Tuca',
+    tuca: 'Truca',
     approvals: team ? L('ui.sidebarTop.forYou') : L('ui.sidebarTop.approvals'),
     board: L('ui.sidebarTop.board'),
     knowledge: L('ui.sidebarTop.knowledge'),

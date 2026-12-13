@@ -131,7 +131,7 @@ import { ArtifactCard, ArtifactGallery, BrowserCard, ServiceCard, SidePanel, Wid
 import { onComposerImages } from '../composer-attach'
 import { describeRoutine, when } from './Routines'
 import { idsOf, shownMessages, spanOf, type RoutineRunPair, type Shown } from '../routine-runs'
-import { Proposals } from './Tuca'
+import { Proposals } from './Truca'
 import { FoldToggle } from './Fold'
 import { AnswersSummary, AskCard, asShown, cardAnswers, NextStepsCard, ReplacedStepsCard } from './Decisions'
 import { AskStrip } from './AskStrip'
@@ -363,8 +363,8 @@ export function ConversationView({ id }: { id: string }): ReactNode {
   )
 }
 
-// Someone who just came in with an invite, in their DM with the Tuca (his welcome waits there): three ways
-// to start, until they say something. A click sends it, as the Tuca's other starting points do.
+// Someone who just came in with an invite, in their DM with the Truca (his welcome waits there): three ways
+// to start, until they say something. A click sends it, as the Truca's other starting points do.
 export function GuestStart({ conversationId }: { conversationId: string }): ReactNode {
   const guest = useStore((s) => !!s.settings.onboarding?.guest)
   const said = useStore((s) => messagesIn(s, conversationId).some((m) => m.author.kind === 'person'))
@@ -684,7 +684,7 @@ function ConversationRows({ messages: all, replies, older, conversationId, empty
   )
 }
 
-// Steps worth a card in Leve: what someone at work did, not the Tuca reading the request.
+// Steps worth a card in Leve: what someone at work did, not the Truca reading the request.
 const shownSteps = (run: Message['run']): boolean => !!run?.steps.some((st) => st.kind !== 'steer')
 // A line break is a line break: "Para: …" and "Assunto: …" on two lines stay on two lines.
 const AGENT_PLUGINS = [remarkGfm, remarkBreaks, remarkMentions, remarkLocalPaths]
@@ -841,7 +841,7 @@ export const MessageRow = memo(function MessageRow({ message, grouped, replies, 
   if (message.author.kind === 'routine') return <RoutineMessage message={message} replies={replies} />
 
   if (leve) {
-    // What came back from handed work: the Tuca brings it in his own words; the card above says who did what.
+    // What came back from handed work: the Truca brings it in his own words; the card above says who did what.
     // (The word that a private hand-off ended is the colleague's own fixed line, and all the group gets of it: it shows.)
     const back = message.run?.delegation
     if (message.author.kind === 'agent' && back && !back.private && back.to === message.author.id && message.conversationId !== back.conversationId) return null
@@ -855,7 +855,7 @@ export const MessageRow = memo(function MessageRow({ message, grouped, replies, 
       </div>
     ) : null
     if (message.author.kind === 'person' && !other) {
-      // "Alguém novo" asks with a lead-in the Tuca reads; the bubble shows only what the person wrote.
+      // "Alguém novo" asks with a lead-in the Truca reads; the bubble shows only what the person wrote.
       const own = text.replace(/^(Quero alguém novo no time|I want someone new on the team): /, '')
       return (
         <div className="lvm lvm--me" data-id={message.id}>
@@ -3665,7 +3665,7 @@ const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 
 const TYPE = ['font-family', 'font-size', 'font-weight', 'line-height', 'letter-spacing', 'word-spacing', 'tab-size', 'text-transform', 'text-indent', 'padding']
 
 // `threadId`: it answers in the thread that message started, not in the conversation.
-// `tools`: a screen's own control in the bar (the Tuca's model, on his builder screen), in place of the hint.
+// `tools`: a screen's own control in the bar (the Truca's model, on his builder screen), in place of the hint.
 // notice: one quiet line tucked above the field (a computer its agent uses is off).
 // plain: Leve's field, one line with the send button at its end: no work drawer and no hint under it.
 export function Composer({ conversationId, threadId, members, placeholder, tools, notice, onJump, plain = false }: { conversationId: string; threadId?: string; members: Agent[]; placeholder: string; tools?: ReactNode; notice?: ReactNode; onJump?: (messageId: string, threadId?: string) => void; plain?: boolean }): ReactNode {

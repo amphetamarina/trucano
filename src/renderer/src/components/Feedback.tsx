@@ -25,14 +25,14 @@ const SYSTEMS = { mac: 'macOS', windows: 'Windows', linux: 'Linux' } as const
 // The picture first (the window as the person sees it), then the dialog over it. In a browser there's
 // no picture to take: the dialog opens without the option. The picture waits two frames, so a menu or
 // a popover the click just closed is off the screen and out of it.
-// draft: what the Tuca wrote (propose_feedback), from his message `from`: the window opens with it, to review.
+// draft: what the Truca wrote (propose_feedback), from his message `from`: the window opens with it, to review.
 export async function openFeedback(draft?: FeedbackDraft, from?: string): Promise<void> {
   if (typeof requestAnimationFrame === 'function') await new Promise<void>((y) => requestAnimationFrame(() => requestAnimationFrame(() => y())))
   const shot = windowless() || !window.tucano?.capture ? null : await window.tucano.capture().catch(() => null)
   openDialog({ kind: 'feedback', ...(shot ? { image: shot } : {}), ...(draft ? { draft } : {}), ...(from ? { from } : {}) })
 }
 
-// What the Tuca's cards already sent, on this device: the card says so instead of offering it again.
+// What the Truca's cards already sent, on this device: the card says so instead of offering it again.
 const SENT_KEY = 'tucano.feedback-sent'
 function sentFrom(): string[] {
   try {
@@ -51,7 +51,7 @@ function markSent(id: string): void {
   window.dispatchEvent(new Event(SENT_KEY))
 }
 
-// Under the Tuca's reply: the feedback he wrote, to review in the "Enviar feedback" window and send from there.
+// Under the Truca's reply: the feedback he wrote, to review in the "Enviar feedback" window and send from there.
 export function FeedbackDraftCard({ message }: { message: Message }): ReactNode {
   const draft = message.run?.feedbackDraft
   const [sent, setSent] = useState(() => sentFrom().includes(message.id))

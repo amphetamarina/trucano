@@ -1,4 +1,4 @@
-// The Tuca's changes inside the app, applied by themselves when his reply ends (Settings.tucaApplyNow,
+// The Truca's changes inside the app, applied by themselves when his reply ends (Settings.tucaApplyNow,
 // on by default), over the real core with fake engines: the card becomes a receipt with Desfazer, and
 // Desfazer puts things back as they were (what was made goes, what was changed comes back, a routine
 // it added is removed), refusing with why when something changed since or its time is up. What grants
@@ -26,13 +26,13 @@ const until = async (ok: () => boolean | Promise<boolean>, ms = 20_000): Promise
   }
 }
 type Snap = { agents: Agent[]; conversations: Conversation[]; messages: Message[]; routines: Routine[]; skills: Skill[]; inbox: Inbox }
-type Tuca = { agentId: string; conversationId: string }
+type Truca = { agentId: string; conversationId: string }
 const err = async (p: Promise<unknown>): Promise<string> => p.then(() => 'ok', (e: Error) => e.message)
 const snap = (c: Client = ana): Promise<Snap> => c.call<Snap>('snapshot')
 const msg = async (id: string, c: Client = ana): Promise<Message> => (await snap(c)).messages.find((m) => m.id === id)!
 const inConv = async (c: Client, id: string): Promise<Message[]> => (await snap(c)).messages.filter((m) => m.conversationId === id)
 const agentNamed = async (name: string): Promise<Agent | undefined> => (await snap()).agents.find((a) => a.name === name)
-// The Tuca's reply to what was just said there, once it's done (and what it proposed applied).
+// The Truca's reply to what was just said there, once it's done (and what it proposed applied).
 async function reply(c: Client, conv: string, said: string): Promise<Message> {
   const before = new Set((await inConv(c, conv)).map((m) => m.id))
   await c.call('sendMessage', { conversationId: conv, text: said })
@@ -61,11 +61,11 @@ afterAll(() => {
   expect(crashes).toEqual([])
 })
 
-let tuca: Tuca
+let tuca: Truca
 describe('A. a new agent: made when his reply ends, and taken back with Desfazer', () => {
   let card: Message
   it('is made at once, without a click, and its card is a receipt that can be undone', async () => {
-    tuca = await ana.call<Tuca>('ensureTuca', {})
+    tuca = await ana.call<Truca>('ensureTuca', {})
     // A first exchange with no proposal, as a person starts (and the core is all up by then).
     expect((await reply(ana, tuca.conversationId, 'quero planejar a semana do time')).text).toContain('Que tipo de tarefa')
     card = await reply(ana, tuca.conversationId, 'quero alguém pro suporte')
@@ -260,14 +260,14 @@ describe('F. turned off: every card waits for a click, as before', () => {
 })
 
 describe('G. a member: only what her own click would apply is applied for her', () => {
-  let mine: Tuca
+  let mine: Truca
   let biaId: string
   it("her new agent stays a card (agents are the admins'), and nothing reaches the admins by itself", async () => {
     const { code } = await ana.call<{ code: string }>('createInvite', { role: 'member' })
     const j = await core.ask<{ data: { person?: Person } }>({ type: 'join', code, name: 'Bia' }, 'join-result')
     biaId = j.data.person!.id
     bia = core.connect(biaId)
-    mine = await bia.call<Tuca>('ensureTuca', {})
+    mine = await bia.call<Truca>('ensureTuca', {})
     const before = (await snap()).agents.length
     const m = await reply(bia, mine.conversationId, 'quero alguém pro atendimento ao cliente')
     expect(m.run?.agentDraft?.state).toBeUndefined()

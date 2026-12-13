@@ -134,7 +134,7 @@ export function App(): ReactNode {
         <CoreDown />
       </>
     )
-  // Leve has its own ways to the Tuca (Pedidos, Alguém novo): his Completo screen opens as those.
+  // Leve has its own ways to the Truca (Pedidos, Alguém novo): his Completo screen opens as those.
   if (leve)
     return (
       <>

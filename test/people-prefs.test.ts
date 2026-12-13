@@ -64,7 +64,7 @@ describe('display preferences per person', () => {
 
   it("someone else starts with the Tucano's theme and language, no sidebar or sounds of the owner's, and never the setup introduction", () => {
     const { people, bia } = team()
-    // Someone who joins starts on the Tuca's welcome (who invited them), never the setup introduction.
+    // Someone who joins starts on the Truca's welcome (who invited them), never the setup introduction.
     const guest = { done: true, tour: { done: ['first'] }, guest: { by: 'Ana', byId: people.owner().id, at: expect.any(Number) } }
     expect(people.settingsFor(bia, { ...base, onboarding: { done: false } }).onboarding).toEqual(guest)
     const s = people.settingsFor(bia, base)
@@ -142,7 +142,7 @@ describe('display preferences per person', () => {
 describe("a member's card that only an admin applies", () => {
   it("waits in the admins' inbox (the card, not the member's DM) until applied or dismissed", () => {
     const { db, people, ana, bia, dani } = team()
-    db.saveAgent({ id: 'tuca', name: 'Tuca', handle: 'tuca', role: '', color: 'sky', instructions: '', modelId: 'sonnet', effort: 'low', limit: 1000, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, kind: 'tuca' })
+    db.saveAgent({ id: 'tuca', name: 'Truca', handle: 'tuca', role: '', color: 'sky', instructions: '', modelId: 'sonnet', effort: 'low', limit: 1000, used: 0, grants: {}, memory: 'auto', computer: false, archived: false, kind: 'tuca' })
     db.createConversation({ id: 'dm-bia', kind: 'dm', name: 'tuca', members: ['tuca'], owner: bia.id })
     const card = { id: 'm1', conversationId: 'dm-bia', author: { kind: 'agent' as const, id: 'tuca' }, text: 'Montei a proposta', at: 1, run: { status: 'done' as const, proposal: { kind: 'team' as const, agents: [] } } }
     db.saveMessage(card as never)

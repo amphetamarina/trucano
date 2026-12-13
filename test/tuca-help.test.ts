@@ -32,7 +32,7 @@ const ctx = {
   usable: (id: string) => id === 'sonnet' || id === 'haiku'
 }
 
-describe("the Tuca's proposals for what exists", () => {
+describe("the Truca's proposals for what exists", () => {
   it('keeps proposed instructions over the recommendation exactly as provided', () => {
     const instructions = ` ${'x'.repeat(32_000)} END\n`
     const result = proposalFrom('propose_agent_change', { agent: 'lia', instructions: instructions }, ctx)
@@ -109,7 +109,7 @@ describe('a team, proposed at once', () => {
   })
 })
 
-describe('what the Tuca sees of the workspace', () => {
+describe('what the Truca sees of the workspace', () => {
   const routine: Routine = { id: 'r1', name: 'Bom dia', agentId: 'a1', conversationId: 'eng', prompt: 'p', schedule: { days: [1], time: '09:00' }, enabled: true, nextAt: Date.UTC(2026, 10, 10, 12), lastAt: Date.UTC(2026, 10, 3, 12), lastMessageId: 'm9', createdAt: 1 }
   const state = (area?: string): string =>
     workspaceState(area, {
@@ -167,7 +167,7 @@ describe('the guide and the screen links', () => {
   })
 })
 
-it('brings a Tuca made before up to date, unless his instructions were rewritten', () => {
+it('brings a Truca made before up to date, unless his instructions were rewritten', () => {
   const old = { ...tucaAgent('sonnet', [], 1000), role: 'Monta agentes', instructions: 'Você é o Tuca, quem monta os agentes deste time. A pessoa te conta…' }
   expect(tucaUpToDate(old)).toMatchObject({ role: 'Recebe seus pedidos e cuida do time', instructions: tucaInstructions() })
   // The role he had while he only helped with the app is old too.
@@ -186,7 +186,7 @@ it('finds the replies that failed lately, with their error and nothing they said
   expect(db.recentFailures(now - 7 * 86_400_000)).toEqual([{ agentId: 'a1', conversationId: 'c', at: now - 500, status: 'failed', error: 'O motor caiu.' }])
 })
 
-describe('the Tuca helping, in a conversation', () => {
+describe('the Truca helping, in a conversation', () => {
   let db: Db
   let gateway: Gateway
   let runner: Runner
@@ -279,7 +279,7 @@ describe('the Tuca helping, in a conversation', () => {
     expect(feedbackFrom({ kind: 'whatever', text: 'x' }).draft).toEqual({ kind: 'bug', message: 'x' })
   })
 
-  it('lets any agent propose, but only the Tuca reads the guide and the workspace', async () => {
+  it('lets any agent propose, but only the Truca reads the guide and the workspace', async () => {
     db.createConversation({ id: 'd2', kind: 'dm', name: 'a1', members: ['a1'] })
     calls = [
       { tool: 'workspace_state', args: {} },
@@ -350,7 +350,7 @@ describe('the Tuca helping, in a conversation', () => {
   })
 })
 
-describe("the Tuca's prompt, for several changes", () => {
+describe("the Truca's prompt, for several changes", () => {
   it('sends them all at once instead of one per message, in both languages', () => {
     for (const lang of ['pt', 'en'] as const) {
       setLang(lang)
@@ -363,7 +363,14 @@ describe("the Tuca's prompt, for several changes", () => {
     setLang('pt')
   })
 
-  it('brings a Tuca still on the instructions from before up to date, and leaves hand-written ones alone', () => {
+  it('brings a Truca still on the instructions from before up to date, and leaves hand-written ones alone', () => {
+    // Last of all, this fork gave him his name: before it he was still the Tuca, with the same words.
+    const preRename = (lang: 'pt' | 'en'): string => {
+      setLang(lang)
+      const now = tucaInstructions()
+      expect(now).toContain('Truca')
+      return now.replaceAll('Truca', 'Tuca')
+    }
     // Last came how his proposals go in (at once, with Desfazer): before it, every card waited for a click.
     const CLICK: Record<'pt' | 'en', [string, string][]> = {
       pt: [
@@ -419,7 +426,7 @@ describe("the Tuca's prompt, for several changes", () => {
     }
     const renamed = (lang: 'pt' | 'en'): string => {
       setLang(lang)
-      return [...RENAMED, ...RENAMED_WORDS[lang]].reduce((t, [now, then]) => (expect(t).toContain(now), t.replaceAll(now, then)), tucaInstructions())
+      return [...RENAMED, ...RENAMED_WORDS[lang]].reduce((t, [now, then]) => (expect(t).toContain(now), t.replaceAll(now, then)), preRename(lang))
     }
     // Before that he came to read what exists before changing it (ler_rotinas, ler_agente, substitui):
     // every version before lacks those two lines.
@@ -460,6 +467,7 @@ describe("the Tuca's prompt, for several changes", () => {
       expect(tucaUpToDate({ ...old, instructions: unfed(lang) })?.instructions).toBe(tucaInstructions())
       expect(tucaUpToDate({ ...old, instructions: clicked(lang) })?.instructions).toBe(tucaInstructions())
       expect(tucaUpToDate({ ...old, instructions: lastRule(lang) })?.instructions).toBe(tucaInstructions())
+      expect(tucaUpToDate({ ...old, instructions: preRename(lang) })?.instructions).toBe(tucaInstructions())
       expect(tucaUpToDate(old)?.instructions).toBe(tucaInstructions())
       expect(tucaUpToDate({ ...old, instructions: `${old.instructions}\nMinha regra.` })).toBeUndefined()
       expect(tucaUpToDate({ ...old, instructions: tucaInstructions() })).toBeUndefined()

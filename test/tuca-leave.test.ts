@@ -1,4 +1,4 @@
-// When no one on the team does what was asked, the Tuca asks leave to do it himself (do_it_myself): a card
+// When no one on the team does what was asked, the Truca asks leave to do it himself (do_it_myself): a card
 // with three answers. What the person allows is theirs, holds where they said, and gives him the web or a
 // connector only for the replies he works for them.
 import { leaveRows } from '../src/renderer/src/tuca-leaves'
@@ -269,7 +269,7 @@ describe('the leave, in his conversations', () => {
     slow = 0
     settings = { workspaceName: 'Edu', context: '', engines: { claude: ready, codex: ready, opencode: ready, pi: ready, antigravity: ready, cursor: ready, grok: ready, cline: ready, hermes: ready, endpoint: ready, copilot: ready }, routerModel: 'haiku', memoryModel: 'haiku', memory: 'auto', chainDepth: 3, approvalTtlHours: 24 } as unknown as Settings
     // One whose web and computer were turned off: what he has without asking is only reading, so the card
-    // is what these go through (a Tuca as he is born: 'what he has from birth' below).
+    // is what these go through (a Truca as he is born: 'what he has from birth' below).
     tuca = { ...tucaAgent('sonnet', []), web: false, computer: false }
     db.saveAgent(tuca)
     db.createConversation({ id: 'c1', kind: 'dm', name: tuca.id, members: [tuca.id] })
@@ -464,14 +464,14 @@ describe('the leave, in his conversations', () => {
     expect(mine.tools.some((t) => t.includes('create_issue'))).toBe(true)
     expect(mine.web).toBe(false)
 
-    // Someone else's Tuca has none of it.
+    // Someone else's Truca has none of it.
     const ana = person('ana', 'Ana')
     db.addPerson(ana)
     db.createConversation({ id: 'c-ana', kind: 'dm', name: tuca.id, members: [tuca.id], owner: ana.id })
     await r.send('c-ana', 'oi', [], undefined, ana.id)
     await r.idle()
     const hers = turns.at(-1)!
-    expect(hers.tools.some((t) => t.includes('list_issues'))).toBe(false) // a member's Tuca doesn't even read it
+    expect(hers.tools.some((t) => t.includes('list_issues'))).toBe(false) // a member's Truca doesn't even read it
     expect(hers.tools.some((t) => t.includes('create_issue'))).toBe(false)
     expect(`${hers.system}\n${hers.prompt}`).toContain('## O que você pode fazer você mesmo\nNada além do que você já tem')
 

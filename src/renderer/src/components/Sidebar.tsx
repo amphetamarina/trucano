@@ -86,13 +86,13 @@ function NavItem({ view, icon, label, badge, fresh }: { view: View; icon: IconNa
   )
 }
 
-// The Tuca is a screen, not one of the agents, but he sits first in their list: the one who passes
+// The Truca is a screen, not one of the agents, but he sits first in their list: the one who passes
 // a request to whoever does it. Its role shows on hover, like theirs.
 function TucaItem(): ReactNode {
   return (
     <button className="nav-item" data-coach="tuca" onClick={openTuca} title={L('ui.sidebar.askTucaHePassesItToWhoever')}>
       <TucaMark size={18} />
-      <span className="nav-item__label">Tuca</span>
+      <span className="nav-item__label">Truca</span>
       <span className="nav-item__meta nav-item__role">{L('ui.sidebar.routesYourRequests')}</span>
     </button>
   )
@@ -359,7 +359,7 @@ export function Sidebar(): ReactNode {
   // Taken out, but something waits on the person in it: back, marked, until nothing does.
   const back = (i: TopItem): boolean => available.includes(i) && hidden.includes(i) && (waitingIn[i] ?? 0) > 0
   const tucked = available.filter((i) => hidden.includes(i) && !back(i))
-  // The items in the person's order (navOrder), the Tuca apart: he heads the agents. Only those that
+  // The items in the person's order (navOrder), the Truca apart: he heads the agents. Only those that
   // show are drawn; one taken out keeps its place for when it comes back.
   const navItems = ordered(available.filter((i) => i !== 'tuca').map((id) => ({ id })), settings.navOrder)
   const navShown = navItems.map((i) => i.id).filter((i) => shows(i) || back(i))
@@ -712,7 +712,7 @@ export function Sidebar(): ReactNode {
             </span>
           }
         >
-          {/* The Tuca heads the list, always there unless the person took him out (sidebar-top.ts). */}
+          {/* The Truca heads the list, always there unless the person took him out (sidebar-top.ts). */}
           {shows('tuca') && (
             <TopRow item="tuca" onMenu={menuAt} className="tuca-row">
               <TucaItem />

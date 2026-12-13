@@ -1,7 +1,7 @@
-// The Tuca over the real core (fake engines): his conversation is kept when the person leaves his
+// The Truca over the real core (fake engines): his conversation is kept when the person leaves his
 // screen and comes back, "Nova conversa" starts another, each person has their own; and a reply with
 // several proposals is applied card by card or all at once, in order, one failing not stopping the rest.
-// These are the cards as they were before the Tuca's changes applied by themselves: the setting is off
+// These are the cards as they were before the Truca's changes applied by themselves: the setting is off
 // here (tucaApplyNow: false), and test/tuca-apply-now-core.test.ts covers it on.
 // One core for the whole file: the describes run in order and build on each other.
 import { rmSync } from 'node:fs'
@@ -31,10 +31,10 @@ const until = async (ok: () => boolean | Promise<boolean>, ms = WAIT_MS): Promis
   }
 }
 type Snap = { agents: Agent[]; conversations: Conversation[]; messages: Message[]; routines: Routine[]; inbox: Inbox }
-type Tuca = { agentId: string; conversationId: string }
+type Truca = { agentId: string; conversationId: string }
 const err = async (p: Promise<unknown>): Promise<string> => p.then(() => 'ok', (e: Error) => e.message)
 const inConv = async (c: Client, id: string): Promise<Message[]> => (await c.call<Snap>('snapshot')).messages.filter((m) => m.conversationId === id)
-// The Tuca's reply to what was just said there, once it's done.
+// The Truca's reply to what was just said there, once it's done.
 async function reply(c: Client, conv: string, said: string): Promise<Message> {
   const before = new Set((await inConv(c, conv)).map((m) => m.id))
   await c.call('sendMessage', { conversationId: conv, text: said })
@@ -63,14 +63,14 @@ afterAll(() => {
   expect(crashes).toEqual([])
 })
 
-let first: Tuca
-describe('A. leaving the Tuca and coming back keeps the conversation', () => {
+let first: Truca
+describe('A. leaving the Truca and coming back keeps the conversation', () => {
   it('opening him again is the same conversation, with what was said and his replies', async () => {
-    first = await ana.call<Tuca>('ensureTuca', {})
+    first = await ana.call<Truca>('ensureTuca', {})
     const asked = await reply(ana, first.conversationId, 'quero planejar a semana do time')
     expect(asked.text).toContain('Que tipo de tarefa')
     // Leaving the screen and opening it again, from any way in: the same call, the same conversation.
-    const again = await ana.call<Tuca>('ensureTuca', { modelId: 'sonnet' })
+    const again = await ana.call<Truca>('ensureTuca', { modelId: 'sonnet' })
     expect(again.conversationId).toBe(first.conversationId)
     const kept = await inConv(ana, first.conversationId)
     expect(kept.map((m) => m.author.kind)).toEqual(['agent', 'person', 'agent']) // his hello, what she said, his question
@@ -80,19 +80,19 @@ describe('A. leaving the Tuca and coming back keeps the conversation', () => {
     const card = await reply(ana, first.conversationId, 'quero alguém pro suporte')
     expect(card.run?.agentDraft?.name).toBe('Rafa')
     await ana.call('settleDraft', { messageId: card.id })
-    await ana.call<Tuca>('ensureTuca', {})
+    await ana.call<Truca>('ensureTuca', {})
     expect((await inConv(ana, first.conversationId)).find((m) => m.id === card.id)?.run?.agentDraft?.state).toBe('dismissed')
   })
 
   it('"Nova conversa" starts another on purpose: the old one is kept, the new one has only his hello', async () => {
-    const fresh = await ana.call<Tuca>('ensureTuca', { fresh: true })
+    const fresh = await ana.call<Truca>('ensureTuca', { fresh: true })
     expect(fresh.conversationId).not.toBe(first.conversationId)
     const snap = await ana.call<Snap>('snapshot')
     expect(snap.conversations.some((c) => c.id === first.conversationId)).toBe(true) // one per request: nothing is lost
     expect(snap.messages.some((m) => m.conversationId === first.conversationId && m.author.kind === 'person')).toBe(true)
     expect(snap.messages.filter((m) => m.conversationId === fresh.conversationId).map((m) => m.author.kind)).toEqual(['agent'])
     // And from then on, that's the one he opens.
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(fresh.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(fresh.conversationId)
     first = fresh
   })
 })
@@ -179,15 +179,15 @@ describe('B2. two new agents in one reply', () => {
   })
 })
 
-describe('C. with a team: each person has their own Tuca, and the admins apply agents', () => {
-  let mine: Tuca
-  it("Bia's Tuca is her own conversation, and Ana's stays where it was", async () => {
+describe('C. with a team: each person has their own Truca, and the admins apply agents', () => {
+  let mine: Truca
+  it("Bia's Truca is her own conversation, and Ana's stays where it was", async () => {
     const { code } = await ana.call<{ code: string }>('createInvite', { role: 'member' })
     const j = await core.ask<{ data: { person?: Person } }>({ type: 'join', code, name: 'Bia' }, 'join-result')
     bia = core.connect(j.data.person!.id)
-    mine = await bia.call<Tuca>('ensureTuca', {})
+    mine = await bia.call<Truca>('ensureTuca', {})
     expect(mine.conversationId).not.toBe(first.conversationId)
-    expect((await ana.call<Tuca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
+    expect((await ana.call<Truca>('ensureTuca', {})).conversationId).toBe(first.conversationId)
     // Neither reaches the other's.
     expect((await bia.call<Snap>('snapshot')).conversations.some((c) => c.id === first.conversationId)).toBe(false)
     expect(await err(bia.call('applyProposals', { messageId: migration.id }))).not.toBe('ok')

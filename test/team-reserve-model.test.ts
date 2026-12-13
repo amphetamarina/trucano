@@ -1,4 +1,4 @@
-// A reserve model for the whole team: the Tuca sets an agent's with propose_agent_change (he couldn't, and a
+// A reserve model for the whole team: the Truca sets an agent's with propose_agent_change (he couldn't, and a
 // person with a dozen agents asked him for all of them), and Settings › Models has a default for every
 // agent without one of its own.
 import { describe, expect, it } from 'vitest'
@@ -13,7 +13,7 @@ const agent = (id: string, extra: Partial<Agent> = {}): Agent => ({ id, name: id
 const lia = agent('lia')
 const ctx = { agents: [lia], conversations: [], connectors: [], usable: (id: string) => ['sonnet', 'haiku', 'grok:grok-4.7'].includes(id) }
 
-describe('the Tuca sets a reserve model', () => {
+describe('the Truca sets a reserve model', () => {
   it('on propose_agent_change, and "nenhum" takes it away', () => {
     expect(proposalFrom('propose_agent_change', { agent: 'lia', reserve_model: 'grok:grok-4.7' }, ctx).proposal).toMatchObject({ changes: { fallbackModelId: 'grok:grok-4.7' } })
     const has = agent('lia', { fallbackModelId: 'grok:grok-4.7' })
