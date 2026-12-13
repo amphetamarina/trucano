@@ -17,6 +17,7 @@ import { WikiView } from './components/Wiki'
 import { RoutinesPage } from './components/Routines'
 import { SkillsPage } from './components/Skills'
 import { ReportPage } from './components/Report'
+import { TrajectoryPage } from './components/Trajectory'
 import { BoardPage } from './components/Board'
 import { OrgPage } from './components/OrgChart'
 import { Onboarding } from './components/Onboarding'
@@ -179,6 +180,7 @@ export function App(): ReactNode {
             {tab === 'routines' && <RoutinesPage />}
             {tab === 'report' && <ReportPage />}
             {tab === 'usage' && <UsagePage />}
+            {tab === 'trajectory' && <TrajectoryPage />}
           </Hub>
         )}
         {view.kind === 'wiki' && !tab && <WikiView />}
