@@ -33,6 +33,7 @@ import { READ_GUIDE, readGuide } from './guide'
 import { feedbackFrom, READ_AGENT, READ_ROUTINES, pendingAgents, PROPOSE_FEEDBACK, proposalFrom, PROPOSAL_TOOLS, readAgent, readRoutines, READ_TOOLS, TUCA_PROPOSAL_TOOLS, WORKSPACE_STATE, workspaceState, type Machine, type ReadCtx } from './tuca-help'
 import { covering, DO_IT_MYSELF, forRole, freeAsk, freeLeave, kindKey, leaveChoice, leaveDecision, leaveFrom, leaveSection, leavesFor, leaveTask, leaveTools, newLeave, shouldSuggest, suggestNote, timesDone, tucaReach, withLeaves, type LeaveChoice } from './tuca-leave'
 import type { Db } from './db'
+import type { TrajectoryRecorder } from './trajectory'
 import type { Engine, TurnImage } from './engines/types'
 import { accountDir } from './engines/detect'
 import { ANTIGRAVITY_TOOL_OUTPUT } from './engines/antigravity'
@@ -305,6 +306,8 @@ export interface RunnerDeps {
   // Antigravity (src/core/web-tools.ts).
   web?: { search: (query: string, count: number) => Promise<WebResult[]>; read: (url: string) => Promise<string> }
   db: Db
+  // The Trajectory: what each reply did, step by step (src/core/trajectory.ts). Without it, nothing is kept.
+  trajectory?: TrajectoryRecorder
   engines: Record<EngineId, Engine>
   settings: () => Promise<Settings> // resolves once engine detection is done
   emit: (e: CoreEvent) => void
@@ -1354,6 +1357,8 @@ export class Runner {
     })
     else this.deps.db.saveMessage(m)
     this.deps.emit({ type: 'message', message: { ...m }, ...(attemptStart ? { attemptStart: true } : {}) })
+    this.deps.trajectory?.syncSteps(m)
+    if (m.author.kind === 'agent' && m.run && m.run.status !== 'working') this.deps.trajectory?.finish(m)
   }
 
   // The router reads the thread it picks for, and the conversation's other threads in a line each.
@@ -1779,6 +1784,14 @@ export class Runner {
     const stats: TurnStats = (traced.turn = { engine: engineId, model: modelId, compacted: false, webCalls: 0 })
     const spanOn = replyTrace ? { trace: { ...replyTrace.ref, ...(linkedTo ? { linkedTo } : {}) } } : {} // where a reply this one asks for links back to
     msg.run = { status: 'working', depth: opts.depth, steps: [thinking()], ...again, ...(replyTo ? { replyTo } : {}), ...(routineAskId ? { routineAsk: routineAskId } : {}), job: jobId, ...spanOn, ...decidedCards(opts.existing?.run) }
+    this.deps.trajectory?.startReply(msg, {
+      jobId,
+      jobTitle: (db.message(jobId)?.text ?? '').replace(/\s+/g, ' ').trim().slice(0, 120),
+      agentId: agent.id,
+      agentName: agent.name,
+      engine: engineId,
+      model: modelName
+    })
     // Only a new execution replaces this reply's reasoning; tool/steering updates do not.
     let attemptStart = true
     const save = (patch: Partial<Message> = {}): void => {
@@ -3715,6 +3728,7 @@ ${note}`,
           if (++failing >= ERRORS_STOP) halt('errors')
           return lacking
         }
+        const call = this.deps.trajectory?.callStart(msg, agent.id, name, args)
         inFlight++
         acted = true
         sign()
@@ -3732,7 +3746,14 @@ ${note}`,
             for (const n of handed) this.markSteer(msg, n.id, 'done')
             return { ...r, content: [...r.content, { type: 'text', text: said.join('\n\n') }] }
           }
-          const r = withSteers(this.withNotes(handedId, await runTool(name, args)))
+          let r: CallToolResult
+          try {
+            r = withSteers(this.withNotes(handedId, await runTool(name, args)))
+          } catch (e) {
+            this.deps.trajectory?.callEnd(call, callError(e), true)
+            throw e
+          }
+          this.deps.trajectory?.callEnd(call, resultText(r), !!r.isError)
           const callArgs = withoutContext(args, REASON_PARAM)
           const n = repeated(`${name} ${canonical(callArgs)}`, resultText(r))
           failing = r.isError ? failing + 1 : 0
@@ -3853,6 +3874,7 @@ ${note}`,
         try {
           stats.runAt ??= Date.now()
           if (plan?.compact) stats.compacted = true
+          this.deps.trajectory?.request(msg, { engine: engineId, model: modelName, system, prompt: input.prompt })
           const events = engines[engineId].run({
             model: modelName,
             effort: agent.effort,
