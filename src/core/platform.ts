@@ -114,7 +114,7 @@ export const userAgentPlatform = (os: Os = osOf(), arch: string = process.arch):
 })
 
 // Opening at login on Linux: a desktop entry in ~/.config/autostart, the freedesktop way.
-export const autostartFile = (home = homedir(), env: NodeJS.ProcessEnv = process.env): string => join(env['XDG_CONFIG_HOME'] || join(home, '.config'), 'autostart', 'tucano.desktop')
+export const autostartFile = (home = homedir(), env: NodeJS.ProcessEnv = process.env): string => join(env['XDG_CONFIG_HOME'] || join(home, '.config'), 'autostart', 'trucano.desktop')
 
 export function autostartEntry(exec: string): string {
   const q = /[\s"'\\$`]/.test(exec) ? `"${exec.replace(/(["\\$`])/g, '\\$1')}"` : exec

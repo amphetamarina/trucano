@@ -116,10 +116,10 @@ describe("the agents' Chrome", () => {
 
 describe('opening at login on Linux', () => {
   it('is a desktop entry in the autostart folder', () => {
-    expect(autostartFile('/home/edu', {})).toBe(join('/home/edu', '.config', 'autostart', 'tucano.desktop'))
-    expect(autostartFile('/home/edu', { XDG_CONFIG_HOME: '/cfg' })).toBe(join('/cfg', 'autostart', 'tucano.desktop'))
-    const entry = autostartEntry('/opt/Tucano/tucano')
-    expect(entry).toContain('[Desktop Entry]\nType=Application\nName=Tucano\nExec=/opt/Tucano/tucano\n')
+    expect(autostartFile('/home/edu', {})).toBe(join('/home/edu', '.config', 'autostart', 'trucano.desktop'))
+    expect(autostartFile('/home/edu', { XDG_CONFIG_HOME: '/cfg' })).toBe(join('/cfg', 'autostart', 'trucano.desktop'))
+    const entry = autostartEntry('/opt/Trucano/trucano')
+    expect(entry).toContain('[Desktop Entry]\nType=Application\nName=Trucano\nExec=/opt/Trucano/trucano\nIcon=trucano\n')
   })
 
   it('quotes a path with spaces', () => {
