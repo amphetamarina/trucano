@@ -24,7 +24,7 @@ export interface TrajectoryRecorderDeps {
 }
 
 type Attempt = { id: string; key: string; startedAt: number; request: number }
-type OpenCall = { key: string; messageId: string; agentId: string; name: string; at: number; arguments: Record<string, unknown> }
+type OpenCall = { key: string; messageId: string; agentId: string; at: number; arguments: Record<string, unknown>; stepId?: string }
 
 const START: Record<RunStatus, TrajectoryStatus> = {
   working: 'running',
@@ -165,8 +165,16 @@ export class TrajectoryRecorder {
       at
     })
     this.deps.index.putBlob(node.id, body.text, body.bytes, body.cut)
-    this.calls.set(key, { key, messageId: msg.id, agentId, name, at, arguments: args })
+    this.calls.set(key, { key, messageId: msg.id, agentId, at, arguments: args })
     return key
+  }
+
+  // The step this call runs as. runs.ts tells it as soon as the step exists (a call starts before its step is
+  // made), and the pairing is then by id: two calls of the same tool in parallel each keep their own step,
+  // whatever order they come back in.
+  callStep(token: string | undefined, stepId: string): void {
+    const open = token ? this.calls.get(token) : undefined
+    if (open) open.stepId = stepId
   }
 
   callEnd(token: string | undefined, msg: Message, result: string, isError: boolean): void {
@@ -178,16 +186,19 @@ export class TrajectoryRecorder {
     if (!node) return
     const body = this.payload(open.agentId, { arguments: open.arguments, result }, TRAJECTORY_CALL_MAX)
     this.deps.index.putBlob(node.id, body.text, body.bytes, body.cut)
-    // The call under the step it ran as: the same name, and a step no other call took. The step's node
-    // is written here when the step's own pass hasn't come yet (runs.ts saves a step before the call
-    // runs, so this is a guard for any order), and a call never lands beside its step as a sibling.
-    const step = [...(msg.run?.steps ?? [])].reverse().find((s) => s.tool === open.name && !this.usedSteps.has(s.id))
-    if (step) {
-      this.usedSteps.add(step.id)
+    // The call under the step runs.ts gave it, by id. The step's node is written here when the step's own pass
+    // hasn't come yet (runs.ts saves a step before the call runs, so this is a guard for any order), and a call
+    // never lands beside its step as a sibling. One call per step: a step already taken is never taken again.
+    // A call that never got a step (refused before running) stays where it started, under the attempt.
+    if (open.stepId && !this.usedSteps.has(open.stepId)) {
       const attempt = this.attempts.get(msg.id)
+      const step = msg.run?.steps.find((s) => s.id === open.stepId)
       const stepNode =
-        this.deps.index.nodeByKey(trajectoryKey.step(step.id)) ?? (attempt ? this.putStep(msg, attempt, step) : undefined)
-      if (stepNode) this.deps.index.setParent(token, stepNode.id)
+        this.deps.index.nodeByKey(trajectoryKey.step(open.stepId)) ?? (attempt && step ? this.putStep(msg, attempt, step) : undefined)
+      if (stepNode) {
+        this.usedSteps.add(open.stepId)
+        this.deps.index.setParent(token, stepNode.id)
+      }
     }
     this.deps.index.closeNode(token, isError ? 'error' : 'done', Date.now())
   }

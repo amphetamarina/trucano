@@ -2444,7 +2444,8 @@ ${note}`,
         ? L('core.runs.itAsksBecauseInThisReply')
         : ''
 
-    const runTool = async (name: string, args: Record<string, unknown>): Promise<CallToolResult> => {
+    // The third argument is the Trajectory's call: the step made for it is where its node goes, by id.
+    const runTool = async (name: string, args: Record<string, unknown>, call?: string): Promise<CallToolResult> => {
         if (name === ASK_USER.name) {
           const parsed = parseQuestions(args)
           if ('error' in parsed) return textResult(parsed.error, true)
@@ -3151,6 +3152,7 @@ ${note}`,
           const step: Step = command
             ? { id: randomUUID(), label: command.sql ? L('core.runs.ranSql') : label, detail: command.detail, input: command.input, tool: name, status: 'running', ...used, ...(describedAs(args) ? { what: describedAs(args) } : {}) }
             : { id: randomUUID(), label, detail: maskSecrets(detail), tool: name, status: 'running', ...used }
+          this.deps.trajectory?.callStep(call, step.id)
           flush()
           msg.run = { ...msg.run!, steps: [...closeThinking('done', THOUGHT()), step] }
           save()
@@ -3191,6 +3193,7 @@ ${note}`,
           const { label, detail } = browserStep(name, args)
           // In a person's own profile the step says whose, as a call on their own account does (the chat reads "seu perfil").
           const step: Step = { id: randomUUID(), label, detail, tool: name, status: 'running', ...(profileOf ? { account: profileOf } : {}) }
+          this.deps.trajectory?.callStep(call, step.id)
           flush()
           msg.run = { ...msg.run!, browser: true, steps: [...closeThinking('done', THOUGHT()), step] }
           save()
@@ -3273,6 +3276,7 @@ ${note}`,
           const t0 = Date.now()
           const { label, detail } = appStep(name, args)
           const step: Step = { id: randomUUID(), label, detail, tool: name, status: 'running' }
+          this.deps.trajectory?.callStep(call, step.id)
           flush()
           msg.run = { ...msg.run!, steps: [...closeThinking('done', THOUGHT()), step] }
           save()
@@ -3343,6 +3347,7 @@ ${note}`,
           const t0 = Date.now()
           // The step shows right away (a send waits a few seconds on purpose); its words come with the outcome.
           const step: Step = { id: randomUUID(), label: 'WhatsApp', detail: '', status: 'running' }
+          this.deps.trajectory?.callStep(call, step.id)
           flush()
           msg.run = { ...msg.run!, steps: [...closeThinking('done', THOUGHT()), step] }
           save()
@@ -3624,6 +3629,7 @@ ${note}`,
         // The rule that let a change through rides beside its name, not in it: what it did reads first.
         const unasked = cls === 'read' ? undefined : judgedNow.why === 'always' ? ('always' as const) : cls === 'sensitive' || judgedNow.why === 'rule' ? ('autonomy' as const) : undefined
         const step: Step = { id: randomUUID(), label: cls === 'read' ? L('core.runs.lookedUp') : L('core.runs.ran'), detail, tool: current.name, ...(unasked ? { unasked } : {}), ...(current.name === NODE_BASH && describedAs(callArgs) ? { what: describedAs(callArgs) } : {}), ...(hit.account ? { account: hit.account } : {}), status: 'running' }
+        this.deps.trajectory?.callStep(call, step.id)
         // What it asked (the SQL, the path) shows while it runs; what came back, when it's done.
         const input = keyArg(callArgs)
         if (input) step.input = input
@@ -3748,7 +3754,7 @@ ${note}`,
           }
           let r: CallToolResult
           try {
-            r = withSteers(this.withNotes(handedId, await runTool(name, args)))
+            r = withSteers(this.withNotes(handedId, await runTool(name, args, call)))
           } catch (e) {
             this.deps.trajectory?.callEnd(call, msg, callError(e), true)
             throw e

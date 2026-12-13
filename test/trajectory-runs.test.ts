@@ -118,6 +118,7 @@ describe('what a reply records for the Trajectory', () => {
     const token = recorder.callStart(msg, 'a1', 'bash', { command: 'ls' })!
     // The step is in the reply, but syncSteps hasn't written it yet: the call comes back first.
     msg.run = { ...msg.run!, steps: [step] }
+    recorder.callStep(token, step.id)
     recorder.callEnd(token, msg, 'ok', false)
 
     const nodes = index.nodes({ messageId: 'm1' }).nodes
@@ -131,6 +132,33 @@ describe('what a reply records for the Trajectory', () => {
     const steps = index.nodes({ messageId: 'm1' }).nodes.filter((n) => n.kind === 'step')
     expect(steps.map((n) => n.id)).toEqual([parent.id])
     expect(index.node(call.id)!.parentId).toBe(parent.id)
+  })
+
+  it('keeps each of two parallel calls of the same tool under its own step, in either order they come back', () => {
+    const at = Date.now()
+    const pair = (messageId: string, closeInStartOrder: boolean): void => {
+      const msg = { id: messageId, conversationId: 'd1', author: { kind: 'agent', id: 'a1' }, text: '', at, run: { status: 'working', steps: [] } } as Message
+      recorder.startReply(msg, { jobId: `job-${messageId}`, agentId: 'a1', agentName: 'Lia', engine: 'claude', model: 'sonnet' })
+      const first = recorder.callStart(msg, 'a1', 'bash', { command: 'ls a' })!
+      msg.run = { ...msg.run!, steps: [{ id: `${messageId}-s1`, label: 'Ran', detail: 'shell', tool: 'bash', status: 'running' }] }
+      recorder.callStep(first, `${messageId}-s1`)
+      const second = recorder.callStart(msg, 'a1', 'bash', { command: 'ls b' })!
+      msg.run = { ...msg.run!, steps: [...msg.run!.steps, { id: `${messageId}-s2`, label: 'Ran', detail: 'shell', tool: 'bash', status: 'running' }] }
+      recorder.callStep(second, `${messageId}-s2`)
+      recorder.syncSteps(msg)
+
+      // Both calls are the same tool; one comes back before the other, either way.
+      const order = closeInStartOrder ? [first, second] : [second, first]
+      for (const token of order) recorder.callEnd(token, msg, token === first ? 'a' : 'b', false)
+
+      const nodes = index.nodes({ messageId }).nodes
+      const callOf = (detail: string) => nodes.find((n) => n.kind === 'call' && n.detail === detail)!
+      expect(nodes.find((n) => n.id === callOf('ls a').parentId)!.key).toBe(trajectoryKey.step(`${messageId}-s1`))
+      expect(nodes.find((n) => n.id === callOf('ls b').parentId)!.key).toBe(trajectoryKey.step(`${messageId}-s2`))
+    }
+    // Second comes back first, and then the first comes back last: the pair the name search used to swap.
+    pair('m-reverse', false)
+    pair('m-in-order', true)
   })
 
   it('cuts a payload at capture, keeping how much there was', async () => {
