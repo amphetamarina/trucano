@@ -10,8 +10,9 @@
 // survives a "try again" — which is what makes a comment outlive the attempt it was written on.
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { L, locale } from '../../../shared/lang'
+import { TRAJECTORY_NOTES_PAGE, TRAJECTORY_PAGE, type TrajectoryNode, type TrajectoryNote } from '../../../shared/trajectory'
 import { agentById, getState, navigate, toast, updateSettings, useStore } from '../store'
-import { addTrajectoryNote, checkTrajectoryNode, editTrajectoryNote, loadTrajectory, loadTrajectoryNode, loadTrajectoryNotes, matches, NOTES_PAGE, removeTrajectoryNote, tally, TRAJECTORY_PAGE, treeOf, type TrajectoryNode, type TrajectoryNote } from '../trajectory'
+import { addTrajectoryNote, checkTrajectoryNode, editTrajectoryNote, loadTrajectory, loadTrajectoryNode, loadTrajectoryNotes, matches, removeTrajectoryNote, tally, treeOf } from '../trajectory'
 import { confirmDialog } from './Dialogs'
 import { useFold } from './Fold'
 import { Sheet } from './Pages'
@@ -153,7 +154,7 @@ export function TrajectoryPage(): ReactNode {
   // is the core's.
   const ensureNotes = useCallback((id: string | null | undefined): void => {
     if (!id || notesLoaded.current.has(id) || notesInFlight.current.has(id)) return
-    const p = loadTrajectoryNotes({ conversationId: id, limit: NOTES_PAGE })
+    const p = loadTrajectoryNotes({ conversationId: id, limit: TRAJECTORY_NOTES_PAGE })
       .then((page) => {
         notesLoaded.current.add(id)
         setByNode((had) => {
@@ -187,7 +188,7 @@ export function TrajectoryPage(): ReactNode {
         ...(personFilter !== ALL ? { personId: personFilter } : {}),
         ...(checkedOnly ? { checkedOnly: true } : {}),
         ...(periodOf(days) ? { since: periodOf(days) } : {}),
-        limit: NOTES_PAGE,
+        limit: TRAJECTORY_NOTES_PAGE,
         ...(before ? { before } : {})
       }).then(
         (page) => {

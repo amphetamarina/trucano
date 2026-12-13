@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { setLang } from '../src/shared/lang'
 import type { Agent, Conversation, Person } from '../src/shared/types'
 import type { State } from '../src/renderer/src/store'
-import type { TrajectoryNode, TrajectoryNote, TrajectoryNotesPage, TrajectoryPage } from '../src/renderer/src/trajectory'
+import type { TrajectoryNode, TrajectoryNote, TrajectoryNotesPage, TrajectoryTree } from '../src/shared/trajectory'
 
 const { window, document } = parseHTML('<!doctype html><html><body><div id="root"></div></body></html>')
 Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, Node: window.Node, IS_REACT_ACT_ENVIRONMENT: true })
@@ -21,7 +21,7 @@ for (const proto of [window.HTMLElement.prototype, window.HTMLInputElement.proto
 vi.mock('open-bot-avatar/dom', () => ({ mountAvatar: () => new Proxy({}, { get: () => () => {} }) }))
 
 let fake: State
-const loadTrajectory = vi.fn<(q: unknown) => Promise<TrajectoryPage>>()
+const loadTrajectory = vi.fn<(q: unknown) => Promise<TrajectoryTree>>()
 const loadTrajectoryNode = vi.fn<(id: string) => Promise<{ node: TrajectoryNode; blob: string | null }>>()
 const checkTrajectoryNode = vi.fn<(id: string, checked: boolean) => Promise<{ node: TrajectoryNode }>>()
 const addTrajectoryNote = vi.fn<(nodeId: string, text: string) => Promise<{ note: TrajectoryNote }>>()
