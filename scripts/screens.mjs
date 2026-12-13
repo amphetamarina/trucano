@@ -80,7 +80,11 @@ function runLegacy({ story, out, tag, passthrough, source }) {
   if (tag === 'before' && source.includes("'--before'")) extra.push('--before')
   const argv = [story, out, ...extra, ...passthrough]
   say(`mode: legacy (${argv.slice(1).join(' ')})`)
-  const child = spawnSync(process.execPath, argv, { cwd: ROOT, stdio: 'inherit' })
+  // A legacy story launches the app itself, so the "no tracking" the harness sets for a library
+  // story has to be handed to it here too: the one-time usage ask opens over the app a few seconds
+  // in on a fresh database and swallows the next click.
+  const env = { ...process.env, DO_NOT_TRACK: '1' }
+  const child = spawnSync(process.execPath, argv, { cwd: ROOT, stdio: 'inherit', env })
   if (child.error) return fail(`${story} did not start: ${child.error.message}`)
   return child.status ?? 1
 }

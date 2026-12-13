@@ -153,6 +153,10 @@ export async function openApp(options = {}) {
     TUCANO_DATA: data,
     TUCANO_SEED: String(options.seed ?? 1),
     TUCANO_LOCALE: options.locale ?? 'en-US',
+    // The one-time "help us improve Tucano?" ask opens over the app a few seconds after it is up and
+    // would swallow the next click. A story sends nothing and asks nobody, and the ask is what made
+    // a fresh-database story click into a modal instead of the screen it meant.
+    DO_NOT_TRACK: '1',
     ...options.env
   }
   if (options.fake !== false) env.TUCANO_FAKE_ENGINES = '1'
