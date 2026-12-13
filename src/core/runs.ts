@@ -3750,10 +3750,10 @@ ${note}`,
           try {
             r = withSteers(this.withNotes(handedId, await runTool(name, args)))
           } catch (e) {
-            this.deps.trajectory?.callEnd(call, callError(e), true)
+            this.deps.trajectory?.callEnd(call, msg, callError(e), true)
             throw e
           }
-          this.deps.trajectory?.callEnd(call, resultText(r), !!r.isError)
+          this.deps.trajectory?.callEnd(call, msg, resultText(r), !!r.isError)
           const callArgs = withoutContext(args, REASON_PARAM)
           const n = repeated(`${name} ${canonical(callArgs)}`, resultText(r))
           failing = r.isError ? failing + 1 : 0

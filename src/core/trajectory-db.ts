@@ -178,6 +178,10 @@ export class TrajectoryIndex {
     this.db.prepare('UPDATE trajectory_nodes SET status = ?, ended_at = ? WHERE key = ?').run(status, endedAt, key)
   }
 
+  setParent(key: string, parentId: string | null): void {
+    this.db.prepare('UPDATE trajectory_nodes SET parent_id = ? WHERE key = ?').run(parentId, key)
+  }
+
   setChecked(id: string, personId: string | null, at: number | null): TrajectoryNode | undefined {
     this.db.prepare('UPDATE trajectory_nodes SET checked_by = ?, checked_at = ? WHERE id = ?').run(personId, at, id)
     return this.node(id)

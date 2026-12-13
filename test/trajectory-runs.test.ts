@@ -71,6 +71,7 @@ describe('what a reply records for the Trajectory', () => {
 
     const call = tree.find((n) => n.kind === 'call')!
     expect(call.tool).toBe('bash')
+    expect(tree.find((n) => n.id === call.parentId)?.tool).toBe('bash')
     const callBody = index.blob(call.id)!
     expect(callBody).not.toContain('SEGREDO')
     expect(callBody).toContain('arguments')

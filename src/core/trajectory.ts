@@ -23,7 +23,7 @@ export interface TrajectoryRecorderDeps {
 }
 
 type Attempt = { id: string; key: string; startedAt: number; request: number }
-type OpenCall = { key: string; messageId: string; agentId: string; at: number; arguments: Record<string, unknown> }
+type OpenCall = { key: string; messageId: string; agentId: string; name: string; at: number; arguments: Record<string, unknown> }
 
 const START: Record<RunStatus, TrajectoryStatus> = {
   working: 'running',
@@ -56,6 +56,7 @@ function deepMask(value: unknown, mask: (text: string) => string): unknown {
 export class TrajectoryRecorder {
   private attempts = new Map<string, Attempt>()
   private calls = new Map<string, OpenCall>()
+  private usedSteps = new Set<string>()
 
   constructor(private deps: TrajectoryRecorderDeps) {}
 
@@ -163,11 +164,11 @@ export class TrajectoryRecorder {
       at
     })
     this.deps.index.putBlob(node.id, body.text, body.bytes, body.cut)
-    this.calls.set(key, { key, messageId: msg.id, agentId, at, arguments: args })
+    this.calls.set(key, { key, messageId: msg.id, agentId, name, at, arguments: args })
     return key
   }
 
-  callEnd(token: string | undefined, result: string, isError: boolean): void {
+  callEnd(token: string | undefined, msg: Message, result: string, isError: boolean): void {
     if (!token) return
     const open = this.calls.get(token)
     if (!open) return
@@ -176,6 +177,13 @@ export class TrajectoryRecorder {
     if (!node) return
     const body = this.payload(open.agentId, { arguments: open.arguments, result }, TRAJECTORY_CALL_MAX)
     this.deps.index.putBlob(node.id, body.text, body.bytes, body.cut)
+    // The call under the step it ran as: the same name, and a step no other call took.
+    const step = [...(msg.run?.steps ?? [])].reverse().find((s) => s.tool === open.name && !this.usedSteps.has(s.id))
+    if (step) {
+      this.usedSteps.add(step.id)
+      const stepNode = this.deps.index.nodeByKey(trajectoryKey.step(step.id))
+      if (stepNode) this.deps.index.setParent(token, stepNode.id)
+    }
     this.deps.index.closeNode(token, isError ? 'error' : 'done', Date.now())
   }
 
@@ -186,7 +194,6 @@ export class TrajectoryRecorder {
     if (!attempt || !msg.run) return
     const agentId = msg.author.kind === 'agent' ? msg.author.id : null
     for (const s of msg.run.steps) {
-      if (s.tool) continue
       const ended = s.status === 'running' ? null : Date.now()
       this.deps.index.putNode({
         key: trajectoryKey.step(s.id),
@@ -198,6 +205,7 @@ export class TrajectoryRecorder {
         agentId,
         title: this.clean(agentId, s.label),
         detail: s.detail ? this.clean(agentId, s.detail) : null,
+        tool: s.tool ?? null,
         status: s.status,
         at: msg.at,
         endedAt: ended,
