@@ -269,10 +269,14 @@ await win.click('.cal-pop button:has-text("Ver a")')
 await settle()
 await shot('27-rotina-na-conversa')
 
-// The frames are proof, so a run that silently skipped a step cannot pass: 29 with Docker for the
-// agent's computer section, 25 without it.
-const expected = hasDocker ? 29 : 25
-if (shots.length !== expected) errors.push(`tour: wrote ${shots.length} frames, expected ${expected}`)
+// The frames are proof, so a run that silently skipped a step cannot pass. How many a correct run
+// writes depends on the flags: 29 with Docker for the agent's computer section and 25 without it,
+// minus the summary frame (18-resumo) when --real is on, because summarizing needs a fake engine.
+// A missing service card is already reported where it happens, so it is not counted twice here.
+const expected = 25 + (hasDocker ? 4 : 0) - (real ? 1 : 0)
+if (shots.length !== expected && !servicePanelMissing) {
+  errors.push(`tour: wrote ${shots.length} frames, expected ${expected}`)
+}
 
 console.log(errors.length ? `ERRORS:\n${errors.join('\n')}` : 'no console errors')
 console.log(`data: ${data}`)
