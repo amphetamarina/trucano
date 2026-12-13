@@ -11,6 +11,7 @@ import { Gateway } from '../src/core/gateway'
 import { Runner } from '../src/core/runs'
 import { TrajectoryIndex } from '../src/core/trajectory-db'
 import { TrajectoryRecorder } from '../src/core/trajectory'
+import { trajectoryKey } from '../src/shared/trajectory'
 import { ENGINE_IDS, type Agent, type EngineId, type Message, type Settings } from '../src/shared/types'
 
 const ready = { installed: true, loggedIn: true }
@@ -107,6 +108,29 @@ describe('what a reply records for the Trajectory', () => {
     expect(attempts).toHaveLength(2)
     expect(index.note(note.id)!.nodeId).toBe(firstCall.id)
     expect(index.node(firstCall.id)).toBeTruthy()
+  })
+
+  it('puts the call under its step even when the step’s own pass has not run yet', () => {
+    const at = Date.now()
+    const step = { id: 's1', label: 'bash', detail: 'ls', tool: 'bash', status: 'running' as const }
+    const msg = { id: 'm1', conversationId: 'd1', author: { kind: 'agent', id: 'a1' }, text: '', at, run: { status: 'working', steps: [] } } as Message
+    recorder.startReply(msg, { jobId: 'job-1', agentId: 'a1', agentName: 'Lia', engine: 'claude', model: 'sonnet' })
+    const token = recorder.callStart(msg, 'a1', 'bash', { command: 'ls' })!
+    // The step is in the reply, but syncSteps hasn't written it yet: the call comes back first.
+    msg.run = { ...msg.run!, steps: [step] }
+    recorder.callEnd(token, msg, 'ok', false)
+
+    const nodes = index.nodes({ messageId: 'm1' }).nodes
+    const call = nodes.find((n) => n.kind === 'call')!
+    const parent = nodes.find((n) => n.id === call.parentId)!
+    expect(parent).toMatchObject({ kind: 'step', tool: 'bash' })
+    expect(parent.key).toBe(trajectoryKey.step('s1'))
+
+    // The step's own pass only updates that node: same id, still the call's parent.
+    recorder.syncSteps(msg)
+    const steps = index.nodes({ messageId: 'm1' }).nodes.filter((n) => n.kind === 'step')
+    expect(steps.map((n) => n.id)).toEqual([parent.id])
+    expect(index.node(call.id)!.parentId).toBe(parent.id)
   })
 
   it('cuts a payload at capture, keeping how much there was', async () => {

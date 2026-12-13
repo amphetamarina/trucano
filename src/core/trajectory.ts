@@ -10,9 +10,10 @@ import {
   TRAJECTORY_REQUEST_MAX,
   TRAJECTORY_RESPONSE_MAX,
   trajectoryKey,
+  type TrajectoryNode,
   type TrajectoryStatus
 } from '../shared/trajectory'
-import type { Message, RunStatus } from '../shared/types'
+import type { Message, RunStatus, Step } from '../shared/types'
 import { keyArg, maskSecrets } from './step-text'
 import type { TrajectoryIndex } from './trajectory-db'
 
@@ -177,14 +178,40 @@ export class TrajectoryRecorder {
     if (!node) return
     const body = this.payload(open.agentId, { arguments: open.arguments, result }, TRAJECTORY_CALL_MAX)
     this.deps.index.putBlob(node.id, body.text, body.bytes, body.cut)
-    // The call under the step it ran as: the same name, and a step no other call took.
+    // The call under the step it ran as: the same name, and a step no other call took. The step's node
+    // is written here when the step's own pass hasn't come yet (runs.ts saves a step before the call
+    // runs, so this is a guard for any order), and a call never lands beside its step as a sibling.
     const step = [...(msg.run?.steps ?? [])].reverse().find((s) => s.tool === open.name && !this.usedSteps.has(s.id))
     if (step) {
       this.usedSteps.add(step.id)
-      const stepNode = this.deps.index.nodeByKey(trajectoryKey.step(step.id))
+      const attempt = this.attempts.get(msg.id)
+      const stepNode =
+        this.deps.index.nodeByKey(trajectoryKey.step(step.id)) ?? (attempt ? this.putStep(msg, attempt, step) : undefined)
       if (stepNode) this.deps.index.setParent(token, stepNode.id)
     }
     this.deps.index.closeNode(token, isError ? 'error' : 'done', Date.now())
+  }
+
+  // One step's node, as both the reply's own pass and a call that comes back early write it.
+  private putStep(msg: Message, attempt: Attempt, s: Step): TrajectoryNode {
+    const agentId = msg.author.kind === 'agent' ? msg.author.id : null
+    const ended = s.status === 'running' ? null : Date.now()
+    return this.deps.index.putNode({
+      key: trajectoryKey.step(s.id),
+      parentId: attempt.id,
+      kind: 'step',
+      conversationId: msg.conversationId,
+      threadId: msg.threadId ?? null,
+      messageId: msg.id,
+      agentId,
+      title: this.clean(agentId, s.label),
+      detail: s.detail ? this.clean(agentId, s.detail) : null,
+      tool: s.tool ?? null,
+      status: s.status,
+      at: msg.at,
+      endedAt: ended,
+      ms: s.ms ?? null
+    })
   }
 
   // The reply's steps as they are now: what it thought, what it said, the calls that came before
@@ -192,26 +219,7 @@ export class TrajectoryRecorder {
   syncSteps(msg: Message): void {
     const attempt = this.attempts.get(msg.id)
     if (!attempt || !msg.run) return
-    const agentId = msg.author.kind === 'agent' ? msg.author.id : null
-    for (const s of msg.run.steps) {
-      const ended = s.status === 'running' ? null : Date.now()
-      this.deps.index.putNode({
-        key: trajectoryKey.step(s.id),
-        parentId: attempt.id,
-        kind: 'step',
-        conversationId: msg.conversationId,
-        threadId: msg.threadId ?? null,
-        messageId: msg.id,
-        agentId,
-        title: this.clean(agentId, s.label),
-        detail: s.detail ? this.clean(agentId, s.detail) : null,
-        tool: s.tool ?? null,
-        status: s.status,
-        at: msg.at,
-        endedAt: ended,
-        ms: s.ms ?? null
-      })
-    }
+    for (const s of msg.run.steps) this.putStep(msg, attempt, s)
   }
 
   // The reply ended, however it ended: what it answered, and the attempt's own end.
