@@ -50,6 +50,9 @@ win.on('pageerror', (e) => errors.push(String(e)))
 win.on('console', (m) => m.type() === 'error' && errors.push(m.text()))
 
 const shots = []
+// Set when the agent's computer section runs but the service card does not show up; that step
+// reports itself where it happens, so the frame count below does not blame the number.
+let servicePanelMissing = false
 const shot = async (name) => {
   shots.push(name)
   await win.screenshot({ path: `${out}/${name}.png` })
@@ -223,6 +226,11 @@ if (hasDocker) {
     await open.first().click()
     await win.waitForTimeout(1500)
     await shot('23-painel-servico')
+  } else {
+    // The card only shows up when the service came up, so its absence is a step that did not
+    // happen: say which one, instead of letting the frame count below report it as a number.
+    servicePanelMissing = true
+    errors.push('tour: the service card never appeared, so 23-painel-servico was not written')
   }
 } else {
   console.log('tour: no docker here, so the computer section (frames 20 to 23) is skipped')
