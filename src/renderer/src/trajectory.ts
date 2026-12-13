@@ -99,9 +99,9 @@ export const editTrajectoryNote = (noteId: string, text: string): Promise<{ note
 export const removeTrajectoryNote = (noteId: string): Promise<{ ok: true }> => ask('trajectoryNoteDelete', { noteId })
 export const loadTrajectoryNotes = (q: TrajectoryNotesQuery): Promise<TrajectoryNotesPage> => ask('trajectoryNotes', q)
 
-// How many nodes one page of the tree brings; "older" asks for the next page from `nextBefore`.
-export const TRAJECTORY_PAGE = 400
-// How many comments one page of the list brings.
+// How many nodes one page of the tree brings, and how many comments one page of the list does: the
+// same sizes the core keeps (src/shared/trajectory.ts), so a page here is a page there.
+export const TRAJECTORY_PAGE = 200
 export const NOTES_PAGE = 200
 
 // The nodes as a tree, in the order they happened: children by `seq`, roots first, and a node whose

@@ -179,7 +179,7 @@ describe('the tree', () => {
   it('shows the prompt, the reply, the tool call and what was sent, with the counts', async () => {
     await render(<TrajectoryPage />)
 
-    expect(loadTrajectory).toHaveBeenCalledWith({ conversationId: 'c1', limit: 400 })
+    expect(loadTrajectory).toHaveBeenCalledWith({ conversationId: 'c1', limit: 200 })
     // A step comes open (what kept a payload starts folded: it is read on the click).
     for (const shown of ['Conserte o login', 'Lia', 'bash', 'npm test', '48s', 'What was sent', '1 step · 0 marked · 0 comments', 'in #geral']) expect(text()).toContain(shown)
   })
@@ -239,7 +239,7 @@ describe('the tree', () => {
 
     await click(button('Load older'))
 
-    expect(loadTrajectory).toHaveBeenLastCalledWith({ conversationId: 'c1', limit: 400, before: 900 })
+    expect(loadTrajectory).toHaveBeenLastCalledWith({ conversationId: 'c1', limit: 200, before: 900 })
   })
 })
 
