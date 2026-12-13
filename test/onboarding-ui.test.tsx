@@ -523,7 +523,7 @@ describe('the sidebar and the missions', () => {
     expect(labels()).toEqual(['Aprovações', 'Operação', 'geral', 'Tuca', 'Lia', 'Organograma'])
     expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
     await render(<Hub tab="routines">{null}</Hub>)
-    expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites'])
+    expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites', 'Trajetória'])
     expect(document.querySelector('.hub__title')?.textContent).toBe('Operação')
     // Opened, it stops being new.
     expect(store.updateSettings).toHaveBeenCalledWith({ onboarding: { done: true, fresh: true, seen: ['routines'] } })
@@ -538,7 +538,7 @@ describe('the sidebar and the missions', () => {
       await render(<Hub tab="memory">{null}</Hub>)
       expect(tabs()).toEqual(['Memória', 'Wiki', 'Skills', 'Documentos'])
       await render(<Hub tab="usage">{null}</Hub>)
-      expect(tabs()).toEqual(['Rotinas', 'Boletim', 'Uso e limites'])
+      expect(tabs()).toEqual(['Rotinas', 'Boletim', 'Uso e limites', 'Trajetória'])
     }
   })
 
