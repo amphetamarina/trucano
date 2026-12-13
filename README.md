@@ -13,12 +13,11 @@ environment the app needs to open.
 
 ```bash
 nix develop
-npm ci
+npm ci && npm run build
 npm run dev
 ```
 
 See [docs/nix.md](docs/nix.md) for what the shell sets and for the tests that still fail on NixOS.
-
 
 ## License
 
