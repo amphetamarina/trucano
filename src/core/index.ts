@@ -1396,7 +1396,7 @@ const docs = new Docs({
   }
 })
 docs.init() // the folder is read behind: `docs.loaded`
-// The Trajetória: o que cada resposta fez, num banco próprio (src/core/trajectory.ts, trajectory-db.ts).
+// The Trajectory: what each reply did, in its own database (src/core/trajectory.ts, trajectory-db.ts).
 const trajectoryIndex = new TrajectoryIndex(join(dataDir, 'trajectory.db'))
 const trajectory = new TrajectoryRecorder({ index: trajectoryIndex, mask: (agentId, text) => vault.mask(agentId, text) })
 people.docsInbox = (person) => ({ documents: docs.waitingFor(person), docDates: docs.datesFor(person) })

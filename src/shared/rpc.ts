@@ -250,7 +250,7 @@ export interface Api {
   usage(): UsageReport
   executions(p: { days: number; agentId?: string; status?: ExecutionFilter; beforeAt?: number; beforeId?: string }): ExecutionPage // finished replies the viewer may read, a page at a time
   executionSteps(p: { messageId: string }): ExecutionStep[]
-  // A Trajetória: a árvore do que cada resposta fez, sem os payloads; cada um abre sob demanda.
+  // The Trajectory: the tree of what each reply did, without the payloads; each one opens on demand.
   trajectory(p: { conversationId?: string; threadId?: string; messageId?: string; limit?: number; before?: number }): TrajectoryTree
   trajectoryNode(p: { nodeId: string }): { node: TrajectoryNode; blob: string | null }
   trajectoryCheck(p: { nodeId: string; checked: boolean }): { node: TrajectoryNode }
