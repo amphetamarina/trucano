@@ -44,6 +44,7 @@ export interface TrajectoryNote {
   conversationId?: string
   agentId?: string
   messageId?: string
+  nodeAt?: number // when the node happened (the note's own time is `at`), for who may read it
 }
 
 export interface TrajectoryTree {

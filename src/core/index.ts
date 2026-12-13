@@ -3779,7 +3779,7 @@ const api: Handlers = {
     if (q.conversationId) reach(ctx, q.conversationId)
     const limit = Math.min(Math.max(1, Math.trunc(q.limit ?? TRAJECTORY_PAGE)), TRAJECTORY_PAGE_MAX)
     const page = trajectoryIndex.notes({ ...q, limit })
-    const notes = page.notes.filter((n) => !!n.conversationId && seesTrajectory(ctx, { conversationId: n.conversationId, at: n.at }))
+    const notes = page.notes.filter((n) => !!n.conversationId && seesTrajectory(ctx, { conversationId: n.conversationId, at: n.nodeAt ?? n.at }))
     return { notes, nextBefore: page.nextBefore }
   },
   unpairTelegram: () => void (telegram && bg(telegram.unpair(), 'unpairTelegram')),

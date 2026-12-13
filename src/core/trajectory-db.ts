@@ -72,6 +72,7 @@ const toNote = (r: Row): TrajectoryNote => ({
         nodeKey: text(r['node_key']),
         nodeTitle: text(r['node_title']),
         conversationId: text(r['conversation_id']),
+        ...(r['node_at'] == null ? {} : { nodeAt: Number(r['node_at']) }),
         ...(r['agent_id'] == null ? {} : { agentId: text(r['agent_id']) }),
         ...(r['message_id'] == null ? {} : { messageId: text(r['message_id']) })
       })
@@ -248,7 +249,7 @@ export class TrajectoryIndex {
       params.push(q.before)
     }
     const limit = pageSize(q.limit, TRAJECTORY_NOTES_PAGE)
-    const sql = `SELECT o.*, n.key AS node_key, n.title AS node_title, n.conversation_id, n.agent_id, n.message_id FROM trajectory_notes o JOIN trajectory_nodes n ON n.id = o.node_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY o.at DESC, o.id DESC LIMIT ?`
+    const sql = `SELECT o.*, n.key AS node_key, n.title AS node_title, n.conversation_id, n.agent_id, n.message_id, n.at AS node_at FROM trajectory_notes o JOIN trajectory_nodes n ON n.id = o.node_id ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY o.at DESC, o.id DESC LIMIT ?`
     const rows = this.db.prepare(sql).all(...params, limit + 1) as Row[]
     const more = rows.length > limit
     const page = rows.slice(0, limit).map(toNote)
