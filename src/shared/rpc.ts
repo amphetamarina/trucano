@@ -1,5 +1,12 @@
 // The contract between the renderer and the core, carried over a MessagePort.
 import type { Answer } from './questions'
+import type { MiniApp } from './types'
+
+// What a mini-app's call comes back as (src/core/mini-apps.ts callMiniApp).
+export type MiniAppCallResult = { ok: true; result: unknown } | { ok: false; error: string; confirm?: true }
+// What a page asks of its own data, and a change to it as open pages hear it (src/core/mini-apps.ts).
+export type MiniAppDataOp = { op: 'list' } | { op: 'put'; id: string; value: unknown } | { op: 'remove'; id: string } | { op: 'summary'; text: string }
+export type MiniAppDataChange = { op: 'put'; id: string; value: unknown; by?: string; at: number } | { op: 'remove'; id: string; at: number }
 import type { HermesPreview } from './hermes-import'
 import type { Lang } from './lang'
 import type { HookCheck, HookService, RoutineCalls, ExecutionFilter, ExecutionPage, ExecutionStep, TracesTest, TracesView, MessageHit, Specialty } from './types'
@@ -24,6 +31,7 @@ export interface Snapshot {
   approvals: Approval[]
   memories: Memory[]
   artifacts: Artifact[]
+  miniApps?: MiniApp[] // the mini-apps this person sees (src/core/mini-apps.ts), with their own pins
   computers: ComputerInfo[]
   browsers: BrowserView[]
   routines: Routine[]
@@ -123,6 +131,7 @@ export interface Api {
   stopLogin(p: { id: string }): void
   addAccount(p: { engine: AccountEngine; name: string }): Account
   loginAccount(p: { id: string; screen?: boolean }): { opened: boolean; command: string; screen?: LoginScreen }
+  renameAccount(p: { id: string; name: string }): void
   removeAccount(p: { id: string }): void
   installEngine(p: { engine: EngineId }): { opened: boolean; command: string; needsNode?: boolean } // needsNode: an npm install with no npm here
   setupEngine(p: { engine: EngineId }): SetupState // Codex or Claude Code with no terminal: downloaded, then the CLI's own sign-in in the browser
@@ -163,6 +172,9 @@ export interface Api {
   updateTool(p: { connectorId: string; name: string; patch: Partial<Pick<ConnectorTool, 'cls' | 'enabled' | 'highRisk'>> }): void
   shareComputer(p: { connectorId: string; agentIds: string[] }): void // a computer lent to this server: exactly these agents may use it (its person or an admin)
   decideApproval(p: { id: string; decision: 'approved' | 'refused'; reason?: string; always?: boolean }): void // always: the agent may use that tool without asking again
+  miniAppCall(p: { appId: string; name: string; args: Record<string, unknown>; confirmed?: boolean }): Promise<MiniAppCallResult> // a mini-app's call; one that writes only once confirmed in the window
+  miniAppData(p: { appId: string; op: MiniAppDataOp }): Promise<MiniAppCallResult> // what a mini-app keeps of its own: its records and its summary line
+  pinMiniApp(p: { id: string; pinned: boolean }): void // in my sidebar, or out of it
   addMemory(p: { scope: MemoryScope; text: string }): void
   editMemory(p: { id: string; text: string }): void
   confirmMemory(p: { id: string }): void // "still valid"
@@ -313,7 +325,7 @@ export interface Api {
   docRestoreVersion(p: { id: string; n: number }): Promise<Doc> // an older version's bytes become a new version
   docToWiki(p: { id: string }): Promise<WikiSource> // the curator reads it into the wiki's pages, as a file dropped there; only from a folder everyone sees
   docSearch(p: { q: string; folderId?: string }): DocHit[]
-  searchMessages(p: { q: string }): MessageHit[] // ⌘K: the messages this person sees that have these words; throws 'busy' when held back
+  searchMessages(p: { q: string; conversationId?: string }): MessageHit[] // ⌘K: the messages this person sees that have these words; throws 'busy' when held back
   docByArtifact(): Record<string, { docId: string; folderId: string }> // artifacts kept as documents, for "Guardado em…" in the chat
   docDecide(p: { id: string; ok: boolean; note?: string; version?: number }): Promise<Doc> // approves what waits, or asks for changes (note required); the agent that made it is told
   docMakeOfficial(p: { id: string }): Doc // a draft (or one waiting) that counts as it is
@@ -424,6 +436,8 @@ export type CoreEvent =
   | { type: 'browser_frame'; agentId: string; lane: string; person?: string; frame: string; conversationId?: string } // the browser's screen as it changes, without the rest of its view (lane: which profile; person: whose, when it is one person's; conversationId: whom it works for, who may see it)
   | { type: 'browser_sessions'; for?: string } // where the browsers are signed in changed: read browserSessions() again (for: the person whose profile it was; unset: the team's)
   | { type: 'artifact'; artifact: Artifact }
+  | { type: 'mini_app'; app: MiniApp; for?: string } // made or changed (its pinned is the reader's own); for: a pin, its person's alone
+  | { type: 'mini_app_data'; appId: string; change: MiniAppDataChange } // one of an app's records set or taken out: open pages get it
   | { type: 'routine'; routine: Routine }
   | { type: 'routine_removed'; id: string; for?: string } // for: a DM's person, the only one who saw it
   | { type: 'conversation_removed'; id: string; for?: string }
@@ -439,7 +453,7 @@ export type CoreEvent =
   | { type: 'invites' } // an invite was made, taken back, renewed or used: admins read listInvites() again
 
 // Every kind of event, so a test can go through them all (people.ts's eventFor decides each one's audience).
-export const CORE_EVENT_TYPES = ['voice', 'node', 'tasks', 'message', 'delta', 'thinking', 'agent', 'agent_removed', 'conversation', 'settings', 'connector', 'connector_removed', 'approval', 'memory', 'memory_removed', 'computer', 'browser', 'browser_frame', 'browser_sessions', 'artifact', 'routine', 'routine_removed', 'conversation_removed', 'skill', 'skill_removed', 'wiki', 'docs', 'people', 'inbox', 'delegations', 'leaves', 'invites', 'whatsapp'] as const satisfies readonly CoreEvent['type'][]
+export const CORE_EVENT_TYPES = ['voice', 'node', 'tasks', 'message', 'delta', 'thinking', 'agent', 'agent_removed', 'conversation', 'settings', 'connector', 'connector_removed', 'approval', 'memory', 'memory_removed', 'computer', 'browser', 'browser_frame', 'browser_sessions', 'artifact', 'mini_app', 'mini_app_data', 'routine', 'routine_removed', 'conversation_removed', 'skill', 'skill_removed', 'wiki', 'docs', 'people', 'inbox', 'delegations', 'leaves', 'invites', 'whatsapp'] as const satisfies readonly CoreEvent['type'][]
 // …and none left out: a new kind of event fails to compile here until it's listed.
 type _AllListed = Exclude<CoreEvent['type'], (typeof CORE_EVENT_TYPES)[number]> extends never ? true : never
 export const _allEventsListed: _AllListed = true

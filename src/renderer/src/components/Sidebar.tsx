@@ -21,6 +21,7 @@ import {
   setTab,
   openDm,
   pendingApprovals,
+  pinMiniApp,
   shortcut,
   updateSettings,
   useStore,
@@ -58,10 +59,14 @@ import { FoldToggle, useFold } from './Fold'
 import { MissionsCard, useSidebarParts } from './Missions'
 import { UpdateNote } from './Update'
 import { SidebarFoot, WorkspaceMenu } from './Workspaces'
+import { useDesktopLayout } from './DesktopBar'
+import { ActivityButton } from './Activity'
+import { chatDrop } from './Conversation'
 import { Glyph, hubOf, hubTab, hubTitle, openHub, useHubTabs, type HubId } from './Hubs'
 import { AgentAvatar, Icon, MeAvatar, TucaMark, useJustEnded, type IconName } from './ui'
 import { setChannelHidden, setHidden, topLabel, useAvailable, useHidden, useHiddenChannels, useWaitingIn, type TopItem } from './sidebar-top'
 import { TourOffer } from './Coach'
+import { MiniAppMark } from './MiniApp'
 import { canRevoke } from './People'
 import { cancelInvite, inviteDates, inviteSummary, renewAndShow } from './InviteFlow'
 
@@ -308,6 +313,7 @@ function groupAgents(agents: Agent[], agentOrder?: string[], sectorOrder?: strin
 }
 
 export function Sidebar(): ReactNode {
+  const desktop = useDesktopLayout()
   // Only what it draws: the whole state changes with every step an agent takes.
   const conversations = useStore((s) => s.conversations)
   const agents = useStore((s) => s.agents)
@@ -349,6 +355,9 @@ export function Sidebar(): ReactNode {
   const archived = agents.filter((a) => a.archived && a.kind !== 'tuca' && (!a.deleted || dmOf.has(a.id)))
   const groups = useMemo(() => groupAgents(agents, settings.agentOrder, settings.sectorOrder), [agents, settings.agentOrder, settings.sectorOrder])
   const [menu, setMenu] = useState<MenuState>(null)
+  const pinnedApps = useStore((s) => s.miniApps.filter((a) => a.pinned))
+  const anyApps = useStore((s) => s.miniApps.length > 0)
+  const view = useStore((s) => s.view)
   const closeMenu = useCallback(() => setMenu(null), [])
   const menuAt = useCallback((at: { x: number; y: number }, items: MenuItem[]) => setMenu({ ...at, items }), [])
   // The top of the sidebar: what this one has, less what the person took out (Aprovações back while something waits).
@@ -556,12 +565,35 @@ export function Sidebar(): ReactNode {
     )
   }
 
+  const sidebarToggleLabel = desktop && (desktop.peek || (!desktop.collapsed && !desktop.focus)) ? L('ui.desktop.collapse') : L('ui.desktop.expand')
+
   return (
     <aside className="sidebar">
       <div className="sidebar__drag" />
       {/* Back and forward are the keyboard's (⌘[ and ⌘], Alt+arrows) and the mouse's side buttons (App.tsx). */}
       <div className="workspace">
         <WorkspaceMenu />
+        {desktop && (
+          <div className="workspace__actions">
+            <ActivityButton />
+            <button
+              className="icon-btn icon-btn--sm"
+              aria-label={L('ui.dialogs.goTo')}
+              title={`${L('ui.dialogs.goTo')} · ${shortcut(platform, 'K')}`}
+              onClick={() => openDialog({ kind: 'search' })}
+            >
+              <Icon name="search" size={14} />
+            </button>
+            <button
+              className="icon-btn icon-btn--sm"
+              aria-label={sidebarToggleLabel}
+              title={`${sidebarToggleLabel} · ${shortcut(platform, 'Shift+B')}`}
+              onClick={desktop.toggle}
+            >
+              <Icon name="panel" size={15} />
+            </button>
+          </div>
+        )}
       </div>
 
       {team && me && (
@@ -592,6 +624,31 @@ export function Sidebar(): ReactNode {
         ))}
         <DropZone sort={navSort} id="end:nav" className="nav-drop" />
         {tucked.length > 0 && <Tucked items={tucked} />}
+
+        {/* Mini-apps I kept (components/MiniApp.tsx): one click opens each, with its data fetched again. */}
+        {anyApps && (
+          <Section
+            id="apps"
+            label={L('ui.sidebar.apps')}
+            action={
+              <button className={`mapp-seeall ${view?.kind === 'apps' ? 'is-active' : ''}`} onClick={() => navigate({ kind: 'apps' })}>
+                {L('ui.miniApp.seeAll')}
+              </button>
+            }
+          >
+            {pinnedApps.map((a) => (
+              <button
+                key={a.id}
+                className={`nav-item ${view?.kind === 'app' && view.id === a.id ? 'is-active' : ''}`}
+                onClick={() => navigate({ kind: 'app', id: a.id })}
+                onContextMenu={(e) => open(e, [{ label: L('ui.miniApp.unpin'), icon: 'x', onClick: () => pinMiniApp(a.id, false) }])}
+              >
+                <MiniAppMark size={18} />
+                <span className="nav-item__label">{a.title}</span>
+              </button>
+            ))}
+          </Section>
+        )}
 
         <Section
           id="channels"
@@ -849,7 +906,7 @@ const ChannelItem = memo(function ChannelItem({ id, name, unread, closed, person
   // A question or approval waits on the person here: the row stays in place while its folder is folded.
   const attention = !!waiting
   return (
-    <button className={`nav-item ${active ? 'is-active' : ''} ${unread ? 'is-unread' : ''} ${attention ? 'is-attention' : ''}`} onClick={() => navigate({ kind: 'conversation', id })}>
+    <button {...chatDrop(id)} className={`nav-item ${active ? 'is-active' : ''} ${unread ? 'is-unread' : ''} ${attention ? 'is-attention' : ''}`} onClick={() => navigate({ kind: 'conversation', id })}>
       <Icon name={person ? 'user' : closed ? 'lock' : 'hash'} />
       <span className="nav-item__label">{name}</span>
       {waiting ? <WaitingMark title={waiting} /> : <LiveDot working={working} />}
@@ -902,7 +959,7 @@ const AgentRow = memo(function AgentRow({ id, dm, unread, owner }: { id: string;
   const settingsLabel = L('ui.sidebar.nameSSettings', { name: agent.name })
   return (
     <>
-      <button className={`nav-item ${active ? 'is-active' : ''} ${unread ? 'is-unread' : ''} ${attention ? 'is-attention' : ''}`} onClick={() => (dm ? navigate({ kind: 'conversation', id: dm }) : agent.archived ? navigate({ kind: 'agent', id }) : void openDm(id))}>
+      <button {...(dm && chatDrop(dm))} className={`nav-item ${active ? 'is-active' : ''} ${unread ? 'is-unread' : ''} ${attention ? 'is-attention' : ''}`} onClick={() => (dm ? navigate({ kind: 'conversation', id: dm }) : agent.archived ? navigate({ kind: 'agent', id }) : void openDm(id))}>
         <AgentAvatar agent={agent} size={18} busy={working} />
         <span className="nav-item__label">{agent.name}</span>
         <RoleMeta role={agent.role} owner={owner} />

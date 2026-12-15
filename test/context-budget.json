@@ -4,34 +4,34 @@
     "agent in a DM": {
       "system": 6697,
       "live": 2874,
-      "tools": 26319
+      "tools": 28008
     },
     "agent in a channel": {
       "system": 6967,
       "live": 2874,
-      "tools": 26319
+      "tools": 28008
     },
     "Truca": {
       "system": 12715,
       "live": 2729,
-      "tools": 31178
+      "tools": 32867
     }
   },
   "en": {
     "agent in a DM": {
       "system": 6692,
       "live": 2893,
-      "tools": 26683
+      "tools": 28283
     },
     "agent in a channel": {
       "system": 6967,
       "live": 2893,
-      "tools": 26683
+      "tools": 28283
     },
     "Truca": {
       "system": 13215,
       "live": 2710,
-      "tools": 31799
+      "tools": 33399
     }
   }
 }

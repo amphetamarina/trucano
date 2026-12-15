@@ -73,7 +73,7 @@ export function reservesOf(agent: Pick<Agent, 'fallbackModelId' | 'fallbackAccou
   return [first, ...(agent.moreReserves ?? [])].slice(0, MAX_RESERVES)
 }
 
-// The agents of the team: not archived, and not the Truca, who belongs to the app.
+// The agents of the team: not archived, and not the Tuca, who belongs to the app.
 export const isTeam = (a: Pick<Agent, 'archived' | 'kind'>): boolean => !a.archived && a.kind !== 'tuca'
 
 export interface Agent {
@@ -188,7 +188,7 @@ export interface Conversation {
   owner?: string // a DM's person: one DM per agent and person, and only they read it
   createdBy?: string // a channel's maker: they (and admins) rename it, change its topic and its agents
   proactive?: boolean // false: no agent is called in here on its own, only who is mentioned or picked; on unless false
-  title?: string // a conversation with the Truca: what it is about, in a few words (the person has several, one per request)
+  title?: string // a conversation with the Tuca: what it is about, in a few words (the person has several, one per request)
   label?: string // a channel's name as it was typed ("Feira de dezembro"): what Leve shows; `name` stays the #slug
   people?: ChannelPerson[] // a closed channel: only these people read it (the owner and admins too, unless they are in it), oldest first; unset: everyone's
   pair?: boolean // a conversation between two people (its `people`), and no one else: no name, no agents of its own, no one added
@@ -259,7 +259,7 @@ export interface Receipt {
 
 export type RunStatus = 'working' | 'waiting_input' | 'waiting_approval' | 'done' | 'stopped' | 'limit_reached' | 'failed' | 'interrupted' | 'paused'
 
-// What the Truca asks leave to do himself, when no one on the team does it (do_it_myself, src/core/tuca-leave.ts):
+// What the Tuca asks leave to do himself, when no one on the team does it (do_it_myself, src/core/tuca-leave.ts):
 // on the reply whose question card asks it. `state`: how the person answered, once they did.
 export interface LeaveAsk {
   kind: string // the kind of thing, in a few words ("pesquisa de preços"): what "no need to ask again" holds for
@@ -270,7 +270,7 @@ export interface LeaveAsk {
   state?: 'once' | 'always' | 'colleague' | 'wait'
 }
 
-// What a person let the Truca do himself. It is theirs, never his: each person's Truca works with what that
+// What a person let the Tuca do himself. It is theirs, never his: each person's Tuca works with what that
 // person allowed, and they take it back whenever they want.
 export interface TucaLeave {
   id: string
@@ -287,7 +287,7 @@ export interface TucaLeave {
   at: number
 }
 
-// What the Truca wrote for the people who make Tucano (propose_feedback). Never sent by him: the card opens
+// What the Tuca wrote for the people who make Tucano (propose_feedback). Never sent by him: the card opens
 // the "Enviar feedback" window with it, and the person sends it from there.
 export interface FeedbackDraft {
   kind: 'bug' | 'idea' | 'other'
@@ -303,7 +303,7 @@ export interface Run {
   startedAt?: number // when this attempt started, on a reply tried again (its message keeps the first `at`)
   receipt?: Receipt
   approvalId?: string
-  readService?: true // the Truca read someone's service (an email, a file) in this reply: his commands after it wait for an ok
+  readService?: true // the Tuca read someone's service (an email, a file) in this reply: his commands after it wait for an ok
   outside?: boolean // it read something from outside (a connector's answer, a page, an app, the web, a trigger's event): what goes out after asks first, with the guard on
   outsideChats?: string[] // with `outside`: all of it came from these WhatsApp conversations (chatKey), and nothing else from outside
   error?: string // what happened and what to do, for people (src/shared/errors.ts)
@@ -337,9 +337,10 @@ export interface Run {
   task?: string // what this reply was asked beyond the conversation; kept only while it can be tried again or go on
   work?: string // the piece of work it counts toward, e.g. the issue "OAB-65" (spec §20)
   result?: ResultCard // what this reply settled, as a card (deliver_result): a title, a few lines, what could come next
-  agentDraft?: AgentDraft // an agent the Truca proposed with propose_agent, shown as a card
-  feedbackDraft?: FeedbackDraft // a bug or an idea for the people who make Tucano, written by the Truca with propose_feedback: the person reviews and sends it
-  leave?: LeaveAsk // the Truca's question on this reply asks leave to do something himself (do_it_myself): what for, and how it was answered
+  appId?: string // the mini-app this reply made or changed (create_app, update_app): shown running under it
+  agentDraft?: AgentDraft // an agent the Tuca proposed with propose_agent, shown as a card
+  feedbackDraft?: FeedbackDraft // a bug or an idea for the people who make Tucano, written by the Tuca with propose_feedback: the person reviews and sends it
+  leave?: LeaveAsk // the Tuca's question on this reply asks leave to do something himself (do_it_myself): what for, and how it was answered
   proposal?: Proposal // what an agent proposed, from before a reply could hold several (read both with proposalsOf)
   proposals?: Proposal[] // what an agent proposed in this reply (changes to agents, routines, channels, teams), shown as a group of cards
   delegation?: DelegationRef // on the message that opens a piece of handed work in its agent's channel, on an answer given there in the asker's name, and on what brings its answer or its question back
@@ -410,7 +411,7 @@ export interface Delegation {
   endedAt?: number
 }
 
-// An agent the Truca proposes. Nothing exists until the person creates it.
+// An agent the Tuca proposes. Nothing exists until the person creates it.
 export interface AgentDraft {
   id?: string // given when proposed: the core applies a card once by it (unset on cards from before)
   name: string
@@ -423,15 +424,15 @@ export interface AgentDraft {
   web: boolean
   grants: Record<string, GrantLevel> // connector id → level; least access by default
   task?: string // a first task to try it with
-  rehearsal?: string // what it would deliver on a real case, which the Truca did once himself, reading only
+  rehearsal?: string // what it would deliver on a real case, which the Tuca did once himself, reading only
   reason?: string
   state?: 'created' | 'dismissed' | 'undone'
   agentId?: string // once created
-  auto?: true // created by itself when the Truca proposed it (Settings.tucaApplyNow), not by a click
+  auto?: true // created by itself when the Tuca proposed it (Settings.tucaApplyNow), not by a click
   undo?: UndoInfo // once created: how to take it back
 }
 
-// How long a change the Truca applied can be taken back with Desfazer.
+// How long a change the Tuca applied can be taken back with Desfazer.
 export const UNDO_HOURS = 24
 
 // What taking an applied card back needs: until when, and what to check first, so a later change
@@ -451,7 +452,7 @@ export interface TextChange {
   after: string
 }
 
-// What the Truca may propose to change in an agent that exists.
+// What the Tuca may propose to change in an agent that exists.
 export type AgentChanges = Partial<Pick<Agent, 'name' | 'handle' | 'role' | 'color' | 'instructions' | 'modelId' | 'effort' | 'web' | 'grants' | 'limit' | 'computer' | 'computerKind' | 'browser' | 'folders' | 'fallbackModelId'>>
 // What grants access or spends money: connectors, the month's limit, a computer (a shell), a
 // browser, folders lent to the computer. Asked for on a card, these always wait for a person's click.
@@ -460,7 +461,7 @@ export const isAccessChange = (k: string): boolean => ACCESS_CHANGES.includes(k)
 export const onlyAccessChanges = (c: AgentChanges): boolean => Object.keys(c).every(isAccessChange)
 
 // A change an agent proposes to what exists, or a new routine, channel or team: a card under its message
-// with Aplicar and Descartar. Nothing changes until the person applies it, except what the Truca changes
+// with Aplicar and Descartar. Nothing changes until the person applies it, except what the Tuca changes
 // inside the app (Settings.tucaApplyNow): that applies when his reply ends, and the card offers Desfazer. `appliedId`: the agent,
 // routine or channel it made or changed; `error`: why applying it didn't work.
 // A reply may hold several (a group under it, each applied on its own or all at once). `needs`: agents
@@ -473,7 +474,7 @@ export type Proposal = (
   | { kind: 'channel'; name: string; topic?: string; members: string[]; threads?: boolean }
   | { kind: 'archive'; agentIds: string[]; names: string[] } // agents archived at once; Desfazer brings them back, with the routines it turned off
   | { kind: 'team'; agents: AgentDraft[]; channel?: { name: string; topic?: string; threads?: boolean }; agentIds?: string[] } // several agents at once, and a channel with them; agentIds: the ones it made, in order
-) & { id?: string; reason?: string; state?: 'applied' | 'dismissed' | 'undone'; appliedId?: string; error?: string; needs?: string[]; auto?: true; undo?: UndoInfo } // id: given when proposed, the core applies a card once by it (unset on cards from before); auto: applied by itself, as the Truca proposed it; undo: how to take it back
+) & { id?: string; reason?: string; state?: 'applied' | 'dismissed' | 'undone'; appliedId?: string; error?: string; needs?: string[]; auto?: true; undo?: UndoInfo } // id: given when proposed, the core applies a card once by it (unset on cards from before); auto: applied by itself, as the Tuca proposed it; undo: how to take it back
 
 export type RoutinesAction = 'delete' | 'enable' | 'disable'
 
@@ -586,11 +587,11 @@ export interface Inbox {
   joined?: { personId: string; at: number; restored?: boolean }[] // whoever came in with an invite I made, in the last 14 days, until I dismiss it
 }
 
-// A Truca card a member couldn't apply, sent to the admins: the card alone, not the DM it came from.
+// A Tuca card a member couldn't apply, sent to the admins: the card alone, not the DM it came from.
 export interface InboxProposal {
   id: string // the card's message
   index?: number // which of its proposals (unset: the first)
-  agentId: string // who proposed it (the Truca)
+  agentId: string // who proposed it (the Tuca)
   proposal: Proposal
   by: string // the member who asked
   at: number
@@ -632,7 +633,7 @@ export interface InviteInfo {
   role?: Exclude<Role, 'owner'>
   access?: 'all' | 'picked'
   people?: { name: string; role: Role }[] // who is here already (a few)
-  agents?: { name: string; role: string; picture?: string; tuca?: true }[] // the agents they will see (a few), the Truca first
+  agents?: { name: string; role: string; picture?: string; tuca?: true }[] // the agents they will see (a few), the Tuca first
   leve?: boolean // whoever invited uses the Leve: the page speaks of colleagues and groups
 }
 
@@ -773,7 +774,7 @@ export interface Settings {
     channel?: string // the channel the introduction made, where the first message waits
     tour?: { done?: string[]; skipped?: boolean } // the marks over the real screens, once each
     // Someone who came in with an invite: who invited them (name and id), what they do, when, and
-    // whether the app already opened on their welcome from the Truca (landed: once).
+    // whether the app already opened on their welcome from the Tuca (landed: once).
     guest?: { by?: string; byId?: string; about?: string; at?: number; landed?: true }
     teamNameSkipped?: true // "Agora não" to the team's name before the first invite (Completo): not asked again
     loneCardHidden?: true // "Agora não" on the Leve's "Trabalhe com o seu time aqui": alone on a server on purpose
@@ -801,7 +802,7 @@ export interface Settings {
   // The owner of an install that updated was asked once, in a window over the app (UsageAsk), whatever they said.
   // Only that it was asked: it says nothing about consent, which is `telemetry` alone.
   telemetryAsked?: boolean
-  tucaApplyNow?: boolean // what the Truca changes inside the app (agents, teams, channels, routines) applies at once, with Desfazer; access waits for a click. Unset: on
+  tucaApplyNow?: boolean // what the Tuca changes inside the app (agents, teams, channels, routines) applies at once, with Desfazer; access waits for a click. Unset: on
 }
 
 // Which chirp a notification plays: a knock when an agent needs me, two notes when the work
@@ -1068,7 +1069,7 @@ export const customModel = (engine: EngineId, name: string): string => `${engine
 export const usable = (m: Model | undefined): Model | undefined => (m?.id ? m : undefined)
 
 // Models a harness lists on its own (Codex's catalog), known once it's read: their names
-// show everywhere (an agent's page, Truca's list), not just in the picker.
+// show everywhere (an agent's page, Tuca's list), not just in the picker.
 const found = new Map<string, Model>()
 export const rememberModels = (list: Model[]): void => {
   for (const m of list) found.set(customModel(m.engine, m.id), m)
@@ -1187,6 +1188,46 @@ export interface ResultCard {
   rows: { label: string; value: string }[] // "Quando" · "quinta, 3/12, às 14h"
   actions?: string[] // "Avisar minha mãe no WhatsApp": the first is the one it would do
 }
+
+// A mini-app an agent made in a conversation (create_app, src/core/mini-apps.ts): a page of its own
+// HTML that runs isolated (src/shared/mini-app-kit.ts) and reaches Tucano only through the connector
+// tools it was made with. Reading runs at once; anything that writes is confirmed by the person in
+// Tucano's own window first. It fetches its data each time it opens, so it's up to date without the agent.
+export interface MiniApp {
+  id: string
+  agentId: string // who made it: its connectors and access are what the app runs with
+  conversationId: string // where it was made: whoever sees that conversation sees the app
+  messageId: string // the reply that made it
+  title: string
+  tools: MiniAppTool[]
+  version: number // 1 when made; each update_app adds one
+  versionId: string // the current version's page (src/core/mini-apps.ts appFile)
+  createdBy?: string // the person it was made for
+  summary?: string // the line the app shows of itself on cards and the Home ("4 pra fazer"), set by the page
+  createdAt: number
+  updatedAt: number
+  pinned?: boolean // in this person's sidebar (a person's own: filled for each one)
+}
+
+// One thing a mini-app keeps of its own (src/core/mini-apps.ts dataMiniApp): a list's item, a tick.
+export interface MiniAppRecord {
+  id: string
+  value: unknown
+  by?: string // who set it last: a person's id, or an agent's
+  at: number
+}
+
+// A tool a mini-app may call, by the name the agent used when it made it ("asaas__list_payments").
+export interface MiniAppTool {
+  name: string
+  connectorId: string
+  tool: string
+  write: boolean // anything but reading: confirmed by the person before it runs
+}
+
+// Where a mini-app's page is served: the desktop's tucano:// scheme, or a server's own /app path.
+export const miniAppUrl = (a: Pick<MiniApp, 'versionId'>, theme: 'light' | 'dark'): string =>
+  `${(globalThis as { __TUCANO_WEB__?: boolean }).__TUCANO_WEB__ ? './app/' : 'tucano://app/'}${a.versionId}/index.html?theme=${theme}`
 
 // Where an agent got what an approval rests on: an e-mail, a file, a page. `link`: a page's address,
 // or the id of a document in Meus arquivos; without one it's a name only.

@@ -121,6 +121,8 @@ import { companyNetwork } from './network'
 import { flushTelemetry, operationEngines, otelConfig, reloadTelemetry, stopTelemetry, takeOtelEnv, testTelemetry, tracedEngines, tracesWanted, tracing, type OtelConfig } from './telemetry'
 import { endpointError, NO_TRACES, parseHeaders, screenConfig, tracesUrl, type StoredTraces } from './traces-settings'
 import { briefSteps } from '../shared/run-brief'
+import { callMiniApp, dataMiniApp, miniAppDir, removeMiniAppPagesIn } from './mini-apps'
+import { readMiniAppDataOp } from '../shared/mini-app-kit'
 import { BUILD_SECRET, consentOf, usageLock, usageTransport, UsageTelemetry } from './usage-telemetry'
 import { attachmentKind, CLIENT_EVENTS, CLIENTS, modelForUsage, type Client, type Surface } from '../shared/usage-telemetry'
 
@@ -866,7 +868,7 @@ const shots = new Map<string, { resolve: (b: Buffer) => void; reject: (e: Error)
 // Agents' browsers too (spec §24).
 const pages = new Map<string, { resolve: (r: BrowserReply) => void; reject: (e: Error) => void }>()
 process.parentPort.on('message', (e) => {
-  const r = e.data as { type?: string; id: string; data?: unknown; error?: string; awake?: boolean; agentId?: string; shown?: boolean; conversationId?: string | null; targetDir?: string; name?: string; about?: unknown; lang?: unknown; theme?: unknown; paused?: unknown; parts?: unknown; path?: unknown; person?: unknown; key?: unknown; code?: unknown; label?: unknown; artifact?: unknown; port?: unknown; doc?: unknown; v?: unknown; on?: unknown } | undefined
+  const r = e.data as { type?: string; id: string; data?: unknown; error?: string; awake?: boolean; agentId?: string; shown?: boolean; conversationId?: string | null; targetDir?: string; name?: string; about?: unknown; lang?: unknown; theme?: unknown; paused?: unknown; parts?: unknown; path?: unknown; person?: unknown; key?: unknown; code?: unknown; label?: unknown; artifact?: unknown; app?: unknown; port?: unknown; doc?: unknown; v?: unknown; on?: unknown } | undefined
   if (r?.type === 'flush-traces') return void (cleanQuit(), flushTelemetry())
   // The app is quitting: what usage data is queued gets a second, then the app goes on closing.
   if (r?.type === 'usage-flush') {
@@ -985,7 +987,8 @@ process.parentPort.on('message', (e) => {
     const who = typeof r.person === 'string' ? db.person(r.person) : undefined
     const a = typeof r.artifact === 'string' ? db.artifacts().find((x) => x.id === r.artifact) : undefined
     const svc = typeof r.port === 'number' ? db.agents().flatMap((x) => computers.info(x).services).find((x) => x.url && Number(new URL(x.url).port) === r.port) : undefined
-    const ok = !!who && (a ? people.canSeeFrom(who, a.conversationId) : svc ? people.canSeeFrom(who, svc.conversationId) : false)
+    const app = typeof r.app === 'string' ? db.miniAppOfVersion(r.app) : undefined
+    const ok = !!who && (a ? people.canSeeFrom(who, a.conversationId) : svc ? people.canSeeFrom(who, svc.conversationId) : app ? people.miniAppVisible(who, app) : false)
     return process.parentPort.postMessage({ type: 'access-result', id: r.id, ok })
   }
   // A file of Documentos for a server's page or the desktop's window: where it is, when this person may see it
@@ -2465,6 +2468,7 @@ function dropConversation(ctx: Ctx, c: Conversation): void {
   for (const r of db.routines()) if (r.conversationId === id) routines.remove(r.id)
   for (const a of db.approvals()) if (a.conversationId === id && a.state === 'pending' && db.decideApproval(a.id, 'expired', L('core.index.channelWasDeleted'))) emit({ type: 'approval', approval: db.approvals().find((x) => x.id === a.id)! })
   runner.forgetSessions({ conversationId: id })
+  removeMiniAppPagesIn(db, dataDir, id)
   db.deleteConversation(id)
   emit({ type: 'conversation_removed', id, ...(c.kind === 'dm' ? { for: dmOwner(c, db.ownerId()) } : {}) })
 }
@@ -2843,6 +2847,7 @@ function purged(all: Purged[]): void {
     }
     for (const r of p.routines) emit({ type: 'routine_removed', id: r.id, for: p.person })
     for (const a of p.artifacts) rmSync(join(dataDir, 'artifacts', a.id), { recursive: true, force: true })
+    for (const v of p.appPages) rmSync(miniAppDir(dataDir, v), { recursive: true, force: true })
     docs.purgePerson(p.person) // their personal folder goes for good, and their name leaves every folder's access
     for (const src of wiki.sources(100_000)) if (src.origin?.conversationId && p.dms.includes(src.origin.conversationId)) wiki.removeSource(src.id)
   }
@@ -2977,6 +2982,7 @@ const api: Handlers = {
       approvals: db.approvals(),
       memories: db.memories(),
       artifacts: db.artifacts(),
+      miniApps: db.miniApps(),
       computers: db.agents().map((a) => computers.info(a)),
       browsers: browser.list(),
       routines: db.routines(),
@@ -4076,6 +4082,23 @@ const api: Handlers = {
     usageAction(ctx.person.id, 'approval', a.conversationId ? placeOf(a.conversationId) : 'other')
   },
 
+  // A mini-app's call (src/core/mini-apps.ts): for someone who sees the app; one that writes only once
+  // they confirmed it in the window, and never while they look at an app as someone it isn't theirs to decide for.
+  miniAppCall: ({ appId, name, args, confirmed }, ctx) =>
+    callMiniApp({ db, emit, settings, connectors, sees: (p, a) => people.miniAppVisible(p, a), decides: (p, a) => people.canDecide(p, a) }, ctx.person, String(appId), String(name), args && typeof args === 'object' ? args : {}, confirmed === true),
+  // What a mini-app keeps of its own: for whoever sees it, no confirmation (it goes nowhere else).
+  miniAppData: async ({ appId, op }, ctx) => {
+    const read = readMiniAppDataOp(op)
+    if (!read) throw new UserError(L('core.miniApps.badDataOp'))
+    return dataMiniApp({ db, emit, sees: (p, a) => people.miniAppVisible(p, a) }, ctx.person, String(appId), read)
+  },
+  pinMiniApp: ({ id, pinned }, ctx) => {
+    const app = db.miniApp(String(id))
+    if (!app || !people.miniAppVisible(ctx.person, app)) throw new UserError(L('core.miniApps.appNotFound'))
+    db.pinMiniApp(ctx.person.id, app.id, pinned === true)
+    emit({ type: 'mini_app', app: { ...app, pinned: pinned === true }, for: ctx.person.id })
+  },
+
   // "About me" ('me', from screens of before people) is the person's own scope; no one writes in another's.
   addMemory: ({ scope, text }, ctx) => {
     const of = scope === 'me' ? ctx.person.id : scopePerson(scope)
@@ -4439,7 +4462,7 @@ const api: Handlers = {
   docSearch: ({ q, folderId }, ctx) => viaDocs(() => docs.search(ctx.person, q, folderId)),
   // One search every SEARCH_GAP_MS per person and one at a time for everyone (SearchGate): the screen waits for
   // typing to stop, and a loop on /rpc doesn't keep the core busy for everyone. Held back, it throws 'busy'.
-  searchMessages: ({ q }, ctx) => searchGate.run(ctx.person.id, () => searchMessagesFor(db, people, ctx.person, q)),
+  searchMessages: ({ q, conversationId }, ctx) => searchGate.run(ctx.person.id, () => searchMessagesFor(db, people, ctx.person, q, undefined, conversationId)),
   docByArtifact: (_p, ctx) => viaDocs(() => docs.docByArtifact(ctx.person)),
   docDecide: async ({ id, ok, note, version }, ctx) => {
     const r = viaDocs(() => docs.decide(ctx.person, id, ok, note, version))
@@ -4818,6 +4841,15 @@ const api: Handlers = {
     const dir = accountDir(dataDir, a.id)
     watchAccount(a.id)
     return openLogin(a.engine, a.engine === 'claude' ? { CLAUDE_CONFIG_DIR: dir } : a.engine === 'antigravity' ? { HOME: dir } : { HOME: dir, CODEX_HOME: join(dir, '.codex'), ...asdfEnv(engines.codex.path) })
+  },
+  renameAccount: ({ id, name }) => {
+    const nextName = name.trim()
+    if (!nextName) return
+    const accounts = savedAccounts()
+    const existing = accounts.find((a) => a.id === id)
+    if (!existing || existing.name === nextName) return
+    db.setSettings({ accounts: accounts.map((a) => (a.id === id ? { ...a, name: nextName } : a)) })
+    emit({ type: 'settings', settings: settings() })
   },
   // Its agents go back to the harness's usual login; the folder, with the login in it, goes away.
   removeAccount: ({ id }) => {
