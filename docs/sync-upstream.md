@@ -42,7 +42,16 @@ scripts/sync-upstream.sh --continue    # after resolving the seams by hand
    story). It prints the commits that came in, what the upstream changed inside the seams, and the
    diff the fork keeps there.
 
-The logs of the checks land in `$TMPDIR/trucano-sync-logs/` and are kept.
+Each run gets its own log folder, `$TMPDIR/trucano-sync-logs.XXXXXX`, printed in the report and
+kept after the script ends. Two syncs running at once (two clones, for instance) do not erase each
+other's logs.
+
+The stories run the Electron screenshots. With `DISPLAY` set they use that display as it is;
+without one (a shell with no graphical session, as an agent runs in) they run under `xvfb-run -a`
+from the dev shell. If there is no `DISPLAY` and no `xvfb-run`, the stories are skipped and the
+report says they were not verified, like the tour's Docker section. On NixOS, where `/bin/bash`
+does not exist, `test/mac.test.ts` and `test/node-server.test.ts` fail by the system's own limits;
+the tests report repeats that and points at `docs/nix.md`.
 
 ## What it does not do
 
@@ -54,8 +63,13 @@ The logs of the checks land in `$TMPDIR/trucano-sync-logs/` and are kept.
   brand script's output; the other two are the seams check's input.
 - Without `scripts/fork-brand.mjs` (the generated brand) it still merges, but every conflict is
   left to a person, and it says so. Without `scripts/fork-check-seams.mjs` it skips the seam check.
-- The stories need Docker for the tour's computer section; a machine without it (the NixOS dev
-  shell, for one) skips that section, and the report says it was skipped instead of verified.
+- The stories need an X display (or `xvfb-run` when there is none) and Docker for the tour's
+  computer section; a machine without them (the NixOS dev shell, for one) skips that part, and the
+  report says it was skipped instead of verified.
+- The last line of the report claims the checks are green only when everything actually ran. With
+  `--no-checks`, with the stories skipped for lack of display, or with the tour's Docker section
+  skipped, that last line lists what was not verified instead; the exit code stays 0 when nothing
+  failed.
 
 ## The interface it expects
 
