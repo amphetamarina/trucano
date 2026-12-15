@@ -51,7 +51,8 @@ without one (a shell with no graphical session, as an agent runs in) they run un
 from the dev shell. If there is no `DISPLAY` and no `xvfb-run`, the stories are skipped and the
 report says they were not verified, like the tour's Docker section. Each story writes its frames
 under that run's log folder, `$LOGS/frames/<area>/`, not inside the checkout (the report prints
-the path), so a sync that runs the stories still leaves `git status` clean. On NixOS, where `/bin/bash`
+the path when the folder exists; a story that wrote no frames says so instead), so a sync that runs
+the stories still leaves `git status` clean. On NixOS, where `/bin/bash`
 does not exist, `test/mac.test.ts` and `test/node-server.test.ts` fail by the system's own limits;
 the tests report repeats that and points at `docs/nix.md`.
 

@@ -599,7 +599,11 @@ if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" != none ]; then
         check_status=1
         say "  FAILED (log: $LOGS/story-$area.log)"
       fi
-      say "  frames: $story_out"
+      if [ -d "$story_out" ]; then
+        say "  frames: $story_out"
+      else
+        say "  frames: none (the story wrote no frames)"
+      fi
       tail -3 "$LOGS/story-$area.log" | sed 's/^/    /'
     done
   fi
