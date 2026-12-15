@@ -24,7 +24,7 @@ import os from 'node:os'
 import path from 'node:path'
 import { spawnSync } from 'node:child_process'
 import { fileURLToPath } from 'node:url'
-import { loadBrand, wordApply, brandTextForward, assetPairs } from './fork-brand.mjs'
+import { loadBrand, brandFromUpstream, assetPairs } from './fork-brand.mjs'
 
 const ROOT = process.env.FORK_BRAND_ROOT
   ? path.resolve(process.env.FORK_BRAND_ROOT)
@@ -122,7 +122,7 @@ function brandedUpstream(file, brand) {
   const upstreamFile = renamed ? renamed.from : file
   const up = upstreamContent(upstreamFile)
   if (up == null) return null
-  return brandTextForward(wordApply(up, brand), file, brand)
+  return brandFromUpstream(up, upstreamFile, brand)
 }
 
 function countDelta(a, b) {

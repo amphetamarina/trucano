@@ -47,7 +47,19 @@ export function wordApply(content, brand) {
 }
 
 export function wordRevert(content, brand) {
-  return content.replace(/\bTruca\b/g, brand.word.from)
+  const keeps = brand.keep ?? []
+  const marks = []
+  let text = content
+  for (const k of keeps) {
+    if (!text.includes(k)) continue
+    const token = `\u0000FORKKEEP${marks.length}\u0000`
+    marks.push([token, k])
+    text = text.split(k).join(token)
+  }
+  const re = new RegExp(`\\b${escapeRe(brand.word.to)}\\b`, 'g')
+  text = text.replace(re, brand.word.from)
+  for (const [token, k] of marks) text = text.split(token).join(k)
+  return text
 }
 
 function replaceOnce(content, find, replace, file, why) {
@@ -124,6 +136,19 @@ export function brandTextInverse(content, file, brand) {
   return text
 }
 
+// What --apply would make of an upstream file, given its upstream path: the word rule only
+// for files in the brand scope or with rules of their own (README, stories and other fork
+// seams are never rewritten by --apply), then the file's rules by canonical path.
+export function brandFromUpstream(content, upstreamFile, brand) {
+  const renamed = (brand.renames ?? []).find((r) => r.from === upstreamFile)
+  const canonical = renamed ? renamed.to : upstreamFile
+  const r = rulesFor(brand, canonical)
+  const ownRules = r.identity.length + r.patches.length > 0
+  let text = content
+  if (ownRules || fileInScope(upstreamFile, brand) || fileInScope(canonical, brand)) text = wordApply(text, brand)
+  return brandTextForward(text, canonical, brand)
+}
+
 // Every file the text rules walk: the scoped files plus any file that has explicit
 // identity/patches rules even outside the roots (package.json, package-lock.json).
 export function brandedFiles(root, brand) {
@@ -185,9 +210,9 @@ function checkTree(root, brand) {
   const problems = []
   for (const file of brandedFiles(root, brand)) {
     const content = fs.readFileSync(path.join(root, file), 'utf8')
-    const renamed = brand.renames.find((r) => r.to === file)
-    const upstreamFile = renamed ? renamed.from : file
-    const forward = brandTextForward(wordApply(content, brand), upstreamFile, brand)
+    const renamed = brand.renames.find((r) => r.from === file || r.to === file)
+    const canonical = renamed ? renamed.to : file
+    const forward = brandTextForward(wordApply(content, brand), canonical, brand)
     if (forward !== content) problems.push(`${file}: not in the brand (text would change)`)
   }
   for (const r of brand.renames) {
@@ -265,9 +290,9 @@ function revertTree(root, brand) {
   for (const file of brandedFiles(root, brand)) {
     const abs = path.join(root, file)
     const before = fs.readFileSync(abs, 'utf8')
-    const renamed = brand.renames.find((r) => r.to === file)
-    const upstreamFile = renamed ? renamed.from : file
-    let after = brandTextInverse(before, upstreamFile, brand)
+    const renamed = brand.renames.find((r) => r.from === file || r.to === file)
+    const canonical = renamed ? renamed.to : file
+    let after = brandTextInverse(before, canonical, brand)
     after = wordRevert(after, brand)
     if (after !== before) { fs.writeFileSync(abs, after); changed.push(file) }
   }
