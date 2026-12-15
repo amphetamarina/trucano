@@ -115,10 +115,56 @@ join_by() { # separator, then lines on stdin
 }
 
 # The files the fork declares as seams (fork/seams.md): a conflict here is a person's, because the
-# Trajectory's changes in them are real code to reconcile, not a rewrite to redo.
+# Trajectory's changes in them are real code to reconcile, not a rewrite to redo. Only the table
+# rows of the seam sections count (`| `file` | why | budget |`); files listed under "ignorados"
+# are not seams.
 seam_files() {
   [ -f fork/seams.md ] || return 0
-  grep -oE '(src|test|scripts|locales|native|docs|site)/[A-Za-z0-9_./@+-]+\.(ts|tsx|mts|cts|js|jsx|mjs|cjs|json|css|md|go|sh|nix)' fork/seams.md | sort -u
+  awk '
+    /^## / { in_seams = (tolower($0) ~ /costura/); next }
+    in_seams && /^\|[[:space:]]*`[^`]+`[[:space:]]*\|/ && /\|[[:space:]]*[0-9]+[[:space:]]*\|[[:space:]]*$/ {
+      line = $0
+      sub(/^\|[[:space:]]*`/, "", line)
+      sub(/`.*/, "", line)
+      print line
+    }
+  ' fork/seams.md | LC_ALL=C sort -u
+}
+
+# The brand's renames (fork/brand.json `renames`), one "from<TAB>to" per line. A conflict caused by
+# upstream editing a file the fork renamed needs this pair to put the tree back in order before the
+# brand is applied again.
+brand_renames() {
+  [ -f scripts/fork-brand.mjs ] || return 0
+  if ! command -v node >/dev/null 2>&1; then
+    die "node is not on PATH: run this inside the dev shell (nix develop)"
+  fi
+  if ! node -e '
+    const fs = require("node:fs");
+    let brand;
+    try {
+      brand = JSON.parse(fs.readFileSync("fork/brand.json", "utf8"));
+    } catch (e) {
+      process.stderr.write(`fork/brand.json: ${e.message}\n`);
+      process.exit(1);
+    }
+    for (const r of brand.renames ?? []) {
+      if (!r || typeof r.from !== "string" || typeof r.to !== "string") {
+        process.stderr.write("fork/brand.json: a rename entry is missing from/to\n");
+        process.exit(1);
+      }
+      process.stdout.write(r.from + "\t" + r.to + "\n");
+    }
+  ' >"$SCRATCH/renames" 2>"$SCRATCH/renames.err"; then
+    cat "$SCRATCH/renames.err" >&2 || true
+    die "could not read the renames from fork/brand.json; refusing to merge"
+  fi
+  cat "$SCRATCH/renames"
+}
+
+rename_target() { # path -> the `to` side of a brand rename, if the path is its `from`
+  [ -n "$renames" ] || return 0
+  printf '%s\n' "$renames" | awk -F '\t' -v from="$1" '$1 == from { print $2; exit }'
 }
 
 # The files the brand rewrites, taken from the brand script itself: the upstream ref is unpacked
@@ -149,10 +195,9 @@ brand_files() {
     done
   }
   snapshot "$dir" >"$SCRATCH/brand-before"
-  if ! (cd "$dir" && node scripts/fork-brand.mjs --apply) >"$SCRATCH/brand-apply.log" 2>&1; then
-    warn "scripts/fork-brand.mjs --apply failed on a copy of $ref (see $SCRATCH/brand-apply.log); every conflict will be left to a person"
-    rm -rf "$dir"
-    return 0
+  if ! (cd "$dir" && node scripts/fork-brand.mjs --apply) >"$LOGS/brand-apply.log" 2>&1; then
+    sed 's/^/  /' "$LOGS/brand-apply.log" >&2 || true
+    die "scripts/fork-brand.mjs --apply failed on a copy of $ref; the brand's files can't be worked out and the merge was not started (log: $LOGS/brand-apply.log)"
   fi
   snapshot "$dir" >"$SCRATCH/brand-after"
   # A path is the brand's when it appeared, disappeared or changed in that copy.
@@ -219,6 +264,7 @@ merge_head=$gitdir/MERGE_HEAD
 
 seams=$(seam_files)
 brand=
+renames=
 ahead=0
 behind=0
 base=
@@ -328,6 +374,7 @@ CONFLICTS
   git config --local rerere.enabled true
 
   brand=$(brand_files "$target")
+  renames=$(brand_renames)
 
   say "== merging $target ($sha) into $branch: $behind commits from the upstream"
   if git merge --no-ff --no-commit --no-edit "$target" >"$SCRATCH/merge.log" 2>&1; then
@@ -349,16 +396,34 @@ CONFLICTS
 seam|$path"
     elif has_line "$brand" "$path"; then
       # The upstream side, then the brand on top of it. A path the upstream deleted goes with it.
+      failed=0
       if git cat-file -e ":3:$path" 2>/dev/null; then
         if ! git checkout --theirs -- "$path" || ! git add -- "$path"; then
-          manual="$manual
-brand-failed|$path"
+          failed=1
         fi
       else
         rm -f -- "$path"
         git add -A -- "$path" 2>/dev/null || true
       fi
-      auto="$auto $path"
+      # If the upstream edited a file the fork renamed (Tuca.tsx -> Truca.tsx) and git could not
+      # follow the rename, the conflict is a modify/delete on the old name while the fork's renamed
+      # copy is still in the tree. Drop that copy from the index and the working tree so the brand
+      # commit renames the upstream's file again; otherwise --apply fails with "both exist".
+      renamed_to=$(rename_target "$path")
+      if [ -n "$renamed_to" ]; then
+        if [ -e "$renamed_to" ] || git ls-files --error-unmatch -- "$renamed_to" >/dev/null 2>&1; then
+          rm -f -- "$renamed_to"
+          if ! git rm -q --cached --ignore-unmatch -- "$renamed_to" >/dev/null 2>&1; then
+            failed=1
+          fi
+        fi
+      fi
+      if [ "$failed" = 0 ]; then
+        auto="$auto $path"
+      else
+        manual="$manual
+brand-failed|$path"
+      fi
     else
       manual="$manual
 other|$path"
