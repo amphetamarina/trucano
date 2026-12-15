@@ -242,12 +242,17 @@ MANUAL
   say "  Resolve each file, \`git add\` it, then:"
   say "    scripts/sync-upstream.sh --continue"
   say "  Everything else in this merge is already staged. \`git merge --abort\` undoes it all."
+  say "  Logs: $LOGS"
 }
 
-LOGS=${TMPDIR:-/tmp}/trucano-sync-logs
+# Each run gets its own log folder: two syncs at once (two clones) must not erase each other's
+# logs. Logs are kept after the script ends; only the scratch folder is removed.
 SCRATCH=${TMPDIR:-/tmp}/trucano-sync.$$
-rm -rf "$SCRATCH" "$LOGS"
-mkdir -p "$SCRATCH" "$LOGS"
+rm -rf "$SCRATCH"
+mkdir -p "$SCRATCH"
+if ! LOGS=$(mktemp -d "${TMPDIR:-/tmp}/trucano-sync-logs.XXXXXX"); then
+  die "could not create a log folder under ${TMPDIR:-/tmp}"
+fi
 trap 'rm -rf "$SCRATCH"' EXIT
 trap 'rm -rf "$SCRATCH"; exit 130' INT TERM
 
@@ -483,10 +488,19 @@ else
 fi
 
 check_status=0
+unverified=
+add_unverified() {
+  if [ -z "$unverified" ]; then unverified=$1; else unverified="$unverified
+$1"; fi
+}
+if [ "$RUN_CHECKS" = 0 ]; then
+  add_unverified "checks were skipped (--no-checks)"
+fi
 if [ "$RUN_CHECKS" = 1 ] && ! command -v node >/dev/null 2>&1; then
   warn "node is not on PATH: the checks were not run"
   check_status=1
   RUN_CHECKS=0
+  add_unverified "checks were skipped (node is not on PATH)"
 fi
 
 if [ "$RUN_CHECKS" = 1 ]; then
@@ -501,16 +515,25 @@ if [ "$RUN_CHECKS" = 1 ]; then
   fi
 
   say "== tests"
+  tests_failed=0
   if npm test >"$LOGS/tests.log" 2>&1; then
     say "  ok"
   else
+    tests_failed=1
     check_status=1
     say "  FAILED (log: $LOGS/tests.log)"
   fi
   grep -E '^( *Test Files| *Tests) ' "$LOGS/tests.log" | sed 's/^/  /' || true
+  if [ "$tests_failed" = 1 ] && [ ! -x /bin/bash ]; then
+    say "  (on NixOS without /bin/bash, test/mac.test.ts and test/node-server.test.ts fail by the system's own limits: see docs/nix.md)"
+  fi
 else
   say ""
   say "== checks skipped (--no-checks)"
+fi
+
+if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" = none ]; then
+  add_unverified "the screenshot stories were skipped (--stories none)"
 fi
 
 if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" != none ]; then
@@ -528,20 +551,53 @@ if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" != none ]; then
     tail -20 "$LOGS/build.log" | sed 's/^/    /'
     stories=
   fi
+  no_docker=0
   if ! command -v docker >/dev/null 2>&1; then
+    no_docker=1
     say "  docker is not installed here: the tour's computer section is skipped, not verified"
   fi
-  for area in $stories; do
-    [ -n "$area" ] || continue
-    say "== story $area"
-    if node scripts/screens.mjs "$area" >"$LOGS/story-$area.log" 2>&1; then
-      say "  ok"
+  # Electron needs an X display. With DISPLAY set, use it as it is. Without one (a shell with no
+  # graphical session, as an agent runs in), use the dev shell's xvfb-run; if that is missing too,
+  # the stories are skipped, not verified (the same way the tour's Docker section is).
+  story_runner=plain
+  if [ -z "${DISPLAY:-}" ]; then
+    if command -v xvfb-run >/dev/null 2>&1; then
+      story_runner=xvfb
     else
-      check_status=1
-      say "  FAILED (log: $LOGS/story-$area.log)"
+      story_runner=skip
     fi
-    tail -3 "$LOGS/story-$area.log" | sed 's/^/    /'
-  done
+  fi
+  if [ "$story_runner" = skip ]; then
+    say "  no DISPLAY and no xvfb-run here: the stories are skipped, not verified"
+    add_unverified "the screenshot stories were skipped (no DISPLAY and no xvfb-run)"
+  else
+    case " $stories " in
+      *" tour "*)
+        if [ "$no_docker" = 1 ]; then
+          add_unverified "the tour's computer section was skipped (docker is not installed)"
+        fi
+        ;;
+    esac
+  fi
+  if [ "$story_runner" != skip ]; then
+    for area in $stories; do
+      [ -n "$area" ] || continue
+      say "== story $area"
+      story_status=0
+      if [ "$story_runner" = xvfb ]; then
+        xvfb-run -a node scripts/screens.mjs "$area" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
+      else
+        node scripts/screens.mjs "$area" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
+      fi
+      if [ "$story_status" = 0 ]; then
+        say "  ok"
+      else
+        check_status=1
+        say "  FAILED (log: $LOGS/story-$area.log)"
+      fi
+      tail -3 "$LOGS/story-$area.log" | sed 's/^/    /'
+    done
+  fi
 fi
 
 say ""
@@ -569,5 +625,13 @@ say ""
 if [ "$check_status" != 0 ] || [ "$seam_status" != 0 ]; then
   say "== done, with something to look at. Logs: $LOGS"
   exit 1
+fi
+if [ -n "$unverified" ]; then
+  say ""
+  say "== not verified"
+  printf '%s\n' "$unverified" | sed 's/^/  - /'
+  summary=$(printf '%s\n' "$unverified" | join_by '; ')
+  say "== done: merge committed, brand re-applied, but not everything was verified ($summary). Logs: $LOGS. Nothing was pushed: review and push when you're ready."
+  exit 0
 fi
 say "== done: merge committed, brand re-applied, checks green. Nothing was pushed: review and push when you're ready."
