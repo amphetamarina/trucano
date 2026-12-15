@@ -388,7 +388,7 @@ export async function callMiniApp(c: CallContext, person: Person, appId: string,
   if (!connector || !tool || NOT_FOR_APPS.has(connector.id) || nodeOf(connector.url)) return { ok: false, error: L('core.miniApps.toolIsGone', { name }) }
   const settings = await c.settings()
   if (settings.paused) return { ok: false, error: L('core.miniApps.agentsArePaused') }
-  // The agent's access now, as its replies have it: the Tuca's is his reach for this person, and their leaves.
+  // The agent's access now, as its replies have it: the Truca's is his reach for this person, and their leaves.
   const admin = isAdmin(person)
   const grant = (agent.kind === 'tuca' ? withLeaves(tucaReach(agent, c.connectors?.list() ?? [], admin), forRole(leavesFor(db.tucaLeaves(person.id), app.conversationId), admin)) : agent).grants[connector.id]
   const kinds = tool.cls === 'read' ? [] : toolActions(tool.name)
