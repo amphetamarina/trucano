@@ -584,10 +584,14 @@ if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" != none ]; then
       [ -n "$area" ] || continue
       say "== story $area"
       story_status=0
+      # The frames go beside this run's logs, not into the checkout: `frames/` is tracked in the
+      # upstream, and new folders there would dirty the tree and the seams check would call them
+      # files outside the list. `--out` takes an absolute path as it is.
+      story_out="$LOGS/frames/$area"
       if [ "$story_runner" = xvfb ]; then
-        xvfb-run -a node scripts/screens.mjs "$area" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
+        xvfb-run -a node scripts/screens.mjs "$area" --out "$story_out" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
       else
-        node scripts/screens.mjs "$area" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
+        node scripts/screens.mjs "$area" --out "$story_out" >"$LOGS/story-$area.log" 2>&1 || story_status=$?
       fi
       if [ "$story_status" = 0 ]; then
         say "  ok"
@@ -595,6 +599,7 @@ if [ "$RUN_CHECKS" = 1 ] && [ "$STORIES" != none ]; then
         check_status=1
         say "  FAILED (log: $LOGS/story-$area.log)"
       fi
+      say "  frames: $story_out"
       tail -3 "$LOGS/story-$area.log" | sed 's/^/    /'
     done
   fi
