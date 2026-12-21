@@ -16,6 +16,7 @@
   ],
   "engines.json": "file",
   "gateway.json": "file",
+  "trajectory.db": {},
   "tucano.db": {
     "activity": 9,
     "agents": 2,

@@ -15,7 +15,7 @@ e pede para revisar e atualizar o orçamento de propósito.
 
 ## Costuras da Trajetória
 
-Arquivos do upstream tocados para a Trajetória existir (16 arquivos: os 14 que
+Arquivos do upstream tocados para a Trajetória existir (17 arquivos: os 15 que
 não são de idioma mais `locales/en.json` e `locales/pt.json`).
 
 | Arquivo | Por que a Trajetória toca | Orçamento (linhas) |
@@ -36,6 +36,7 @@ não são de idioma mais `locales/en.json` e `locales/pt.json`).
 | `src/shared/rpc.ts` | Assinaturas dos métodos RPC da Trajetória | 9 |
 | `test/onboarding-ui.test.tsx` | Espera a aba Trajetória na lista de abas | 4 |
 | `test/restore.test.ts` | Prova que o restore leva `trajectory.db` e as notas | 33 |
+| `test/fixtures/chat-baseline/inventory.json` | Inventário do chat-baseline inclui `trajectory.db`, criado no boot pelo fork | 1 |
 
 ## Outras costuras do fork
 
@@ -88,4 +89,6 @@ inclusive ícones, `package.json`, `package-lock.json` e o rename
 `Tuca.tsx`→`Truca.tsx`) não estão nesta lista: o `fork-check-seams.mjs` os
 reconhece sozinho comparando o conteúdo com o upstream passado pela marca, e diz
 na saída quantos ignorou. `test/context-budget.json` é regenerado pelo próprio
+teste (`test/context-budget.test.ts`), nunca editado à mão.
+uantos ignorou. `test/context-budget.json` é regenerado pelo próprio
 teste (`test/context-budget.test.ts`), nunca editado à mão.
