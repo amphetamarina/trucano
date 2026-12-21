@@ -1,0 +1,471 @@
+{
+  "story": "trajectory",
+  "script": "scripts/screens-trajectory.mjs",
+  "lib": "scripts/screens/lib.mjs",
+  "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+  "mode": "library",
+  "tag": "after",
+  "size": "1280x900",
+  "app": ".",
+  "out": "/work/upstream-trajectory-frames-1797876054/trajectory",
+  "head": "2f452a488135cc844a85a66b01608f21bc7ffee4",
+  "dirty": false,
+  "at": "2026-12-21T18:01:16.311Z",
+  "data": {
+    "inChannel": {
+      "nodes": 18,
+      "kinds": {
+        "job": 2,
+        "reply": 2,
+        "attempt": 2,
+        "step": 6,
+        "request": 2,
+        "call": 2,
+        "response": 2
+      },
+      "calls": 2,
+      "replies": 2,
+      "payloads": 4,
+      "payloadText": "{\"arguments\":{\"text\":\"a trajetória guarda cada passo de uma resposta\",\"about\":\"user\"},\"result\":\"Saved. Go on with your reply without announcing you saved it.\"}",
+      "counts": "8 steps · marked: 1 · 1 comment",
+      "failed": false,
+      "db": {
+        "kinds": {
+          "attempt": 2,
+          "call": 2,
+          "job": 2,
+          "reply": 2,
+          "request": 2,
+          "response": 2,
+          "step": 6
+        },
+        "notes": 1,
+        "checked": 1
+      }
+    },
+    "inHub": {
+      "nodes": 18,
+      "kinds": {
+        "job": 2,
+        "reply": 2,
+        "attempt": 2,
+        "step": 6,
+        "request": 2,
+        "call": 2,
+        "response": 2
+      },
+      "calls": 2,
+      "replies": 2,
+      "payloads": 4,
+      "payloadText": "{\"arguments\":{\"text\":\"a trajetória guarda cada passo de uma resposta\",\"about\":\"user\"},\"result\":\"Saved. Go on with your reply without announcing you saved it.\"}",
+      "counts": "8 steps · marked: 1 · 1 comment",
+      "failed": false
+    },
+    "notes": {
+      "empty": false,
+      "filters": 0,
+      "shown": true,
+      "onNode": true
+    },
+    "offSettings": {
+      "enabled": false,
+      "hasDays": false,
+      "days": null,
+      "size": null,
+      "sizeBytes": null,
+      "export": false,
+      "remove": false,
+      "dbCreated": false
+    },
+    "onSettings": {
+      "enabled": true,
+      "hasDays": true,
+      "days": "30",
+      "size": "0 B",
+      "sizeBytes": "0",
+      "export": true,
+      "remove": true
+    },
+    "withData": {
+      "enabled": true,
+      "hasDays": true,
+      "days": "30",
+      "size": "96 KB",
+      "sizeBytes": "98304",
+      "export": true,
+      "remove": true
+    },
+    "offAgain": {
+      "enabled": false,
+      "hasDays": false,
+      "days": null,
+      "size": null,
+      "sizeBytes": null,
+      "export": false,
+      "remove": false
+    },
+    "hubTabsOff": {
+      "trajectory": 0,
+      "tabs": [
+        "Routines",
+        "Report",
+        "Usage and limits"
+      ]
+    },
+    "kept": {
+      "kinds": {
+        "attempt": 2,
+        "call": 2,
+        "job": 2,
+        "reply": 2,
+        "request": 2,
+        "response": 2,
+        "step": 6
+      },
+      "notes": 1,
+      "checked": 1
+    }
+  },
+  "rows": [
+    {
+      "index": 0,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "01-from-the-conversation.png",
+      "selector": ".traj",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      "box": {
+        "x": 280,
+        "y": 203,
+        "w": 950,
+        "h": 1381
+      },
+      "data": {
+        "part": "page",
+        "from": "conversation",
+        "nodes": 18,
+        "kinds": {
+          "job": 2,
+          "reply": 2,
+          "attempt": 2,
+          "step": 6,
+          "request": 2,
+          "call": 2,
+          "response": 2
+        },
+        "calls": 2,
+        "replies": 2,
+        "payloads": 4,
+        "payloadText": "{\"arguments\":{\"text\":\"a trajetória guarda cada passo de uma resposta\",\"about\":\"user\"},\"result\":\"Saved. Go on with your reply without announcing you saved it.\"}",
+        "counts": "8 steps · marked: 1 · 1 comment",
+        "failed": false,
+        "db": {
+          "kinds": {
+            "attempt": 2,
+            "call": 2,
+            "job": 2,
+            "reply": 2,
+            "request": 2,
+            "response": 2,
+            "step": 6
+          },
+          "notes": 1,
+          "checked": 1
+        }
+      },
+      "note": null
+    },
+    {
+      "index": 1,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": null,
+      "selector": ".traj-node--call",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      "box": {
+        "x": 520,
+        "y": 471,
+        "w": 710,
+        "h": 225
+      },
+      "data": {
+        "part": "call"
+      },
+      "note": null
+    },
+    {
+      "index": 2,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": null,
+      "selector": ".traj-node--call",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      "box": {
+        "x": 520,
+        "y": 1159,
+        "w": 710,
+        "h": 153
+      },
+      "data": {
+        "part": "call"
+      },
+      "note": null
+    },
+    {
+      "index": 3,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "02-from-the-hub.png",
+      "selector": ".hub .traj",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      "box": {
+        "x": 280,
+        "y": 174,
+        "w": 950,
+        "h": 1381
+      },
+      "data": {
+        "part": "page",
+        "from": "hub",
+        "nodes": 18,
+        "kinds": {
+          "job": 2,
+          "reply": 2,
+          "attempt": 2,
+          "step": 6,
+          "request": 2,
+          "call": 2,
+          "response": 2
+        },
+        "calls": 2,
+        "replies": 2,
+        "payloads": 4,
+        "payloadText": "{\"arguments\":{\"text\":\"a trajetória guarda cada passo de uma resposta\",\"about\":\"user\"},\"result\":\"Saved. Go on with your reply without announcing you saved it.\"}",
+        "counts": "8 steps · marked: 1 · 1 comment",
+        "failed": false
+      },
+      "note": null
+    },
+    {
+      "index": 4,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "03-comments.png",
+      "selector": ".traj-notes",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "block"
+      },
+      "box": {
+        "x": 280,
+        "y": 218,
+        "w": 960,
+        "h": 198
+      },
+      "data": {
+        "part": "comments",
+        "empty": false,
+        "filters": 0,
+        "shown": true,
+        "onNode": true
+      },
+      "note": null
+    },
+    {
+      "index": 5,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "04-settings-off.png",
+      "selector": "#settings-trajectory-settings",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 395,
+        "y": 701,
+        "w": 720,
+        "h": 191
+      },
+      "data": {
+        "part": "settings-off",
+        "enabled": false,
+        "hasDays": false,
+        "days": null,
+        "size": null,
+        "sizeBytes": null,
+        "export": false,
+        "remove": false,
+        "dbCreated": false
+      },
+      "note": null
+    },
+    {
+      "index": 6,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "05-settings-on.png",
+      "selector": "#settings-trajectory-settings",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 395,
+        "y": 701,
+        "w": 720,
+        "h": 506
+      },
+      "data": {
+        "part": "settings-on",
+        "enabled": true,
+        "hasDays": true,
+        "days": "30",
+        "size": "0 B",
+        "sizeBytes": "0",
+        "export": true,
+        "remove": true
+      },
+      "note": null
+    },
+    {
+      "index": 7,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "06-settings-data.png",
+      "selector": "#settings-trajectory-settings",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 395,
+        "y": 386,
+        "w": 720,
+        "h": 506
+      },
+      "data": {
+        "part": "settings-data",
+        "enabled": true,
+        "hasDays": true,
+        "days": "30",
+        "size": "96 KB",
+        "sizeBytes": "98304",
+        "export": true,
+        "remove": true
+      },
+      "note": null
+    },
+    {
+      "index": 8,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "07-settings-off-again.png",
+      "selector": "#settings-trajectory-settings",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 395,
+        "y": 386,
+        "w": 720,
+        "h": 191
+      },
+      "data": {
+        "part": "settings-off-again",
+        "enabled": false,
+        "hasDays": false,
+        "days": null,
+        "size": null,
+        "sizeBytes": null,
+        "export": false,
+        "remove": false
+      },
+      "note": null
+    },
+    {
+      "index": 9,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "08-off-conversation.png",
+      "selector": ".topbar__actions",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 944,
+        "y": 18,
+        "w": 308,
+        "h": 32
+      },
+      "data": {
+        "part": "off-conversation",
+        "trajectoryButtons": 0
+      },
+      "note": null
+    },
+    {
+      "index": 10,
+      "story": "trajectory",
+      "script": "scripts/screens-trajectory.mjs",
+      "libSha256": "e93b6bc6c52656322629bd6b343ec7ac138e1a27ad8e6c755b2dec20173ce4f2",
+      "frame": "09-off-hub.png",
+      "selector": ".hub__tabs",
+      "props": {
+        "opacity": "1",
+        "visibility": "visible",
+        "display": "flex"
+      },
+      "box": {
+        "x": 280,
+        "y": 124,
+        "w": 960,
+        "h": 33
+      },
+      "data": {
+        "part": "off-hub",
+        "trajectory": 0,
+        "tabs": [
+          "Routines",
+          "Report",
+          "Usage and limits"
+        ]
+      },
+      "note": null
+    }
+  ]
+}
