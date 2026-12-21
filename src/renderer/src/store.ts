@@ -72,6 +72,9 @@ import {
   type FeedbackDraft
 } from '../../shared/types'
 import { covers } from '../../shared/access'
+import { setStore, storeItem } from '../../shared/store'
+import { fromData } from '../../shared/store-data'
+import type { StoreAdded, StoreReview } from '../../shared/store-plan'
 import { laneSuffix, TEAM_LANE } from '../../shared/lane'
 import { requesterDecides } from '../../shared/actions'
 import { call, connect, disconnect } from './rpc'
@@ -102,6 +105,7 @@ export type View =
   | { kind: 'board' } // every agent's work as cards (components/Board.tsx)
   | { kind: 'settings' }
   | { kind: 'missions' } // what to try next, each bringing a part of the sidebar on a new install
+  | { kind: 'store'; item?: string; tab?: 'agents' | 'teams' | 'mine' } // the Loja (components/store): its home on one kind (agents when unset), the person's own publications, or an item's page
   | { kind: 'app'; id: string } // a mini-app on its own (components/MiniApp.tsx)
   | { kind: 'apps' } // every mini-app this person sees
   // Leve (settings.viewMode 'leve'), the simple face over the same data (components/leve):
@@ -235,7 +239,7 @@ let state: State = {
   settings: {
     workspaceName: '',
     context: '',
-    engines: { claude: { installed: false, loggedIn: false }, codex: { installed: false, loggedIn: false }, opencode: { installed: false, loggedIn: false }, pi: { installed: false, loggedIn: false }, antigravity: { installed: false, loggedIn: false }, cursor: { installed: false, loggedIn: false }, grok: { installed: false, loggedIn: false }, cline: { installed: false, loggedIn: false }, hermes: { installed: false, loggedIn: false }, endpoint: { installed: false, loggedIn: false }, copilot: { installed: false, loggedIn: false } },
+    engines: { claude: { installed: false, loggedIn: false }, codex: { installed: false, loggedIn: false }, opencode: { installed: false, loggedIn: false }, pi: { installed: false, loggedIn: false }, antigravity: { installed: false, loggedIn: false }, cursor: { installed: false, loggedIn: false }, grok: { installed: false, loggedIn: false }, cline: { installed: false, loggedIn: false }, hermes: { installed: false, loggedIn: false }, endpoint: { installed: false, loggedIn: false }, copilot: { installed: false, loggedIn: false }, dsh: { installed: false, loggedIn: false } },
     routerModel: 'haiku',
     memoryModel: 'haiku',
     memoryLearning: 'approve',
@@ -768,6 +772,9 @@ function apply(e: CoreEvent): void {
       case 'conversation': {
         return { ...s, conversations: upsert(s.conversations, e.conversation) }
       }
+      case 'store_catalog':
+        setStore(e.items.map(fromData))
+        return { ...s }
       case 'settings':
         return withSettings(s, e.settings)
       case 'connector':
@@ -898,6 +905,7 @@ export async function start(): Promise<void> {
   const workspace = !web && window.tucano.workspaces?.list().then((w) => w.selected, () => undefined)
   await connect(apply)
   const snap = await call('snapshot')
+  setStore((snap.storeCatalog ?? []).map(fromData))
   scopeSession(workspace ? await workspace : undefined, snap.you)
   const resume = !web && !state.view && stillThere(hashToView(readSession('route')), snap)
   let route = ''
@@ -1466,6 +1474,7 @@ export const typing = (conversationId: string, threadId?: string, opened = false
 }
 
 export const stopRun = (messageId: string): void => void fire(L('ui.store.iCouldntStopTheReply'), 'stopRun', { messageId })
+export const cancelRequest = (id: string): Promise<void> => fire(L('ui.delegationActions.couldNotCancel'), 'cancelRequest', { id })
 export const retryRun = (messageId: string, note?: string): void =>
   void fire(L('ui.store.iCouldntTryAgain'), 'retryRun', { messageId, ...(note ? { note } : {}) })
 export const continueRun = (messageId: string): void => void fire(L('ui.store.iCouldntContinueTheReply'), 'continueRun', { messageId })
@@ -1507,9 +1516,9 @@ export const pinMiniApp = (id: string, pinned: boolean): void => {
 
 // Returns whether the core acknowledged the decision: the card keeps its controls disabled until it
 // hears one, and when it doesn't hear one it says so instead of pretending the call went through.
-export const decideApproval = async (id: string, decision: 'approved' | 'refused', reason?: string, always?: boolean): Promise<boolean> => {
+export const decideApproval = async (id: string, decision: 'approved' | 'refused', reason?: string, always?: boolean, askEach?: boolean): Promise<boolean> => {
   try {
-    await call('decideApproval', { id, decision, reason, always })
+    await call('decideApproval', { id, decision, reason, always, ...(askEach ? { askEach } : {}) })
     return true
   } catch (e) {
     if (!state.coreDown) toast(`${decision === 'approved' ? L('ui.store.iCouldntApproveIt') : L('ui.store.iCouldntRefuseIt')} ${e instanceof Error && e.message ? e.message : L('ui.store.tryAgain')}`)
@@ -1612,6 +1621,7 @@ export const setVaultLoginAgent = (id: string, agentId: string, on: boolean): Pr
 export const answerKeyRequest = (answer: KeyRequestAnswer): Promise<void> => call('answerKeyRequest', { answer })
 // Tucano as a server: the page is in a browser and the agent's has no window, so I
 // drive it from its picture in the panel.
+export const accountEnabled = (): boolean => windowless() && (window as { __TUCANO_ACCOUNT__?: boolean }).__TUCANO_ACCOUNT__ !== false
 export const windowless = (): boolean => typeof window !== 'undefined' && !!(window as { __TUCANO_WEB__?: boolean }).__TUCANO_WEB__ // no window: a page rendered to text (tests)
 // A page an agent serves, as this browser reaches it: on a server, at the server's
 // address (it passes running services through on a private network).
@@ -1652,6 +1662,10 @@ export const setTelegramToken = (token: string | null): Promise<void> => call('s
 export const unpairTelegram = (): void => void fire(L('ui.store.iCouldntDisconnectTelegram'), 'unpairTelegram')
 export const exportTeam = (): Promise<string> => call('exportTeam')
 export const importTeam = (text: string): Promise<string> => call('importTeam', { text })
+// What a store item would become here, as the core works it out: its review shows that, and nothing is made.
+export const reviewFromStore = (item: string): Promise<StoreReview> => call('reviewFromStore', { item, version: storeItem(item)?.version ?? 0 })
+// A store item, made here after its review (handles: a team's, the agents to bring; routinesOn: its switch).
+export const addFromStore = (item: string, handles?: string[], routinesOn = false): Promise<StoreAdded> => call('addFromStore', { item, version: storeItem(item)?.version ?? 0, ...(handles ? { handles } : {}), ...(routinesOn ? { routinesOn } : {}) })
 export const exportBackup = (): Promise<{ path: string } & BackupSummary> => call('exportBackup')
 export const restoreCheck = (path: string): Promise<RestorePreview> => call('restoreCheck', { path })
 export const restoreApply = (restoreId: string): Promise<void> => call('restoreApply', { restoreId })
@@ -1679,9 +1693,12 @@ export const doneNaming = (): void => set((s) => ({ ...s, needsName: false }))
 export const setDelegation = (to: string | null, until?: number): Promise<void> => call('setDelegation', { to, ...(until ? { until } : {}) })
 // An invite: its role, what the person does, their name (the invite's page fills it in), whom it brings back,
 // and what they will see. The link carries the code; the engine keeps only what proves it.
-export const createInvite = (p: { role: 'admin' | 'member'; about?: string; name?: string; restore?: string; access?: PersonAccess }): Promise<{ code: string; expiresAt: number }> =>
-  call('createInvite', { role: p.role, about: p.about ?? '', ...(p.name?.trim() ? { name: p.name.trim() } : {}), ...(p.restore ? { restore: p.restore } : {}), ...(p.access ? { access: p.access } : {}) })
+export const createInvite = (p: { role: 'admin' | 'member'; about?: string; name?: string; email?: string; restore?: string; access?: PersonAccess }): Promise<{ code: string; expiresAt: number }> =>
+  call('createInvite', { role: p.role, ...(p.email ? { email: p.email } : {}), about: p.about ?? '', ...(p.name?.trim() ? { name: p.name.trim() } : {}), ...(p.restore ? { restore: p.restore } : {}), ...(p.access ? { access: p.access } : {}) })
 export const setPersonAccess = (id: string, access: PersonAccess): Promise<void> => call('setPersonAccess', { id, access })
+export const stepOutput = (messageId: string, stepId: string): Promise<{ text: string }> => call('stepOutput', { messageId, stepId })
+export const setPersonEmail = (id: string, email: string): Promise<void> => call('setPersonEmail', { id, email })
+export const answerMyEmail = (mine: boolean): Promise<void> => call('answerMyEmail', { mine })
 export const revokeInvite = (id: string): Promise<void> => call('revokeInvite', { id })
 // Another link for an invite not used yet: the old one stops working. Its id changes (the new code's).
 export const renewInvite = (id: string): Promise<{ id: string; code: string; expiresAt: number }> => call('renewInvite', { id })

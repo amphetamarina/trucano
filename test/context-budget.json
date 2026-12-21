@@ -11,10 +11,10 @@
       "live": 2874,
       "tools": 28008
     },
-    "Truca": {
-      "system": 12715,
+    "Tuca": {
+      "system": 12857,
       "live": 2729,
-      "tools": 32867
+      "tools": 32874
     }
   },
   "en": {
@@ -28,10 +28,10 @@
       "live": 2893,
       "tools": 28283
     },
-    "Truca": {
-      "system": 13215,
+    "Tuca": {
+      "system": 13365,
       "live": 2710,
-      "tools": 33399
+      "tools": 33406
     }
   }
 }

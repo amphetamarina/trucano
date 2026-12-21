@@ -1,6 +1,7 @@
-import { lazy, Suspense, useEffect, type ReactNode } from 'react'
+import { lazy, Suspense, useEffect, useState, type ReactNode } from 'react'
 import { L, tagOf } from '../../shared/lang'
 import { HolidayLights, Snowfall, useHoliday } from './components/Holiday'
+import { EmailBanner } from './components/EmailBanner'
 import { completoStart, getState, goBack, goForward, isLeve, LEVE_KINDS, navigate, openDialog, setNav, useStore } from './store'
 import { LeveApp } from './components/leve/Leve'
 import { navButton, navKey, navSwipe, type NavStep } from './nav-keys'
@@ -14,6 +15,7 @@ import { AgentPage, ApprovalsPage, ConnectorsPage, SettingsPage } from './compon
 import { VaultPage } from './components/Vault'
 import { UsagePage } from './components/Usage'
 import { MissionsPage } from './components/Missions'
+import { StorePage } from './components/store/Store'
 import { RoutinesPage } from './components/Routines'
 import { TrajectoryPage } from './components/Trajectory'
 import { WikiView } from './components/Wiki'
@@ -27,6 +29,7 @@ import { AgentCardLayer } from './components/AgentCard'
 import { WhatsNew } from './components/Update'
 import { UsageAsk } from './components/UsageSetting'
 import { CoreDown, Toasts } from './components/Toast'
+import { BOOT_SLOW_MS, bootScreen } from '../../shared/boot-screen'
 import { Icon } from './components/ui'
 import { NameModal } from './components/People'
 import { InviteDialogs, JoinedNotice } from './components/InviteFlow'
@@ -41,6 +44,8 @@ const DocumentsView = lazy(() => import('./components/docs/Documents').then((m) 
 
 export function App(): ReactNode {
   const view = useStore((s) => s.view)
+  const home = useStore((s) => completoStart(s))
+  const atHome = home.kind === view?.kind && (home.kind !== 'conversation' || (view.kind === 'conversation' && home.id === view.id))
   const theme = useStore((s) => s.settings.theme)
   const language = useStore((s) => s.settings.language)
   const intro = useStore((s) => s.ready && s.settings.onboarding?.done === false)
@@ -139,6 +144,7 @@ export function App(): ReactNode {
   if (!view)
     return (
       <div className="boot">
+        <BootWait />
         <CoreDown />
       </div>
     )
@@ -185,6 +191,7 @@ export function App(): ReactNode {
       <main className="main">
         {view.kind !== 'conversation' && <DesktopCornerControls />}
         {!layout.focus && <HolidayLights />}
+        {atHome && <EmailBanner />}
         <Suspense fallback={<div role="status" className="muted small">{L('ui.workspaceManager.loading')}</div>}>
           {view.kind === 'conversation' && <ConversationView key={view.id} id={view.id} />}
           {view.kind === 'agent' && <AgentPage key={view.id} id={view.id} />}
@@ -212,6 +219,7 @@ export function App(): ReactNode {
           {view.kind === 'missions' && <MissionsPage />}
           {view.kind === 'app' && <MiniAppPage key={view.id} id={view.id} />}
           {view.kind === 'apps' && <MiniAppsPage />}
+          {view.kind === 'store' && <StorePage item={view.item} tab={view.tab} />}
         </Suspense>
       </main>
       <CoachLayer />
@@ -230,4 +238,26 @@ export function App(): ReactNode {
     </div>
     </DesktopLayoutProvider>
   )
+}
+
+// Until the workspace arrives, the opening screen (src/shared/boot-screen.ts), never a blank window.
+// On a server the page already shows it before the app starts, so it stays, at once and without fading
+// in again; on this computer the workspace is there at once, so it waits a moment before showing.
+// Past BOOT_SLOW_MS from the page's start, it says it's taking longer than usual.
+function BootWait(): ReactNode {
+  const web = !!(window as { __TUCANO_WEB__?: boolean }).__TUCANO_WEB__
+  const [shown, setShown] = useState(web)
+  const [slow, setSlow] = useState(() => performance.now() >= BOOT_SLOW_MS)
+  useEffect(() => {
+    if (shown) return
+    const t = setTimeout(() => setShown(true), 600)
+    return () => clearTimeout(t)
+  }, [shown])
+  useEffect(() => {
+    if (slow) return
+    const t = setTimeout(() => setSlow(true), Math.max(0, BOOT_SLOW_MS - performance.now()))
+    return () => clearTimeout(t)
+  }, [slow])
+  if (!shown) return null
+  return <div dangerouslySetInnerHTML={{ __html: bootScreen({ title: L('ui.app.loadingYourTucano'), slow: L('ui.app.takingLongerThanUsual'), isSlow: slow, fade: !web }) }} />
 }

@@ -1,8 +1,8 @@
 {
-  "name": "trucano",
-  "version": "0.5.0",
+  "name": "tucano",
+  "version": "0.8.1",
   "private": true,
-  "description": "Trucano: your team of AI agents on your computer, with scopes, approvals and budgets, and the features this fork is trying.",
+  "description": "Tucano: your team of AI agents on your computer, with scopes, approvals and budgets.",
   "homepage": "https://tucano.sh",
   "license": "Apache-2.0",
   "type": "module",
@@ -15,7 +15,7 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "test": "vitest run",
     "dist": "sh scripts/dist.sh",
-    "dist:win": "npm run build && electron-builder --win nsis --x64 --publish never",
+    "dist:win": "npm run build && node scripts/whisper.mjs win x64 && electron-builder --win nsis --x64 --publish never",
     "install-app": "npm run dist && sh scripts/install-app.sh",
     "release": "sh scripts/release.sh",
     "check:settings": "node scripts/check-settings-placement.mjs && vitest run test/settings-structure.test.ts test/settings-navigation.test.tsx",
@@ -57,6 +57,7 @@
   "dependencies": {
     "@azure/identity": "file:vendor/absent",
     "@azure/keyvault-secrets": "file:vendor/absent",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.1",
     "@fontsource-variable/inter": "^5.3.0",
     "@fontsource-variable/nunito": "^5.3.0",
     "@modelcontextprotocol/sdk": "^1.32.1",
@@ -69,16 +70,18 @@
     "yaml": "^2.9.1"
   },
   "build": {
-    "appId": "dev.trucano.app",
-    "productName": "Trucano",
+    "appId": "dev.tucano.app",
+    "productName": "Tucano",
+    "beforePack": "./scripts/whisper-pack.mjs",
+    "afterPack": "./scripts/whisper-pack.mjs",
     "toolsets": {
       "appimage": "1.0.3"
     },
     "publish": [
       {
         "provider": "github",
-        "owner": "amphetamarina",
-        "repo": "trucano"
+        "owner": "eduwxyz",
+        "repo": "tucano"
       }
     ],
     "directories": {
@@ -100,8 +103,8 @@
       "entitlementsInherit": "build/entitlements.mac.plist",
       "notarize": false,
       "extendInfo": {
-        "NSAppleEventsUsageDescription": "Trucano opens the Terminal for you when you ask it to.",
-        "NSMicrophoneUsageDescription": "Trucano listens only while you dictate, from your click on the microphone until the next one, to turn what you say into text on this computer."
+        "NSAppleEventsUsageDescription": "Tucano opens the Terminal for you when you ask it to.",
+        "NSMicrophoneUsageDescription": "Tucano listens only while you dictate, from your click on the microphone until the next one, to turn what you say into text on this computer."
       }
     },
     "win": {
@@ -109,12 +112,12 @@
         "nsis"
       ],
       "icon": "build/icon.png",
-      "artifactName": "trucano-win-${arch}.${ext}"
+      "artifactName": "tucano-win-${arch}.${ext}"
     },
     "nsis": {
       "oneClick": true,
       "perMachine": false,
-      "shortcutName": "Trucano"
+      "shortcutName": "Tucano"
     },
     "linux": {
       "target": [
@@ -135,13 +138,17 @@
       ],
       "category": "Utility",
       "icon": "build/icons",
-      "executableName": "trucano",
-      "artifactName": "trucano-linux-${arch}.${ext}",
+      "executableName": "tucano",
+      "artifactName": "tucano-linux-${arch}.${ext}",
       "maintainer": "Eduardo da Silva <eduwxyz@users.noreply.github.com>",
       "synopsis": "A team of AI agents on your computer",
-      "description": "Trucano is a team of AI agents that lives on your computer. You talk to them in channels; they research, write, code and use your tools, and you decide how far each one goes. It runs on the Claude Code, Codex, Cursor CLI, Grok, Cline, OpenCode or Pi you already have."
+      "description": "Tucano is a team of AI agents that lives on your computer. You talk to them in channels; they research, write, code and use your tools, and you decide how far each one goes. It runs on the Claude Code, Codex, Cursor CLI, Grok, Cline, OpenCode or Pi you already have."
     },
     "deb": {
+      "fpm": [
+        "--depends",
+        "libgomp1"
+      ],
       "recommends": [
         "gnome-keyring"
       ]
@@ -182,7 +189,7 @@
     ],
     "protocols": [
       {
-        "name": "Trucano",
+        "name": "Tucano",
         "schemes": [
           "tucano"
         ]

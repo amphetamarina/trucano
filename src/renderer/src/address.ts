@@ -28,6 +28,8 @@ export function viewToHash(view: View): string | undefined {
     case 'documents':
       if (view.folder && view.doc) return `#/documents/${part(view.folder)}/${part(view.doc)}`
       return view.folder ? `#/documents/${part(view.folder)}` : '#/documents'
+    case 'store':
+      return view.item ? `#/store/item/${part(view.item)}` : view.tab === 'teams' ? '#/store/teams' : view.tab === 'mine' ? '#/store/mine' : '#/store'
     case 'trajectory':
       // The page opens on a conversation (and a thread), or on the whole operation; a comment's
       // "see the step" keeps the node it is about.
@@ -70,6 +72,10 @@ export function hashToView(hash: string): View | undefined {
   if (kind === 'documents') {
     if (!a) return { kind: 'documents' }
     return rest[0] ? { kind: 'documents', folder: a, doc: rest[0] } : { kind: 'documents', folder: a }
+  }
+  if (kind === 'store') {
+    if (a === 'item' && rest[0]) return { kind: 'store', item: rest[0] }
+    return a === 'teams' ? { kind: 'store', tab: 'teams' } : a === 'mine' ? { kind: 'store', tab: 'mine' } : { kind: 'store' }
   }
   if (kind === 'trajectory') {
     if (!a) return { kind: 'trajectory' }

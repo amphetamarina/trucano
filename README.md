@@ -42,7 +42,186 @@ npm ci && npm run build
 npm run dev
 ```
 
-See [docs/nix.md](docs/nix.md) for what the shell sets and for the tests that still fail on NixOS.
+
+## Runs on what you already have
+
+| Harness | Sign in with | Notes |
+|---|---|---|
+| [Claude Code](https://code.claude.com) | Claude Pro or Max, or your company's login | Reads only the `env` block and `apiKeyHelper` of your `~/.claude/settings.json`; hooks, plugins and permissions stay out |
+| [Codex](https://github.com/openai/codex) | ChatGPT Plus, Pro or Business | Runs with a home of its own, so your skills, `AGENTS.md` and plugins don't leak in; you sign in once inside Tucano |
+| [Cursor CLI](https://cursor.com/cli) | Your Cursor account (`cursor-agent login`) | Runs with a home of its own, so your hooks, plugins, skills and `~/.cursor/mcp.json` servers don't load; Cursor's own file reads, writes and shell stay off; each reply adds about 10k tokens of Cursor's own prompt |
+| [GitHub Copilot CLI](https://github.com/features/copilot/cli) | Your Copilot plan (`copilot login`) | Runs with a `COPILOT_HOME` of its own and hooks off, so your settings, MCP servers, plugins and hooks don't load; only Tucano's tools (and page reading, with the web) reach the model, so Copilot's own shell, files and skills stay off; the models are the ones `copilot help config` lists, and your plan decides which of them run |
+| [OpenCode](https://opencode.ai) | The providers you configured | Uses the models you have logins for |
+| [Pi](https://pi.dev) | The providers you configured | Uses the models you have logins for |
+| [Grok](https://x.ai/cli) | grok.com (`grok login`) | Runs with a home of its own, so your MCP servers, skills, hooks and plugins (Grok's and the ones installed for Claude Code or Cursor) don't load; Grok's own shell and files stay off; only Tucano's gateway; an `XAI_API_KEY` in the environment is unset when grok.com is signed in, so the subscription isn't billed as API. The official installer is macOS and Linux |
+| [Cline CLI](https://docs.cline.bot/cli/cli-reference) | Your Cline account, or the providers you add with your own key (`cline auth`) | Signs in once inside Tucano, to a login of its own, so your `~/.cline` isn't touched; each reply runs with a home of its own, so your rules, skills, workflows, hooks, plugins and MCP servers don't load; Cline's own file, shell, editor, subagent and team tools stay off; only Tucano's gateway; Cline's telemetry is off. Models go as `<provider>/<model>` (for example `cline/anthropic/claude-sonnet-4.5`); images aren't sent. Install with `npm install -g cline` (macOS, Linux and Windows) |
+| [Hermes](https://hermes-agent.nousresearch.com) | The providers in your `~/.hermes/config.yaml` | Runs with a Hermes home of its own, so your skills, MCP servers and memories don't leak in; uses your provider logins; needs 0.22 or newer |
+
+Each agent picks its harness and model, so a team can mix them: Opus to fix, GPT to review, Haiku to route.
+
+**Behind a company gateway?** If your Claude Code or Codex already sends requests to your company's AI proxy, Tucano's agents go the same way, with no extra setup. Telemetry and error reports of a harness on a gateway stay off, and the model list comes from the gateway itself. To use only the gateway, uncheck the other harnesses in **Settings → Models**.
+
+## Install
+
+**You need** a Mac with Apple silicon or Intel (tested on macOS 26, Apple silicon), a Linux PC (x64 or ARM64; tested on Ubuntu with KDE and Xfce) or a Windows 10 or 11 PC (x64), and at least one harness, installed and signed in. On Windows, also [Git for Windows](https://git-scm.com/download/win): its Git Bash runs agents' commands on your PC, and Claude Code needs it there too. Optional: Docker to give agents a Linux computer ([Docker Desktop](https://www.docker.com/products/docker-desktop/) on a Mac or Windows; Docker Engine or Docker Desktop on Linux), and Google Chrome (or Chromium, on Linux) for their browser (without it, the built-in browser is used).
+
+**1. Install a harness.** Claude Code is the quickest:
+
+```bash
+curl -fsSL https://claude.ai/install.sh | bash
+claude auth login
+```
+
+On Windows, in PowerShell: `irm https://claude.ai/install.ps1 | iex`, then `claude auth login`. Prefer Codex? `npm install -g @openai/codex`. You'll sign in from inside Tucano.
+
+**2. Install Tucano.**
+
+- **On a Mac:** [download the .dmg](https://github.com/eduwxyz/tucano/releases/latest/download/tucano-mac-arm64.dmg), open it and drag Tucano into **Applications**. On an Intel Mac, take [tucano-mac-x64.dmg](https://github.com/eduwxyz/tucano/releases/latest/download/tucano-mac-x64.dmg) instead. The app is signed and notarized by Apple, so it opens with no warning.
+- **On Ubuntu, Debian and their family** (Mint, Pop!_OS…): [download the .deb](https://github.com/eduwxyz/tucano/releases/latest/download/tucano-linux-amd64.deb) and open it, or run `sudo apt install ./tucano-linux-amd64.deb`.
+- **On other Linux distributions:** [download the AppImage](https://github.com/eduwxyz/tucano/releases/latest/download/tucano-linux-x86_64.AppImage), make it executable (`chmod +x`) and open it. It needs FUSE, which most systems have. On Ubuntu 24.04 and later, prefer the .deb: it installs the AppArmor profile Electron apps need there.
+- On ARM64 Linux, take the files that end in `-arm64` (`tucano-linux-arm64.deb`, `tucano-linux-arm64.AppImage`).
+- **On Windows:** paste this in PowerShell. It installs Tucano for your user, with no admin rights, and opens it:
+
+  ```powershell
+  irm https://github.com/eduwxyz/tucano/releases/latest/download/install.ps1 | iex
+  ```
+
+  Or [download the installer](https://github.com/eduwxyz/tucano/releases/latest/download/tucano-win-x64.exe) and open it. It isn't code-signed, so the first time Windows says it protected your PC: click **More info**, then **Run anyway**. The PowerShell command skips that warning, since a file PowerShell downloads isn't marked as coming from the internet.
+
+Or from the Terminal, on a Mac or on Linux:
+
+```bash
+curl -fsSL https://github.com/eduwxyz/tucano/releases/latest/download/install.sh | sh
+```
+
+It downloads the latest release and opens it. On a Mac it puts Tucano in **Applications**; on Linux it installs the .deb with apt (it asks for your password) or, without apt, the AppImage in `~/.local/bin` with an entry in the applications menu. Run on Windows (in Git Bash, say), it points you to the PowerShell command above.
+
+**On a server** (a VPS, to keep routines running while your computer sleeps): Tucano can also run without a window and be used from a browser. There's a Docker image (`ghcr.io/eduwxyz/tucano`), the one the Tucano Pro servers run. See [docs/server.md](docs/server.md).
+
+From 0.1.2 on, Tucano updates itself: it downloads a new version in the background and shows **Restart** in the sidebar when it's ready (or it goes in the next time you quit). Earlier versions update with the same download or command. On Linux the AppImage and the .deb update themselves too; the .deb asks for your password to put the update in. So does Windows, with no warning.
+
+**3. The first run is the setup.** Tucano speaks English, Portuguese and Turkish; pick one on the first screen, or later in **Settings**. Then, in a few steps: your name; which harnesses agents may use (each with a **Test now** button that sends a real question); the models that route channels and keep memory; what every agent should know about you; your tools (optional); your skills (optional); and your first agent, from a template or from scratch. It ends in a `#general` channel with your agent already working.
+
+The first time Tucano saves a connector password, macOS asks whether it may use the **Keychain**: click **Always Allow**. On Linux it uses the system keyring (GNOME Keyring or KWallet); with none open, Tucano doesn't save passwords, and says how to set one up. On Windows there's nothing to allow: Windows encrypts the key with your user's login.
+
+## Using it
+
+| | |
+|---|---|
+| **⌘K** | Go to any channel, conversation, agent or page by typing its name |
+| **⌘N** | New channel |
+| **⌘1 … ⌘9** | Channels, in sidebar order |
+| **⌘,** | Settings |
+| **Right-click** | On a channel: agents, rename, delete. On an agent: message, edit, archive |
+
+On Linux and Windows, use **Ctrl** instead of **⌘**. Closing the window keeps Tucano running in the tray, by the clock (routines and triggers go on); quit it from the tray icon.
+
+- **Connect a tool:** **Connectors → Add**, paste the MCP server's address. OAuth servers open the browser; the others ask for a token. Then, on each agent's page, set its access to each connector.
+- **Archived agents** leave the sidebar and stop answering, but keep their history and receipts. Find them under **Archived** to bring them back.
+- **Approve from your phone:** connect the Telegram bot in **Settings → Phone**; approvals and questions arrive with their buttons.
+- **Missions**, in the sidebar, walk you through the rest by doing it: talk to your agent, approve something, connect an account, build a second agent, put something on autopilot, keep something that matters.
+
+## How it works
+
+```mermaid
+flowchart LR
+  subgraph Mac["Your computer"]
+    UI["Window<br/>(React)"] <-->|MessagePort| Core["Core process<br/>SQLite · runs · memory · routines"]
+    Core -->|"one turn, isolated"| CLI["Harness CLI<br/>claude · codex · cursor · grok · cline · copilot · opencode · pi"]
+    CLI -->|"secret per-turn URL<br/>only this agent's tools"| GW["Tucano MCP gateway"]
+    GW --> Tools["Connectors (MCP)<br/>computer · browser · memory"]
+    GW -.->|"write action"| OK{{"Your approval"}}
+  end
+  CLI --> Model["Your subscription<br/>or company gateway"]
+```
+
+- **Main process** (Electron): the window, notifications, the agents' browsers, the system's vault (the macOS Keychain, the Linux keyring, Windows' data protection).
+- **Core** (a utility process): SQLite, harnesses, runs, connectors, memory and routines. No agent work runs in the window.
+- **Each reply** opens the harness CLI isolated from your personal configuration, with no built-in tools and no saved session. Tucano builds the context every turn: the workspace, the agent's instructions, its memories and skills, and the recent conversation.
+- **The gateway** is a local MCP server and the CLI's only source of tools. Each turn gets a secret URL listing just that agent's tools; any other call is refused. Sensitive calls stop there and become an approval, which runs exactly the call you saw.
+
+More on the permission model in [SECURITY.md](SECURITY.md).
+
+## Your data
+
+Everything lives in `~/Library/Application Support/Tucano/` (on Linux, `~/.config/Tucano/`; on Windows, `%APPDATA%\Tucano`): the database (`tucano.db`), a daily backup in `backups/`, each agent's computer folder and the files agents show you. Connector passwords and tokens are encrypted with a key in the macOS Keychain (on Linux, the system keyring; on Windows, protected by your user's login) before they reach the database.
+
+<details>
+<summary>Uninstall</summary>
+
+1. Quit Tucano (⌘Q) and delete `/Applications/Tucano.app`.
+2. To delete your data too: `rm -rf ~/Library/Application\ Support/Tucano`.
+3. If you used the Linux computer, delete the `tucano-*` containers in Docker Desktop.
+4. Optionally, delete the **Tucano Safe Storage** item in Keychain Access.
+
+On Linux: quit Tucano from its tray icon, then `sudo apt remove tucano` (or delete `~/.local/bin/Tucano.AppImage` and `~/.local/share/applications/tucano.desktop`). Your data is in `~/.config/Tucano`.
+
+On Windows: quit Tucano from its icon by the clock, then uninstall it in **Settings › Apps › Installed apps**. Your data stays in `%APPDATA%\Tucano`; delete that folder to remove it too.
+</details>
+
+<details>
+<summary>Troubleshooting</summary>
+
+**Claude Code shows as "not installed".**
+Tucano looks for `claude` in the same `PATH` as your Terminal. Run `which claude`: if nothing comes back, the install didn't finish. If it does, quit Tucano (⌘Q) and open it again.
+
+**Claude Code shows as "not signed in".**
+Run `claude auth login` in the Terminal, then click **Check again** in Settings.
+
+**An agent stopped at its limit.**
+Each agent has a monthly token limit. Raise it on the agent's page, or see the usage in **Usage and limits**.
+
+**"Docker isn't running" when starting the Linux computer.**
+On a Mac, install and open [Docker Desktop](https://www.docker.com/products/docker-desktop/). On Linux, install Docker Engine (`sudo apt install docker.io`) and start it (`sudo systemctl start docker`), or use Docker Desktop. Without Docker, choose **None** or **This computer** as the agent's computer.
+
+**"Your user has no access to Docker" (Linux).**
+Add yourself to the `docker` group with `sudo usermod -aG docker $USER`, then log out and back in.
+
+**A connector needs authorization.**
+Click **Authorize in the browser**, on the agent's page or in Connectors, and sign in to the tool.
+
+**"This Linux has no keyring open" when saving a password.**
+Tucano keeps passwords only in the system keyring. Install `gnome-keyring` or another Secret Service (or turn on KWallet, on KDE), log out and back in, and try again. It works on any desktop or compositor, as long as the keyring is unlocked.
+
+**The AppImage doesn't open on Ubuntu 24.04 or later.**
+Ubuntu restricts the sandbox Electron apps use. Install the .deb instead: it brings the AppArmor profile that allows it.
+
+**"Windows protected your PC" when opening the installer.**
+The installer isn't code-signed, so SmartScreen doesn't know it yet. Click **More info**, then **Run anyway**, or install with the PowerShell command, which doesn't get the warning. On a company PC, IT may block apps that aren't signed.
+
+**macOS asks for the Keychain after updating from 0.1.0.**
+0.1.0 wasn't signed with Tucano's Apple certificate; later versions are, so it asks only this once. Click **Always Allow**.
+</details>
+
+## Development
+
+```bash
+git clone https://github.com/eduwxyz/tucano.git
+cd tucano
+npm install
+npm run dev
+```
+
+You need Node 24+ and one harness signed in. `npm run dev` keeps its own data in `~/Library/Application Support/Tucano Dev` (on Linux, `~/.config/Tucano Dev`), apart from an installed Tucano. With `TUCANO_FAKE_ENGINES=1`, agents answer with a scripted engine and a sample team, with no subscription at all.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | The app with hot reload |
+| `npm run typecheck` | Type checks everything |
+| `npm test` | The core's tests: CLI stream parsers with recorded outputs, context, runs, limits, governance, routines, memory |
+| `npm run build` | Builds into `out/` |
+| `npm run install-app` | Builds `Tucano.app` and installs it in `/Applications` |
+| `npm run release` | Builds the `.dmg` and `.zip` and publishes `package.json`'s version as a GitHub release (`-- --no-publish` only builds) |
+| `node scripts/screens.mjs <folder>` | Opens the build with Playwright on a temporary database and saves screenshots |
+| `npm run dist:win` | On Windows: builds the installer, `dist/tucano-win-x64.exe` (not code-signed) |
+
+**On Windows?** Development works there too, with Git for Windows. See [docs/windows.md](docs/windows.md) for what you need, how it differs from the Mac, and every change made for it.
+
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a pull request. The original design document, in Portuguese, is in [docs/spec-mvp.md](docs/spec-mvp.md).
+
+## Community
+
+Questions, ideas and setups: join us on [Discord](https://discord.gg/uQp4x7wUgT). Bugs and feature requests go to [GitHub Issues](https://github.com/eduwxyz/tucano/issues).
 
 ## License
 

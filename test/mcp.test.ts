@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import type { Decision } from '../src/shared/questions'
 import { fenced, harnessSummary, LIMITS, McpDoor, type McpCaller, type McpDeps } from '../src/core/mcp'
 import { localRequestOk } from '../src/core/mcp-http'
 import { harnessSnippets, levelAllows, mcpEntryName, type HarnessLevel } from '../src/shared/harness-keys'
@@ -34,7 +35,8 @@ function fakeTucano(level: HarnessLevel = 'configure') {
     skills: [],
     connectors: [{ id: 'k1', name: 'Linear', status: 'connected', tools: [{ name: 'list_issues', description: '', cls: 'read', enabled: true, highRisk: false, isNew: false }] }],
     people: [{ id: 'p1', name: 'Edu', role: 'owner', about: '' }],
-    you: 'p1'
+    you: 'p1',
+    inbox: { approvals: [], questions: [] }
   } as unknown as Snapshot
   const messages: Message[] = []
   const created = new Map<string, unknown>()
@@ -56,6 +58,8 @@ function fakeTucano(level: HarnessLevel = 'configure') {
         return id as never
       }
       if (method === 'openDm') return 'd1' as never
+      if (method === 'saveRoutine') return { id: 'r1', createdAt: 0, ...(params as { routine: object }).routine } as never
+      if (method === 'olderMessages') return { messages: messages.filter((m) => m.conversationId === (params as { conversationId: string }).conversationId), since: 0 } as never
       if (method === 'exportTeam') throw new Error('Só um admin faz isso.')
       return undefined as never
     },
@@ -153,6 +157,68 @@ describe('the MCP door', () => {
     expect(t.calls.every((c) => c.via === 'Claude Code')).toBe(true)
   })
 
+  it('exposes a waiting question and its choices in state and conversation history', async () => {
+    const t = fakeTucano('read')
+    const decisions: Decision[] = [{ question: 'Qual ambiente?', kind: 'single', options: [{ label: 'Produção' }, { label: 'Staging', recommended: true }] }]
+    t.snap.inbox = {
+      approvals: [],
+      questions: [{ id: 'q1', agentId: 'a1', text: 'Qual ambiente?', askedTo: 'p1', requestedBy: 'p1', state: 'open', deadlineAt: 2_000_000, createdAt: 1_000_000, conversationId: 'c1', decisions }]
+    }
+    t.messages.push({ id: 'q1', conversationId: 'c1', author: { kind: 'agent', id: 'a1' }, text: '', at: 1_000_001, run: { status: 'waiting_input', steps: [], questions: decisions } })
+
+    const state = t.body((await t.tool('get_state')).text) as { pending_questions: { id: string; question: string; questions: typeof decisions }[] }
+    expect(state.pending_questions).toEqual(expect.arrayContaining([expect.objectContaining({ id: 'q1', question: 'Qual ambiente?', questions: decisions })]))
+
+    const read = t.body((await t.tool('read_conversation', { conversation: '#vendas' })).text) as { messages: { id: string; status?: string; question?: string; questions?: typeof decisions }[] }
+    expect(read.messages).toContainEqual(expect.objectContaining({ id: 'q1', status: 'waiting_input', question: 'Qual ambiente?', questions: decisions }))
+  })
+
+  it('recovers a legacy question and its partial answer in state', async () => {
+    const t = fakeTucano('read')
+    t.snap.inbox = {
+      approvals: [],
+      questions: [{ id: 'q1', agentId: 'a1', text: 'Qual ambiente?', askedTo: 'p1', requestedBy: 'p1', state: 'open', deadlineAt: 2_000_000, createdAt: 1_000_000, conversationId: 'c1' }]
+    }
+    t.messages.push({
+      id: 'q1',
+      conversationId: 'c1',
+      author: { kind: 'agent', id: 'a1' },
+      text: '',
+      at: 1_000_001,
+      run: { status: 'waiting_input', steps: [], question: 'Qual ambiente?', answers: [{ text: 'Staging' }] }
+    })
+
+    const state = t.body((await t.tool('get_state')).text) as { pending_questions: { id: string; question: string; questions: Decision[]; answers?: unknown[] }[] }
+    expect(state.pending_questions).toContainEqual(expect.objectContaining({
+      id: 'q1',
+      question: 'Qual ambiente?',
+      questions: [{ question: 'Qual ambiente?', kind: 'text' }],
+      answers: [{ text: 'Staging' }]
+    }))
+  })
+
+  it('answers every decision through the existing RPCs and can skip a question', async () => {
+    const t = fakeTucano('talk')
+    const decisions: Decision[] = [
+      { question: 'Quais?', kind: 'multiple', options: [{ label: 'A' }, { label: 'B' }] },
+      { question: 'Quando?', kind: 'text' }
+    ]
+    t.messages.push({ id: 'q1', conversationId: 'c1', author: { kind: 'agent', id: 'a1' }, text: '', at: 1_000_001, run: { status: 'waiting_input', steps: [], questions: decisions } })
+    t.messages.push({ id: 'q2', conversationId: 'c1', author: { kind: 'agent', id: 'a1' }, text: '', at: 1_000_002, run: { status: 'waiting_input', steps: [], question: 'Responder?' } })
+
+    const answer = await t.tool('answer_question', { message: 'q1', answers: [{ chosen: [0, 1], other: 'C' }, { text: 'sexta' }] })
+    expect(answer.isError).toBe(false)
+    expect(t.calls).toEqual(expect.arrayContaining([
+      { method: 'answerDecision', params: { messageId: 'q1', index: 0, answer: { chosen: [0, 1], other: 'C' } }, via: 'Claude Code' },
+      { method: 'answerDecision', params: { messageId: 'q1', index: 1, answer: { text: 'sexta' } }, via: 'Claude Code' },
+      { method: 'submitDecisions', params: { messageId: 'q1' }, via: 'Claude Code' }
+    ]))
+
+    const skipped = await t.tool('answer_question', { message: 'q2', skip: true })
+    expect(skipped.isError).toBe(false)
+    expect(t.calls).toContainEqual({ method: 'cancelQuestion', params: { messageId: 'q2' }, via: 'Claude Code' })
+  })
+
   it('creates an agent once: the same name comes back as it is, the same idempotency key too', async () => {
     const t = fakeTucano()
     const made = t.body((await t.tool('create_agent', { name: 'Nina', instructions: 'Revisa contratos.', channels: ['#vendas'], idempotency_key: 'k1' })).text) as { created: boolean; agent: { name: string } }
@@ -165,6 +231,15 @@ describe('the MCP door', () => {
     const retry = t.body((await t.tool('create_agent', { name: 'Zeca', instructions: 'x', idempotency_key: 'k1' })).text) as { agent: { name: string } }
     expect(retry.agent.name).toBe('Nina') // what k1 made the first time
     expect(t.calls.filter((c) => c.method === 'saveAgent')).toHaveLength(1)
+  })
+
+  it('creates a routine that runs when its channel goes quiet, with no schedule', async () => {
+    const t = fakeTucano()
+    const made = t.body((await t.tool('create_routine', { agent: 'Lia', name: 'Seguir', prompt: 'Continue a missão.', channel: '#vendas', when_quiet_minutes: 30 })).text) as { routine: Record<string, unknown> }
+    expect(t.calls.find((c) => c.method === 'saveRoutine')!.params).toMatchObject({ routine: { conversationId: 'c1', trigger: { kind: 'quiet', minutes: 30 }, scope: 'channel', enabled: true } })
+    expect(made.routine).toMatchObject({ name: 'Seguir', when_quiet_minutes: 30 })
+    const neither = await t.tool('create_routine', { agent: 'Lia', name: 'Outra', prompt: 'x' })
+    expect(neither).toMatchObject({ isError: true, text: 'Give a schedule, or when_quiet_minutes.' })
   })
 
   it('names what it cannot find, with what there is', async () => {

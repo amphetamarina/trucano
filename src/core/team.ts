@@ -8,7 +8,7 @@ import { basename, join } from 'node:path'
 import { L, locale } from '../shared/lang'
 import { overlongSkillNote } from '../shared/skills'
 import { bossOf, possibleBosses } from '../shared/org'
-import { describeSchedule, MAX_AGENT_ROUTINES, modelInfo, type Agent, type AgentColor, type Effort, type GrantLevel, type Routine, type Schedule, type Trigger } from '../shared/types'
+import { describeSchedule, MAX_AGENT_ROUTINES, modelInfo, QUIET_MAX, QUIET_MIN, type Agent, type AgentColor, type Effort, type GrantLevel, type Routine, type Schedule, type Trigger } from '../shared/types'
 import { cleanLook } from './agent-look'
 import type { Db } from './db'
 
@@ -41,7 +41,7 @@ interface TeamFile {
   }[]
   skills: { name: string; description: string; body: string; agents: string[] }[] // agents by handle
   channels: { name: string; topic?: string; members: string[] }[]
-  routines: { name: string; agent: string; where: string; prompt: string; schedule: Schedule; trigger?: { kind: 'poll'; connector: string; tool: string; args: Record<string, unknown>; everyMinutes: number } | { kind: 'webhook' } }[]
+  routines: { name: string; agent: string; where: string; prompt: string; schedule: Schedule; trigger?: { kind: 'poll'; connector: string; tool: string; args: Record<string, unknown>; everyMinutes: number } | { kind: 'webhook' } | { kind: 'quiet'; minutes: number } }[]
 }
 
 // `by`: who exports (the owner when left out). A routine in a DM goes only when the DM is theirs:
@@ -87,7 +87,7 @@ export function exportTeam(db: Db, by = db.ownerId()): string {
       // A closed channel's (or a conversation between two people's) never leaves, as the channel itself doesn't.
       if (!agent || !c || c.people || (c.kind === 'dm' && (c.owner ?? db.ownerId()) !== by)) return []
       const t = r.trigger
-      const trigger = t?.kind === 'poll' ? (connectorName(t.connectorId) ? { kind: 'poll' as const, connector: connectorName(t.connectorId)!, tool: t.tool, args: t.args, everyMinutes: t.everyMinutes } : undefined) : t ? { kind: 'webhook' as const } : undefined
+      const trigger = t?.kind === 'poll' ? (connectorName(t.connectorId) ? { kind: 'poll' as const, connector: connectorName(t.connectorId)!, tool: t.tool, args: t.args, everyMinutes: t.everyMinutes } : undefined) : t?.kind === 'quiet' ? { kind: 'quiet' as const, minutes: t.minutes } : t ? { kind: 'webhook' as const } : undefined
       return [{ name: r.name, agent, where: where(r.conversationId), prompt: r.prompt, schedule: r.schedule, ...(trigger ? { trigger } : {}) }]
     })
   }
@@ -110,7 +110,7 @@ export function exportTeam(db: Db, by = db.ownerId()): string {
           L('core.team.routines'),
           ...data.routines.map(
             (r) =>
-              `- **${r.name}** (@${r.agent}, ${r.where === 'dm' ? L('core.team.inTheDm') : r.where}): ${r.trigger ? (r.trigger.kind === 'poll' ? L('core.team.whenSomethingNewShowsUpIn', { connector: r.trigger.connector, tool: r.trigger.tool }) : L('core.team.whenCalledOnThisComputer')) : describeSchedule(r.schedule)}`
+              `- **${r.name}** (@${r.agent}, ${r.where === 'dm' ? L('core.team.inTheDm') : r.where}): ${r.trigger ? (r.trigger.kind === 'poll' ? L('core.team.whenSomethingNewShowsUpIn', { connector: r.trigger.connector, tool: r.trigger.tool }) : r.trigger.kind === 'quiet' ? L('core.tucaHelp.whenQuietForMinutes', { minutes: r.trigger.minutes }) : L('core.team.whenCalledOnThisComputer')) : describeSchedule(r.schedule)}`
           ),
           ''
         ]
@@ -122,6 +122,16 @@ export function exportTeam(db: Db, by = db.ownerId()): string {
     ''
   ]
   return md.join('\n')
+}
+
+// A person's DM with an agent, made when there is none yet: where a routine of theirs for that agent
+// posts (a team file's, a store item's: src/core/store.ts).
+export function ownDm(db: Db, agentId: string, by: string): string {
+  const mine = db.conversations().find((c) => c.kind === 'dm' && c.name === agentId && (c.owner ?? db.ownerId()) === by)?.id
+  if (mine) return mine
+  const id = randomUUID()
+  db.createConversation({ id, kind: 'dm', name: agentId, members: [agentId], owner: by })
+  return id
 }
 
 // Adds what isn't there yet (agents by handle, skills and channels by name).
@@ -210,13 +220,8 @@ export function importTeam(db: Db, text: string, defaultLimit: number, by = db.o
     }
     if (!agentId || db.routines().some((x) => x.name === r.name && x.agentId === agentId && mine(x.conversationId))) continue
     let conversationId: string | undefined
-    if (r.where === 'dm') {
-      conversationId = db.conversations().find((c) => c.kind === 'dm' && c.name === agentId && (c.owner ?? db.ownerId()) === by)?.id
-      if (!conversationId) {
-        conversationId = randomUUID()
-        db.createConversation({ id: conversationId, kind: 'dm', name: agentId, members: [agentId], owner: by })
-      }
-    } else conversationId = db.conversations().find((c) => c.kind === 'channel' && !c.people && `#${c.name}` === r.where)?.id
+    if (r.where === 'dm') conversationId = ownDm(db, agentId, by)
+    else conversationId = db.conversations().find((c) => c.kind === 'channel' && !c.people && `#${c.name}` === r.where)?.id
     let trigger: Trigger | undefined
     if (r.trigger?.kind === 'poll') {
       const id = connectorId(r.trigger.connector)
@@ -226,6 +231,7 @@ export function importTeam(db: Db, text: string, defaultLimit: number, by = db.o
       }
       trigger = { kind: 'poll', connectorId: id, tool: r.trigger.tool, args: r.trigger.args, everyMinutes: r.trigger.everyMinutes }
     } else if (r.trigger?.kind === 'webhook') trigger = { kind: 'webhook', token: randomUUID().replace(/-/g, '') }
+    else if (r.trigger?.kind === 'quiet') trigger = { kind: 'quiet', minutes: Math.min(QUIET_MAX, Math.max(QUIET_MIN, Math.round(Number(r.trigger.minutes)) || 30)) }
     if (!conversationId) continue
     const routine: Routine = { id: randomUUID(), name: r.name, agentId, conversationId, prompt: r.prompt, schedule: r.schedule, trigger, enabled: false, createdAt: Date.now(), owner: by }
     db.saveRoutine(routine)

@@ -13,6 +13,8 @@ const { window, document } = parseHTML('<!doctype html><html><body><div id="root
 Object.assign(globalThis, { window, document, HTMLElement: window.HTMLElement, Node: window.Node, IS_REACT_ACT_ENVIRONMENT: true, matchMedia: () => ({ matches: false, addEventListener() {}, removeEventListener() {} }) })
 Object.assign(window, { tucano: {} })
 vi.mock('open-bot-avatar/dom', () => ({ mountAvatar: () => new Proxy({}, { get: () => () => {} }) }))
+// The Loja over the test catalog: the one the app ships is empty while its items are chosen (test/fixtures/store.ts).
+vi.mock('../src/shared/store', async (original) => ({ ...(await original<typeof import('../src/shared/store')>()), ...(await import('./fixtures/store')).fixtureStore() }))
 
 let fake: State
 vi.mock('../src/renderer/src/store', async (original) => {
@@ -140,17 +142,17 @@ describe("an agent's row in the sidebar", () => {
     expect(section('Agentes').querySelector('.agents-org')).toBeNull()
   })
 
-  it('heads the list with the Truca: his role on hover, his "•••", and the "+" opens the templates', async () => {
+  it('heads the list with the Tuca: his role on hover, his "•••", and the "+" opens the templates', async () => {
     await render({ agents: [agent({})], conversations: [] })
     const tuca = section('Agentes').querySelector('.tuca-row')!
-    expect(tuca.querySelector('.nav-item__label')!.textContent).toBe('Truca')
+    expect(tuca.querySelector('.nav-item__label')!.textContent).toBe('Tuca')
     expect(tuca.querySelector('.nav-item__role')!.textContent).toBe('chama quem faz')
     expect(tuca.querySelector('[data-coach="tuca"]')).not.toBeNull()
     expect(tuca.querySelector('.top-row__more')).not.toBeNull()
     expect(document.body.textContent).not.toContain('te ajuda')
-    // The Truca comes before the agents.
+    // The Tuca comes before the agents.
     const labels = [...section('Agentes').querySelectorAll('.nav-item__label')].map((x) => x.textContent)
-    expect(labels.slice(0, 2)).toEqual(['Truca', 'Lia'])
+    expect(labels.slice(0, 2)).toEqual(['Tuca', 'Lia'])
     const plus = section('Agentes').querySelector('.section__head [aria-label="Novo agente"]')!
     expect(plus.getAttribute('title')).toBe('Novo agente')
     await click(plus)
@@ -262,7 +264,7 @@ describe('the sidebar in the order the person left it', () => {
   it('draws the top items in their order, and one taken out stays out', async () => {
     await render({ agents: [agent({})], conversations: [], settings: { navOrder: ['operations', 'board', 'approvals'], sidebarHidden: ['approvals'] } as State['settings'] })
     const top = [...document.querySelectorAll('.sidebar__scroll > .top-row')].map((r) => r.getAttribute('data-order-id'))
-    expect(top).toEqual(['operations', 'board', 'knowledge']) // the Truca heads the agents instead; Aprovações stays out
+    expect(top).toEqual(['operations', 'board', 'knowledge', 'store']) // the Tuca heads the agents instead; Aprovações stays out; the Loja, which the order doesn't name, comes last
     expect(document.querySelector('.tuca-row')!.getAttribute('data-order-id')).toBeNull() // unsortable
   })
 })

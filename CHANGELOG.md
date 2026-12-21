@@ -4,6 +4,202 @@ What changed in each version of Tucano. The format follows [Keep a Changelog](ht
 
 ## [Unreleased]
 
+## [0.8.1] - 2026-12-21
+
+> **Em português:**
+> - **Novo:** a documentação do servidor mostra como rodar vários workspaces no mesmo servidor, um subdomínio para cada.
+> - **Melhorado:** em Uso e limites, o total do mês e o gráfico diário mostram os tokens reais, com a porcentagem relida do cache logo abaixo. Os limites de cada agente continuam contando o cache a 10%.
+> - **Melhorado:** quando um agente guarda uma memória ou agenda uma rotina, a conversa mostra só uma etiqueta discreta ("Guardou na memória", "Agendou uma rotina"). Um clique abre o texto, com Desfazer.
+> - **Corrigido:** o custo de API das respostas do Claude Code em conversas longas agora conta só o de cada resposta, sem somar de novo o que já tinha sido gasto na sessão. Os custos já gravados não mudam.
+> - **Corrigido:** a rotina "Quando a conversa parar" se desliga sozinha quando as rodadas não mexem em nada, mesmo num time: só uma pessoa escrevendo ou decidindo uma aprovação zera a contagem. Enquanto espera alguém, ela não é mais gravada a cada 30 segundos, e uma janela do plano quase cheia não segura mais o agente até a semana virar.
+> - **Corrigido:** a lista de Rotinas descreve certo a rotina "Quando a conversa parar".
+
+### Added
+
+- **Several workspaces on one server.** `docs/server.md` shows how to run one container per workspace behind a reverse proxy, with one subdomain each, and what to set for it to work (`TUCANO_URL`, `TUCANO_TRUST_PROXY`, the `Host` header). (#978)
+
+### Changed
+
+- **Usage shows the month's real tokens.** The big number and the daily chart in Uso e limites now show the raw token total, matching what Claude Code reports, with the share re-read from the cache underneath. Each agent's limit still counts cache reads at 10%, so per-agent rows no longer add up to the month's total. (#976)
+- **Quieter notice for saved memories and scheduled routines.** Under an agent's reply, the boxed "Guardou: …" and "Agendou: …" become one small grey pill ("Guardou na memória" / "Guardou N memórias", "Agendou uma rotina" / "Agendou N rotinas"). Click it to read the text and use Desfazer (and Ver for routines). "Quer guardar" is unchanged. (#975)
+
+### Fixed
+
+- **Claude Code's API cost in long conversations.** Each reply in a kept or resumed Claude Code session now records only its own API cost, instead of adding the whole session's running total on every turn. Costs already recorded are not changed. (#974)
+- **"When the conversation goes quiet" stops when nothing moves, even in a team.** Only a person writing or deciding an approval resets the count of runs that moved nothing, so a teammate's reply no longer keeps such a routine going. A routine waiting on someone is no longer saved every 30 seconds, and a plan window read at 98–99% no longer holds the agent until the week resets. (#959)
+- **Routines list describes "When the conversation goes quiet" correctly.** A routine with that trigger was listed as "when something new shows up in a connector"; it now reads "when the conversation is quiet for 30 min", the same as in the form. (#980)
+
+## [0.8.0] - 2026-12-20
+
+> **Em português:**
+> - **Novo:** no Tucano em servidor que a gente cuida (Pro, Pro + IA, Empresas), você entra com o seu e-mail: chega um código e pronto, sem link novo quando troca de navegador.
+> - **Novo:** o convite em servidor pede o e-mail da pessoa, e só esse e-mail entra por ele.
+> - **Novo:** quem ainda não tem e-mail vê um aviso pra confirmar o seu, sem perder o acesso.
+> - **Novo:** em Pessoas, "Pedir e-mail" grava o e-mail com que alguém do time que ainda não confirmou o seu vai entrar e mostra uma mensagem pronta pra mandar pra ela. A pessoa confirma num aparelho que já usava antes.
+> - **Novo:** um passo da conversa mostra a saída inteira de um comando ou ferramenta num clique em "Expandir", só pra quem pediu e pros admins, com as senhas e as chaves do Cofre mascaradas.
+> - **Novo:** o navegador do agente rola para os lados, e o gesto do trackpad para os lados funciona quando você assume o navegador.
+> - **Novo:** no celular, o filtro "Não lidas" ao lado de "Tudo" nas conversas.
+> - **Novo:** no celular, fixar uma conversa ou canal no topo, pelo menu da conversa.
+> - **Novo:** o Tucano fala turco. Dá pra escolher o idioma na primeira tela ou em Configurações.
+> - **Novo:** no celular, a tela de Uso mostra quanto sobra do limite de 5 horas e do semanal do Claude, do Codex e do OpenCode.
+> - **Novo:** no celular, "Mídias e arquivos" no menu da conversa lista o que os agentes mandaram ali.
+> - **Novo:** no celular, salvar uma mensagem nos favoritos e voltar a ela pela lista "Mensagens favoritas" no menu da conversa.
+> - **Novo:** o Linear pode disparar uma rotina em "Quando um serviço chamar", com a assinatura própria dele. Antes toda chamada do Linear era recusada.
+> - **Novo:** no celular, a aparência "Preto OLED", com fundo preto de verdade.
+> - **Novo:** no celular, as conversas silenciadas mostram um sino cortado na lista.
+> - **Novo:** quem usa NixOS pode rodar e desenvolver o Tucano com o flake do repositório.
+> - **Novo:** o DeepSeek Harness (`dsh`) como harness, na API da DeepSeek ou no OpenCode Go (DeepSeek, Kimi, GLM, Qwen, MiniMax e outros).
+> - **Novo:** a rotina "Quando a conversa parar" acorda o agente pra continuar o trabalho quando nada acontece na conversa por um tempo.
+> - **Novo:** os agentes sabem o que ainda espera por alguém na conversa (aprovações e perguntas sem resposta) e não pedem de novo.
+> - **Novo:** os classificadores (quem responde no canal, o que o agente clica) podem rodar no gateway da sua empresa.
+> - **Melhorado:** no celular, as dicas pequenas ficaram mais legíveis nos temas claro e escuro.
+> - **Melhorado:** uma resposta que esgotou o plano em todas as contas espera o plano voltar, na hora que ele volta, em vez de desistir depois de duas horas.
+> - **Melhorado:** o Cursor CLI começa a responder mais rápido e mostra o raciocínio enquanto pensa.
+> - **Melhorado:** o Tucano acha os CLIs instalados pelo npm numa pasta própria do usuário (o `prefix` do `~/.npmrc`).
+> - **Corrigido:** no celular, um agente com cor própria aparece com ela no editor, e escolher uma das cores prontas tira a cor própria.
+> - **Corrigido:** o app não sai mais sem o ditado quando o Whisper não foi preparado antes do build.
+> - **Corrigido:** no Windows, o navegador do agente abre sites com cache de service worker mesmo quando a pasta do usuário tem um nome comprido.
+> - **Corrigido:** o espaçamento do card de chaves do Cofre na aba Ferramentas do agente.
+> - **Segurança:** uma resposta juntada de pedidos de várias pessoas roda só com o que todas elas podem, e não com a identidade de uma delas; e o pedido na fila guarda o acesso de quem pediu.
+
+### Added
+
+- **Sign in to a Tucano server with your email.** Opening a Tucano server without being signed in now goes to the Tucano account's sign-in on tucano.sh: type your email, get a 6-digit code, and you're back in, as yourself. Lost your browser or changed devices? Sign in again with the same email, no new link needed. A browser already signed in on tucano.sh goes straight back. The owner's email comes from the purchase (`TUCANO_OWNER_EMAIL`) or from `node out/main/server.js email <address>`. It's on for the servers Tucano runs (`TUCANO_ACCOUNT=on`); a server you run yourself stays as before unless you set it; the owner's token link, pair codes and the phone's QR code still work.
+- **Invites by email.** On a server, an invite asks for the person's email and works only with it: whoever opens the link signs in with that email to come in. Invites made before keep working.
+- **"Confirme seu e-mail".** Someone on a server with no email yet sees a card on the home to confirm one; "Agora não" hides it for a week. People lists show each person's email to admins and to the person, and "Sem e-mail" for whoever has none.
+- **"Pedir e-mail".** In People, whoever looks after someone writes the email they'll sign in with (admins for members, the owner for admins too; never the owner's), for someone with no email or one written for them that they haven't confirmed. An email the person confirmed is never changed by anyone else. The person is told, and says yes from a device they had before; a no takes the email away along with the devices that came in through it. Their devices stay signed in, and the app hands over a message to send them. It's how someone who lost access before confirming their email gets back in, without leaving the team. (#955)
+- **Expand a step's output.** A command or tool step that summed up its output ("→ 10 lines of text") has an Expand button that shows the whole of it, masked like the rest of the step and clipped at 16,000 characters. The full output stays out of the message: it's served when asked, only to whoever made the request and to admins. (#940, #955)
+- **The agent's browser scrolls sideways.** `browser_scroll` takes `left` and `right`, and a sideways trackpad gesture reaches the page when you take over the browser. (#888)
+- **Unread filter on the phone.** Chats on Android and iPhone have "Não lidas" next to "Tudo", using the same count as the unread badge. (#897)
+- **Pinned chats on the phone.** Pin a chat or channel from its menu to keep it at the top of Chats, on Android and iPhone. Pins stay on the device. (#898)
+- **Turkish.** The app speaks Turkish too: pick it on the first screen or in Settings. Text that isn't translated yet shows in English. (#943)
+- **Plan limits on the phone.** Usage on Android and iPhone shows what is left of the five-hour and weekly windows of Claude, Codex and OpenCode, from what the server already reports. (#916)
+- **Media and files on the phone.** "Mídias e arquivos" in a conversation's menu lists what agents sent there, newest first, and opens it in the usual viewers. (#907)
+- **NixOS.** A Nix flake runs and builds Tucano on x86_64 Linux with nixpkgs' Electron (see `docs/nixos.md`). Commands find `bash` on the PATH where there is no `/bin/bash`. (#936)
+- **Favorite messages on the phone.** Long-press a message on Android or iPhone to save it, and find it again under "Mensagens favoritas" in the conversation's menu. Favorites stay on the device. (#906)
+- **OLED black on the phone.** Appearance on Android and iPhone has "Preto OLED" next to System, Light and Dark: the dark palette on a true black background. (#893)
+- **Muted chats show it on the phone.** A muted chat has a crossed-out bell next to its unread count in Chats, on Android and iPhone. (#900)
+- **Linear can start a routine.** "Quando um serviço chamar" has Linear next to GitHub and Stripe: create a webhook in Linear's Settings › API with the routine's address, paste its signing secret, and each issue, comment or project change Linear sends runs the routine, shown as "Linear · Issue create". Linear signs its calls its own way (`Linear-Signature`, the body's `webhookTimestamp`), which none of the existing choices took: every call was refused, and "Outro serviço" turned its secret down when saving. (#879)
+- **DeepSeek Harness.** `dsh` (`npm install -g @deepseek-ai/dsh`) joins the harnesses in Settings › Models. It runs on DeepSeek's API (`deepseek-flash`, `deepseek-v4-pro`) or on OpenCode Go (`opencode-go/<model>`: DeepSeek, Kimi, GLM, Qwen, MiniMax and more), with each key where dsh keeps it: `dsh web` › Models, or `DEEPSEEK_API_KEY` / `OPENCODE_API_KEY`. Each reply runs in a folder of its own with only Tucano's tools (and dsh's web search with the web on); dsh's own shell, files, subagents and skills stay off, and so do the session log it sends DeepSeek by default and its telemetry. An agent's effort goes to the nearest level the model takes. (#966)
+- **"Quando a conversa parar".** A routine trigger that wakes its agent once nothing has run and no message has come in its conversation for the chosen time, to keep the work going there. It waits while a reply runs and while every login is out of its plan, runs at most 48 times a day, and turns itself off (saying so in the conversation) after three runs in a row that moved nothing. (#956)
+- **Agents know what still waits on people.** Approvals not decided and questions not answered stay in the agent's context while they wait (the newest eight), so the next reply doesn't ask again and goes on with what doesn't depend on them. (#956)
+- **Classifiers on your own gateway.** Settings › Classifiers has a provider for a company gateway: its address, the API it speaks (TypeSafe's, OpenAI's or Google's), the model and an optional key, checked before saving. It decides who replies in a channel and what an agent clicks, like the others. (#967)
+
+### Changed
+
+- **Small hints on the phone are easier to read.** The faintest text color on Android and iPhone reaches at least 4.5:1 contrast on every surface, in light and dark. (#889)
+- **A reply waits for the plan to come back.** A reply that runs out of its plan on every login it could use waits until the earliest of those plans resets, as their windows tell, and tries again then, instead of giving up after about two hours. A login that ran out sits out until its own reset. (#956)
+- **Cursor CLI starts faster and thinks out loud.** Turns share the plugin cache and stream the model's thinking as it goes, and each turn keeps its own folder, so an agent can answer in parallel. (#881)
+- **npm CLIs under your own prefix are found.** A harness installed with `npm install -g` into a user-level prefix (`prefix=` in `~/.npmrc`, or `NPM_CONFIG_PREFIX`) shows as installed, even when the app opens from the Dock. (#924)
+
+### Fixed
+
+- **An agent's own color on the phone.** The editor on Android and iPhone shows the agent's custom color as its own swatch instead of the preset under it, and picking a preset clears the custom color even when it is the same base. (#890)
+- **The agent's browser on Windows with a long user folder.** Chrome needs 133 more characters for a service worker's cache: above a 126-character profile path, each Chrome gets a short junction to its folder, and falls back to the long path where there are no junctions. (#957)
+- **The Cofre keys card on an agent's Tools tab** has its padding back. (#965)
+- **Dictation can't go missing from a build.** Packaging stops when Whisper wasn't prepared for the target or is older than the script that prepares it, and checks the copy in the app. Local Mac and Windows builds prepare it like the releases do, the Linux ARM64 package keeps its CPU library, and the Debian package depends on `libgomp1`. (#938)
+
+### Security
+
+- **A reply made of several people's requests** runs with only what all of them can see, never as one of them or as the owner: it saves no one's personal memory and opens no one's DM, and work it hands on stays within the same bounds. A queued follow-up keeps the access of whoever asked, so a later message can't change it, and re-reads the person when it starts. (#937, #955)
+- **Secrets in step outputs and connector results.** More secret patterns are masked (`PASSWORD=`, `TOKEN=`, `API_KEY=`, Stripe keys, PEM blocks), and connector results and errors get the Cofre's masking. (#955)
+- **Server sign-in.** Sign-in tickets are bound to the sign-in that asked for them, linking an email asks for confirmation, and one address can hold at most 20 sign-ins waiting. (#955)
+
+## [0.7.1] - 2026-12-17
+
+> **Em português:**
+> - **Melhorado:** o card de pergunta na conversa voltou a chamar atenção. "Esperando você" em laranja com um ponto pulsando, os números das opções de novo numa caixinha e a opção recomendada já destacada. No Natal ele continua laranja, porque em vermelho uma pergunta parecia erro.
+> - **Melhorado:** menos coisa no card. Fechar sem responder virou um × no canto; "Usar a recomendada" só aparece quando há duas ou mais perguntas; a dica de teclado só aparece enquanto você escreve.
+> - **Corrigido:** numa pergunta de múltipla escolha, a opção marcada voltou a aparecer marcada.
+
+### Changed
+
+- **The question card asks for attention again.** In a conversation, "Esperando você" is in the accent with a live dot, the option keys are framed again, the recommended option is highlighted until you point at another, and its tag is a pill. During Christmas the card stays orange: in red, a question read as an error. (#921)
+- **Less on the question card.** Closing without answering is a ✕ in the corner (same action: nothing sent, the agent isn't woken). "Usar a recomendada" shows only with two or more decisions, where it answers them all at once. The key hint shows only while writing, and on next steps, where it says why "Fazer estes" starts disabled. (#921)
+
+### Fixed
+
+- **A ticked option shows as ticked** on a multiple-choice question in a conversation. (#921)
+
+## [0.7.0] - 2026-12-16
+
+> **Em português:**
+> - **Novo:** a conversa com um agente virou um chat corrido. Uma pergunta não some mais numa thread, cada pedido vira uma resposta só, e o que o agente fez no caminho fica embaixo, em "Trabalhou por 34s".
+> - **Novo:** pedido de acesso honesto. O agente não pede um nível que não lhe daria nenhuma ferramenta, e o cartão diz o que ele vai poder fazer, com três escolhas: "Perguntar a cada uso", "Liberar sempre" e "Agora não".
+> - **Novo:** delegação que dá pra acompanhar. Quem recebe um pedido pode dizer que não consegue e por quê, e isso aparece como "Não conseguiu". A DM de quem está trabalhando mostra uma faixa só, as Execuções dizem "a pedido de" e o cartão do agente tem "O que ele fez".
+> - **Novo:** Conectores em três abas: por serviço, por agente e Marketplace. O acesso de cada agente a um conector muda ali mesmo.
+> - **Novo:** o WhatsApp funciona em qualquer workspace, não só no padrão. Cada workspace tem os próprios números.
+> - **Melhorado:** os níveis de acesso viraram uma etiqueta colorida com um menu curto que explica cada escolha. A janela do conector ganhou abas (Agentes, Ferramentas, Configurações), e o passo a passo do app próprio do Google e do Slack vai um passo de cada vez.
+> - **Melhorado:** quem pediu algo a outro agente pode cancelar o pedido na conversa ou no Quadro.
+> - **Corrigido:** um pedido antigo a outro agente não volta mais a ser enviado numa conversa nova.
+> - **Corrigido:** o Antigravity tenta de novo uma vez quando termina sem resposta e sem ter usado ferramentas.
+> - **Corrigido:** quando o grupo do GitLab não libera o MCP, o conector explica o que fazer e para de tentar sozinho.
+> - **Corrigido:** o Tuca recusa tirar o time inteiro de uma skill para todos, como a página do agente já fazia.
+
+### Added
+
+- **A DM with an agent reads as a chat.** DMs no longer have a threads option: what used to go into a thread (a delegating reply, what came back, old threads) shows in the conversation, in order. A reply woken by an approval or by handed work coming back continues the same answer, and the earlier replies fold into it: their steps, what they wrote on the way and a colleague's line go under the answer as "Trabalhou por 34s". While a reply works, the live line says what it's doing, or "Esperando você" when it waits on an approval. An empty DM shows the agent's face. (#884)
+- **Access requests that give something.** An agent can't ask for a level that would give it no tool: it's told why before anyone is asked (reading gives nothing on a service whose tools all change things). The card says what the level lets the agent do and offers "Perguntar a cada uso" (every change on that connector waits for a yes, except the one just approved), "Liberar sempre" and "Agora não". Each later use gets the same plain card. (#884)
+- **Delegation you can follow.** An agent handed work can say it can't do it and why; the request ends as "Não conseguiu · reason" instead of a green done. The doer's DM shows one strip while it works, Execuções says who asked for each run, and an agent's card links to "O que {name} fez". (#884)
+- **Connectors in three tabs: by service, by agent and Marketplace.** By service shows each connector with the agents that use it, and its window lists every agent's access to change in place. By agent shows each agent with its services. Marketplace has the search, the categories, the popular services first and Import MCP and Add custom. A Tucano with nothing added starts on Marketplace. (#882)
+- **WhatsApp in any workspace.** It used to work only in the default workspace. Each workspace now keeps its own numbers, conversations, QR sessions and Meta keys; a copied workspace doesn't bring them along. (#904)
+- **Cancel request.** Whoever asked another agent for something, or an admin, can cancel the request from the conversation or the Board. It stops the work, keeps queued work from starting and cancels the requests that came from it. (#857)
+
+### Changed
+
+- **Access levels as a pill.** The current level is a colored pill with a short menu where each choice says what it means. It replaces the row of three buttons on connectors, the Mac's apps and lent folders, the action rules, WhatsApp and documents. The connector window has a head and three tabs (Agents, Tools, Settings), and the own-app setup for Google and Slack goes one step at a time. (#883)
+
+### Fixed
+
+- **An old request to a colleague no longer comes back.** In a DM or a channel without threads, an unrelated turn could see an older delegation among its open requests and send it again. Open requests now follow the agent, the conversation and where they started; the agent's other open requests there are listed apart. (#857)
+- **Antigravity tries once more after an empty answer.** A turn that ended successfully with no text and no tool call used to be saved as an empty reply; it now runs once more. A turn that used a tool is never run again. (#870)
+- **GitLab's group setting.** When gitlab.com refuses MCP because no group allows it, the connector says to ask a top-level group owner to allow MCP access, stops retrying on its own and keeps Reconnect. (#886)
+- **The Tuca refuses taking the whole team off a skill for all,** as the agent page already did, instead of answering "Nada mudaria" or dropping the change without a word. (#829)
+
+## [0.6.1] - 2026-12-16
+
+> **Em português:**
+> - **Melhorado:** voltar pra um Tucano num servidor ficou bem mais leve, no navegador e no app do computador. Antes, cada volta depois do sono, de trocar de rede ou de uma atualização baixava o app e o workspace inteiros de novo, sem compressão: minutos de tela preta numa conexão lenta. Agora o app fica guardado, o resto vai comprimido, e no lugar da tela preta aparece o Tuca trabalhando com "Carregando seu Tucano".
+> - **Corrigido:** uma página que nunca recebia o workspace (conexão morta depois do sono, resposta perdida) recomeça sozinha em vez de ficar em branco.
+> - **Corrigido:** no Linux, cada notificação travava o app por alguns segundos em alguns sistemas (COSMIC). Agora usa um ícone pequeno e sai na hora.
+> - **Corrigido:** o Antigravity num servidor com o agy 1.5.30 entrava, mas falhava em toda conversa com "authentication failed".
+> - **Corrigido:** cancelar um pedido delegado fecha a pergunta que era dele, e ela sai de "Pra você". Perguntas de outros assuntos na mesma conversa continuam lá.
+> - **Corrigido:** uma resposta do Pi que deu certo depois de uma nova tentativa não termina mais como erro.
+> - **Corrigido:** perguntas pendentes antigas aparecem completas pro MCP do Tucano.
+
+### Changed
+
+- **Coming back to a Tucano on a server is much lighter**, in a browser and in the desktop app. Every return after a sleep, a network change or a server update reloads the page, and it used to download the app's 4.2 MB script and styles again and the whole workspace (11.7 MB on a large team), all uncompressed: minutes of a black window on a slow connection. The built files are now kept by the browser for good (their names change with each version), the rest answer "unchanged", text goes compressed (brotli or gzip), and the event stream that carries the workspace goes gzip to pages (the phone apps read it as before). While it waits, the page shows an opening screen in place of the blank window: the Tuca at work, a progress bar and "Carregando seu Tucano", and after 8 s a word that it's taking longer than usual. The server's page has it before the app's script arrives, and the app keeps the same screen until the workspace comes, so nothing flashes between the two. (#877)
+
+### Fixed
+
+- **A page whose first state never came starts over instead of staying blank.** If the request for the workspace failed, hung (a dead connection after a sleep, now cut at 20 s) or its answer was lost, the page waited until someone reloaded it by hand. (#877)
+- **Linux notifications no longer freeze the app.** They used the 1024 px app icon, sent as about 4 MB of raw pixels with every notification; on some notification servers (COSMIC) each one blocked the app for about 9 s. They now use the 64 px tray icon. (#872)
+- **Antigravity on a server with agy 1.5.30.** Its new login files (`antigravity-oauth-token-unified` and `-session`) weren't linked into each turn's home, so sign-in worked but every turn failed with "authentication failed or timed out". They are linked now, and agents still can't read them. (#859)
+- **Cancelling a delegated request closes its own question.** It used to end every waiting question by that agent in a shared thread and leave the question open, so the card stayed in For you and couldn't be removed. Now only the request's question ends, it closes with it and leaves For you. (#867)
+- **Pi turns recovered by an automatic retry end well.** A turn whose retry delivered a reply ended as an error; Pi's retry result now clears it, or shows the final error when retries run out. (#842)
+- **Older pending questions over MCP.** `get_state` now includes the question and partial answers of cards stored the older way. (#871)
+
+## [0.6.0] - 2026-12-15
+
+> **Em português:**
+> - **Novo:** a Loja, na barra lateral. Agentes e times prontos, de graça, que você revisa antes de adicionar: quem entra, as rotinas, o canal e o que precisa ligar. Começa com o Otto, que confere a segurança das dependências dos seus repositórios e abre o pull request da correção. Agentes novos chegam pela Loja, sem precisar atualizar o app.
+> - **Novo:** publique os seus agentes e times na Loja. Eles passam por revisão antes de aparecer, com o seu nome e as suas redes, e você acompanha tudo em Loja › Minhas.
+> - **Novo:** a conta do Tucano, opcional, só pra publicar. Entra com um código por e-mail, sem senha, e mostra os seus Tucanos. Nada dos seus agentes, conversas ou chaves vai pra ela.
+> - **Novo:** o GitLab na loja de conectores.
+> - **Melhorado:** as contas de assinatura conectadas podem ser renomeadas e mostram quais agentes usam cada uma.
+
+### Added
+
+- **The Loja, a store of ready-made agents and teams.** In the sidebar, after Operação, and in Leve from "Alguém novo": free official and community items, one kind at a time, each with a page that says how the work goes, what has to be connected and what stays with you; a team's member can be taken alone. Nothing is created before a review that shows who comes in (an agent whose @ is taken gets another, never touching the one that exists), the routines and the channel, and which services are already connected. "Já ligar as rotinas" is on by default for official items and off for community items. A service that isn't connected yet doesn't hold anything back: the agent remembers what it needs, and the day a connector for it is added the access comes in by itself. A service that needs no sign-in comes in as an ordinary connector. An official item's agent that comes with a computer uses yours, as you (no Docker); a community item's gets an isolated Linux one. It starts with Otto (dependency security on GitHub or GitLab with cve.now: opens the fix as a pull request, never merges). New items, official ones included, come from tucano.sh's catalog with no app update; an item this version can't read is left out on its own, and the last catalog stays available offline. With people in a Tucano, only admins see it. (#873)
+- **Publishing in the Loja.** "Publicar na Loja" picks agents from your Tucano, writes the page, shows it as it will look and asks you to agree to the Loja's rules before it goes to review; keys and passwords are caught before anything leaves. Loja › Minhas shows each publication's status and versions, sends a new version (also brought up to date from the agent as it is now) and takes an item out. Your name and handles on X, LinkedIn, Instagram, YouTube, GitHub and TikTok show by your items; only handles are kept. (#873)
+- **An optional Tucano account.** Configurações › Geral › Conta do Tucano signs in with an email code, no password; nothing needs it except publishing. When a Tucano's owner signs in, that Tucano is linked to the account and the card lists the account's Tucanos, each of which can be taken out (which signs it out there). Linking sends only a random id made for it (never the usage telemetry id), the Tucano's name, platform and version: no agents, conversations, memories or keys. Someone else on a team's server signs in for themselves, and a copied workspace never carries the session or the link. (#873)
+- **GitLab in the connector store.** GitLab's own MCP server (free on every tier): the sign-in registers Tucano by itself and asks only for the `mcp` scope, and agents read files, create branches, commit and open merge requests. On gitlab.com a group owner has to allow MCP access in the top-level group's settings once. (#873)
+
+### Changed
+
+- **Connected subscription accounts can be renamed** in Configurações › Modelos › Contas, and each one shows which agents use it. (#874)
+
 ## [0.5.0] - 2026-12-14
 
 > **Em português:**

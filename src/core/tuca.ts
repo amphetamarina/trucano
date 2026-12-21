@@ -6,6 +6,7 @@
 // his own and reading the services; writing to one he asks leave for (src/core/tuca-leave.ts).
 import { createHash, randomUUID } from 'node:crypto'
 import { L, locale } from '../shared/lang'
+import { freeHandle } from '../shared/free-names'
 import { channelName, codexValue, ENGINES, MAX_AGENT_ROUTINES, MODELS, routineCap, modelInfo, UNDO_HOURS, type Proposal, type Agent, type AgentColor, type AgentDraft, type Connector, type Effort, type GrantLevel, type Settings } from '../shared/types'
 import type { ToolDef } from './gateway'
 import { guideIndex } from './guide'
@@ -176,7 +177,7 @@ export function availableModels(s: Pick<Settings, 'engines'>, listed: Partial<Re
   const plan = [...MODELS.filter((m) => m.engine !== 'codex' || !codex), ...(codex ?? []).map((m) => ({ ...m, id: codexValue(m.id) }))]
     .filter((m) => s.engines[m.engine].loggedIn && s.engines[m.engine].route !== 'gateway')
     .map((m) => ({ id: m.id, label: `${ENGINES[m.engine].label} · ${m.label}` }))
-  const own = (['opencode', 'pi', 'antigravity', 'cursor', 'grok', 'cline', 'hermes', 'endpoint', 'copilot'] as const).flatMap((e) => (s.engines[e]?.loggedIn ? (listed[e] ?? []).slice(0, 12).map((name) => ({ id: `${e}:${name}`, label: `${ENGINES[e].label} · ${name}` })) : []))
+  const own = (['opencode', 'pi', 'antigravity', 'cursor', 'grok', 'cline', 'hermes', 'endpoint', 'copilot', 'dsh'] as const).flatMap((e) => (s.engines[e]?.loggedIn ? (listed[e] ?? []).slice(0, 12).map((name) => ({ id: `${e}:${name}`, label: `${ENGINES[e].label} · ${name}` })) : []))
   return [...plan, ...own]
 }
 
@@ -253,19 +254,8 @@ export function draftFrom(args: Record<string, unknown>, ctx: { usable: (modelId
   }
 }
 
-// "Rafa" → "rafa", or "rafa-2" when taken.
-export function freeHandle(name: string, taken: string[]): string {
-  const base =
-    name
-      .normalize('NFD')
-      .replace(/[̀-ͯ]/g, '')
-      .toLowerCase()
-      .replace(/[^a-z0-9_-]/g, '')
-      .slice(0, 28) || 'agente'
-  const start = base.length >= 2 ? base : `${base}-agente`
-  if (!taken.includes(start)) return start
-  for (let i = 2; ; i++) if (!taken.includes(`${start}-${i}`)) return `${start}-${i}`
-}
+// "Rafa" → "rafa", or "rafa-2" when taken (src/shared/free-names.ts: the store's review reads it too).
+export { freeHandle }
 
 export function agentFromDraft(d: AgentDraft, taken: string[], limit: number): Agent {
   return {

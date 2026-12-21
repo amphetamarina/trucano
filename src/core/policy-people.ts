@@ -14,7 +14,7 @@ export const ownerError = (): string => L('core.policyPeople.onlyTheTucanosOwner
 
 // What a person may change of the settings without being an admin: how the app looks to them.
 // Each person's own (kept on them, see People.settingsFor); the owner's are the settings themselves.
-export const PERSONAL_SETTINGS: readonly (keyof Settings)[] = ['theme', 'holidayDecor', 'sounds', 'stepsOpen', 'showThinking', 'channelLayout', 'folded', 'sidebarHidden', 'navOrder', 'agentOrder', 'sectorOrder', 'language', 'viewMode', 'seenVersion', 'onboarding', 'lastImageFolder']
+export const PERSONAL_SETTINGS: readonly (keyof Settings)[] = ['theme', 'holidayDecor', 'sounds', 'stepsOpen', 'showThinking', 'channelLayout', 'folded', 'sidebarHidden', 'navOrder', 'agentOrder', 'sectorOrder', 'language', 'viewMode', 'emailReminderAt', 'seenVersion', 'onboarding', 'lastImageFolder']
 export const isPersonalSetting = (k: string): boolean => (PERSONAL_SETTINGS as readonly string[]).includes(k)
 
 export type Action =
@@ -91,6 +91,7 @@ export const NEEDS: Record<Method, Need> = {
   olderMessages: 'anyone',
   threadMessages: 'anyone',
   runSteps: 'anyone', // each id is checked against what the person reaches (reachMessage)
+  stepOutput: 'anyone', // whoever the reply was for, and admins (the core checks)
   trajectory: 'anyone', // each node and note is checked against the reply's own access
   trajectoryNode: 'anyone',
   trajectoryCheck: 'anyone',
@@ -99,6 +100,7 @@ export const NEEDS: Record<Method, Need> = {
   trajectoryNoteDelete: 'anyone', // the author's only, in the core
   trajectoryNotes: 'anyone',
   stopRun: 'anyone',
+  cancelRequest: 'anyone',
   retryRun: 'anyone',
   continueRun: 'anyone',
   continueJob: 'anyone',
@@ -287,6 +289,20 @@ export const NEEDS: Record<Method, Need> = {
   skillVersions: 'admin',
   exportTeam: 'admin',
   importTeam: 'admin',
+  accountState: 'admin',
+  accountSignedIn: 'admin',
+  accountCode: 'admin',
+  accountEnter: 'admin',
+  accountLeave: 'admin',
+  accountProfile: 'admin',
+  accountUnlink: 'admin',
+  storeMine: 'admin',
+  storeFreshen: 'anyone',
+  storePublish: 'admin',
+  storeWithdraw: 'admin',
+  storeReport: 'anyone',
+  reviewFromStore: 'admin', // what adding would do: for whoever may add
+  addFromStore: 'admin', // it makes agents, as saveAgent does
   importAgents: 'admin',
   // Owner: with no path, these read the server's own ~/.hermes (the owner's SOUL.md and USER.md).
   hermesPreview: 'owner',
@@ -388,6 +404,8 @@ export const NEEDS: Record<Method, Need> = {
   joinedNoticeSeen: 'anyone',
   removePerson: 'target',
   setRole: 'target',
+  setPersonEmail: 'target', // admins write members' (the owner, admins' too), never the owner's
+  answerMyEmail: 'anyone', // one's own, from a device they had before it was written (the core checks)
   setPersonAccess: 'target', // the admins change members' (the owner, admins' too: always everything)
   activity: 'admin',
   purgePerson: 'owner',
