@@ -64,6 +64,7 @@ Arquivos novos da feature, que não alteram nada do upstream.
 - `src/shared/trajectory.ts`
 - `test/trajectory-core.test.ts`
 - `test/trajectory-db.test.ts`
+- `test/trajectory-retention.test.ts`
 - `test/trajectory-runs.test.ts`
 - `test/trajectory-ui.test.tsx`
 
