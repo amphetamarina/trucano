@@ -15,16 +15,18 @@ e pede para revisar e atualizar o orçamento de propósito.
 
 ## Costuras da Trajetória
 
-Arquivos do upstream tocados para a Trajetória existir (17 arquivos: os 15 que
+Arquivos do upstream tocados para a Trajetória existir (18 arquivos: os 16 que
 não são de idioma mais `locales/en.json` e `locales/pt.json`).
 
 | Arquivo | Por que a Trajetória toca | Orçamento (linhas) |
 | --- | --- | ---: |
 | `locales/en.json` | Textos da página da Trajetória, aba do hub e botões | 72 |
 | `locales/pt.json` | Textos da página da Trajetória, aba do hub e botões | 72 |
-| `src/core/index.ts` | Abre `trajectory.db`, cria o `TrajectoryRecorder` e registra os handlers RPC | 66 |
-| `src/core/policy-people.ts` | Entradas de acesso (`anyone`) para os métodos da Trajetória | 7 |
+| `src/core/index.ts` | Abre o `TrajectoryStore`, cria o `TrajectoryRecorder` ligado ao toggle/dias e registra os handlers RPC | 71 |
+| `src/core/policy-people.ts` | Entradas de acesso para os métodos da Trajetória (stats, apagar e exportar: `admin`) | 10 |
 | `src/core/restore.ts` | Backup/restauração passam a incluir `trajectory.db` (e wal/shm) | 12 |
+| `src/core/settings-patch.ts` | Aceita `trajectoryEnabled` e `trajectoryRetentionDays` no patch de Configurações | 2 |
+| `src/shared/types.ts` | Campos `trajectoryEnabled` e `trajectoryRetentionDays` em `Settings` | 2 |
 | `src/core/runs.ts` | Ganchos do recorder no laço de execução das respostas | 32 |
 | `src/renderer/src/address.ts` | Rotas `#/trajectory`, `#/trajectory/c/:id` e `#/trajectory/thread/:id/:thread` | 12 |
 | `src/renderer/src/App.tsx` | Monta `TrajectoryPage` na aba `trajectory` | 2 |
@@ -32,11 +34,10 @@ não são de idioma mais `locales/en.json` e `locales/pt.json`).
 | `src/renderer/src/components/Hubs.tsx` | Aba `trajectory` no hub de operações | 13 |
 | `src/renderer/src/store.ts` | Novo tipo de view `trajectory` | 1 |
 | `src/renderer/src/styles.css` | Estilos da página da Trajetória (`.traj__*`) | 134 |
-| `src/shared/rpc-shapes.ts` | Formatos dos métodos RPC da Trajetória | 7 |
-| `src/shared/rpc.ts` | Assinaturas dos métodos RPC da Trajetória | 9 |
+| `src/shared/rpc-shapes.ts` | Formatos dos métodos RPC da Trajetória | 10 |
+| `src/shared/rpc.ts` | Assinaturas dos métodos RPC da Trajetória | 12 |
 | `test/onboarding-ui.test.tsx` | Espera a aba Trajetória na lista de abas | 4 |
 | `test/restore.test.ts` | Prova que o restore leva `trajectory.db` e as notas | 33 |
-| `test/fixtures/chat-baseline/inventory.json` | Inventário do chat-baseline inclui `trajectory.db`, criado no boot pelo fork | 1 |
 
 ## Outras costuras do fork
 
@@ -57,6 +58,7 @@ Arquivos novos da feature, que não alteram nada do upstream.
 - `docs/images/trajectory/tree.png`
 - `scripts/screens-trajectory.mjs`
 - `src/core/trajectory-db.ts`
+- `src/core/trajectory-store.ts`
 - `src/core/trajectory.ts`
 - `src/renderer/src/components/Trajectory.tsx`
 - `src/renderer/src/components/TrajectoryButton.tsx`
@@ -65,6 +67,7 @@ Arquivos novos da feature, que não alteram nada do upstream.
 - `test/trajectory-core.test.ts`
 - `test/trajectory-db.test.ts`
 - `test/trajectory-retention.test.ts`
+- `test/trajectory-settings.test.ts`
 - `test/trajectory-runs.test.ts`
 - `test/trajectory-ui.test.tsx`
 
