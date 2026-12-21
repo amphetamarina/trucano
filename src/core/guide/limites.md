@@ -23,7 +23,7 @@ Aí fica a nota **Parei este trabalho**: por quê, o que ficou pronto e onde par
 - O app fechou no meio: ao abrir, o trabalho continua, faça o tempo que for (com **Continuar sozinho** ligado).
 
 ## Uso e limites
-A tela **Uso e limites** (Usage and limits) mostra o total bruto de tokens do mês e do gráfico diário (com a parte relida do cache), o uso por agente e onde vai fechar, o uso por modelo, os **Bastidores** (roteador, memória e Tuca) e os **Recibos recentes**. Como o limite conta o cache a 10%, as linhas dos agentes não somam o total do mês. Na assinatura do Claude ou do Codex, mostra a **Janela de 5 horas** e a **Semana**. **Valeria na API** estima o custo na API; na assinatura, não é cobrado.
+A tela **Uso e limites** (Usage and limits) mostra o total bruto de tokens do mês e do gráfico diário (com a parte relida do cache), o uso por agente e onde vai fechar, o uso por modelo, os **Bastidores** (roteador, memória e Truca) e os **Recibos recentes**. Como o limite conta o cache a 10%, as linhas dos agentes não somam o total do mês. Na assinatura do Claude ou do Codex, mostra a **Janela de 5 horas** e a **Semana**. **Valeria na API** estima o custo na API; na assinatura, não é cobrado.
 
 ## Boletim
 O **Boletim** (Report) mostra a semana: quantas respostas terminaram bem, por agente e por tarefa, e o que falhou, foi cortado ou recusado, com link pra resposta. Setas ← → trocam a semana.

@@ -1,4 +1,4 @@
-// The screen while a Tucano opens: the Tuca at work, a bar going and what's happening, and after a
+// The screen while a Tucano opens: the Truca at work, a bar going and what's happening, and after a
 // while a word that it's slower than usual. One markup for both moments of the wait, so the one turns
 // into the other with nothing seen to change: the server's page has it before the app's script has
 // come down (src/server/index.ts index()), and the app shows it until the workspace arrives

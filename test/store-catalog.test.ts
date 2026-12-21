@@ -71,7 +71,7 @@ function checks(catalog: readonly StoreItem[]): void {
       expect(new Set(handles).size, item.id).toBe(handles.length)
       for (const a of item.agents) {
         expect(a.handle, `${item.id} @${a.handle}`).toMatch(HANDLE)
-        expect(a.handle, `${item.id} @${a.handle}: the Tuca's`).not.toBe('tuca')
+        expect(a.handle, `${item.id} @${a.handle}: the Truca's`).not.toBe('tuca')
         expect(a.name.trim(), `${item.id} @${a.handle}`).toBe(a.name)
         expect(a.name.length, `${item.id} @${a.handle}`).toBeGreaterThan(0)
         expect(COLORS, `${item.id} @${a.handle}`).toContain(a.color)

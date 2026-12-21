@@ -492,8 +492,8 @@ describe('the sidebar and the missions', () => {
   it('starts short on a new install: the Truca, what waits on you, the channel, the agent, the missions; Conectores and the settings at the foot', async () => {
     fake = state({ agents: [lia], conversations: [geral], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    // The Tuca heads the agents, and the org chart closes them. The Loja is there from the start: no mission brings it.
-    expect(labels()).toEqual(['Aprovações', 'Loja', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    // The Truca heads the agents, and the org chart closes them. The Loja is there from the start: no mission brings it.
+    expect(labels()).toEqual(['Aprovações', 'Loja', 'geral', 'Truca', 'Lia', 'Organograma'])
     expect(text()).toContain('Missões')
     expect(text()).toContain('Próxima: fale com Lia')
     expect(document.querySelector('.sidebar__tool--connectors')?.textContent).toBe('Conectores')
@@ -522,7 +522,7 @@ describe('the sidebar and the missions', () => {
     const routine = { id: 'r1' } as State['routines'][number]
     fake = state({ agents: [lia], conversations: [geral], routines: [routine], settings: { onboarding: { done: true, fresh: true } } })
     await render(<Sidebar />)
-    expect(labels()).toEqual(['Aprovações', 'Operação', 'Loja', 'geral', 'Tuca', 'Lia', 'Organograma'])
+    expect(labels()).toEqual(['Aprovações', 'Operação', 'Loja', 'geral', 'Truca', 'Lia', 'Organograma'])
     expect(document.querySelector('[data-hub="operations"]')?.textContent).toContain('NOVO')
     await render(<Hub tab="routines">{null}</Hub>)
     expect(tabs()).toEqual(['RotinasNOVO', 'Boletim', 'Uso e limites', 'Trajetória'])
@@ -606,7 +606,7 @@ describe('taking items out of the top of the sidebar', () => {
     expect(document.querySelectorAll('[role="menuitemcheckbox"]')).toHaveLength(0)
     expect(text()).not.toMatch(/Tema escuro|Tema claro|Na barra/)
     await render(<SidebarParts />)
-    expect(parts()).toEqual([['Tuca', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false], ['Loja', true]])
+    expect(parts()).toEqual([['Truca', true], ['Aprovações', true], ['Quadro', false], ['Conhecimento', true], ['Operação', false], ['Loja', true]])
     expect(text()).toContain('Volta quando algo espera por você')
     // Ticking brings it back; unticking takes it out, without the toast: it's done where it comes back from.
     await click(boxes()[2]!)

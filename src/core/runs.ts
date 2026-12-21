@@ -1989,7 +1989,7 @@ export class Runner {
         return false
       }
     }
-    // What this person let the Tuca do himself (src/core/tuca-leave.ts): for this reply he works with it as
+    // What this person let the Truca do himself (src/core/tuca-leave.ts): for this reply he works with it as
     // if it were his own. Nothing of it is saved on him: a leave is the person's, and holds only for them.
     // A connector holds only while its person may give one (an admin); and at each call they are read again,
     // so a leave taken back in the middle of a reply stops there.
@@ -3973,7 +3973,7 @@ ${note}`,
       github,
       people,
       waiting: this.waitingIn(conv, requester),
-      // The Tuca is told of the team even with no one on it yet: that is when he builds the first colleague.
+      // The Truca is told of the team even with no one on it yet: that is when he builds the first colleague.
       team: team.length || isTuca ? teamSection({ agent, agents: agentsFor(db, requester, db.agents(), agent.id), conversations: db.conversations().filter((c) => sees.canSeeConversation(requester, c)), connectors: this.deps.connectors?.list() ?? [], open: db.openDelegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), ended: db.delegationsFrom(agent.id, conv.id, delegationOrigin).filter(inScope), elsewhere: db.openDelegations().filter((d) => d.from === agent.id && d.originConversationId === conv.id && d.originThreadId !== delegationOrigin && inScope(d)), me: settings.workspaceName }) : undefined,
       builder: proposes
         ? [builderSection(settings, { models: this.deps.models?.() ?? availableModels(settings), connectors: this.deps.connectors?.list() ?? [], team: agentsFor(db, requester, db.agents()).filter((a) => !a.archived && a.kind !== 'tuca'), own: agent.modelId }), leaveAsks && leaveSection(leaves, { me: settings.workspaceName, conversationId: conv.id, connectors: this.deps.connectors?.list() ?? [] })].filter(Boolean).join('\n\n')

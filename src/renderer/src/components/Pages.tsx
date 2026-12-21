@@ -3105,7 +3105,7 @@ function AgentSkills({ agentId, name }: { agentId: string; name: string }): Reac
       setError(e instanceof Error ? e.message.replace(/^Error invoking.*?: /, '').replace(/^Error: /, '') : String(e))
     )
   }
-  // One this agent can't be taken off (shared/types.ts, the same rule the Tuca's card checks) stays ticked
+  // One this agent can't be taken off (shared/types.ts, the same rule the Truca's card checks) stays ticked
   // here. Archiving it in Skills is the way out, and the tooltip says so.
   const last = (k: Skill): boolean => skillApplies(k, agentId) && lastFollower(k, agentId, everyone)
   const groupOf = (k: Skill): string => skillGroup(k.source)

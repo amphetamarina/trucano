@@ -1681,7 +1681,7 @@ export interface SkillAssignment {
 
 // A skill this agent can't be taken off: what would be left is an empty list, which means everyone. That's
 // the last one who follows it, and also a skill for all when this agent is the whole team. The agent page
-// and the Tuca's card both ask this, so they refuse the same cases; archiving the skill is the way out.
+// and the Truca's card both ask this, so they refuse the same cases; archiving the skill is the way out.
 export const lastFollower = (k: { agents: string[] }, agentId: string, everyone: string[]): boolean =>
   (k.agents.length === 0 || k.agents.includes(agentId)) && skillAgentsFor(k, agentId, false, everyone).length === 0
 export const lastFollowerError = (agent: string, skill: string): string =>

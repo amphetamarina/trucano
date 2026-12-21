@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { bootScreen } from '../src/shared/boot-screen'
 
 describe('the opening screen', () => {
-  it('has the Tuca at work, what is happening, a bar, and the slow-connection word (hidden until it is slow)', () => {
+  it('has the Truca at work, what is happening, a bar, and the slow-connection word (hidden until it is slow)', () => {
     const html = bootScreen({ title: 'Carregando seu Tucano', slow: 'Está demorando mais que o normal.' })
     expect(html).toContain('class="boot-wait"')
     expect(html).toContain('role="status"')

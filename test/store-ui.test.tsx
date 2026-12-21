@@ -182,11 +182,11 @@ describe("the store's home", () => {
     expect(navigate).toHaveBeenLastCalledWith({ kind: 'store', item: TEAM })
   })
 
-  it('leads to the feedback window and to making one with the Tuca', async () => {
+  it('leads to the feedback window and to making one with the Truca', async () => {
     await draw(<StorePage />)
     await click(button('Peça um agente ou um time'))
     expect(openFeedback).toHaveBeenCalled()
-    await click(button('monte o seu com o Tuca'))
+    await click(button('monte o seu com o Truca'))
     expect(makeWithTuca).toHaveBeenCalled()
   })
 
@@ -532,8 +532,8 @@ describe('the ways into the store', () => {
 
   it('has a row in the sidebar after Operação that opens it, new until it is opened once', async () => {
     await draw(<Sidebar />, { agents: [agent('a1', 'lia')], conversations: [{ id: 'c1', kind: 'channel', name: 'geral', members: ['a1'] }] })
-    // The Tuca's row comes apart (he heads the agents): of the others, the Loja is the last.
-    const labels = all('.sidebar .top-row .nav-item__label').map((x) => x.textContent).filter((l) => l !== 'Tuca')
+    // The Truca's row comes apart (he heads the agents): of the others, the Loja is the last.
+    const labels = all('.sidebar .top-row .nav-item__label').map((x) => x.textContent).filter((l) => l !== 'Truca')
     expect(labels.slice(-2)).toEqual(['Operação', 'Loja'])
     expect(row()!.querySelector('.nav-item__new')!.textContent).toBe('NOVO')
     await click(row()!)
